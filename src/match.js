@@ -1,0 +1,1411 @@
+/*
+ * FCMatch — tactical dot match simulation core for Football Career.
+ *
+ * Plain JS, no DOM. The renderer reads state (see getRenderState) and draws
+ * numbered/named red vs blue dots; this module owns the football logic:
+ * formations/roles/zones, phases (build-up/press/block/transition/counter/
+ * setpiece), coach identities, pressing triggers + interception + fast
+ * counters, opponent adaptation to habits, stamina, scoreline/time,
+ * substitutions, cards/offside/fouls, dynamic penalty/set-piece hierarchy,
+ * 3-second decision moments (personality-weighted timeout), named tactical
+ * commentary, and audio-event cues for a WebAudio layer.
+ *
+ * Coordinates: x 0..100 (length), y 0..64 (width). Red attacks +x (toward
+ * x=100), blue attacks -x (toward x=0). Portrait view is a pure mapping of
+ * the same coordinates (see toPortrait) so toggling orientation never
+ * changes the simulation.
+ *
+ * Determinism: every random draw goes through state.rng (mulberry32 seeded
+ * from options.seed). Same seed + same calls => same match.
+ *
+ * Time: tick(state, dt) advances dt simulated seconds. While a decision is
+ * pending the match is frozen and dt counts against the decision's real
+ * 3-second timer instead.
+ */
+(function (global) {
+  'use strict';
+
+  // ---------------------------------------------------------------- utils
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function dist(ax, ay, bx, by) { var dx = ax - bx, dy = ay - by; return Math.sqrt(dx * dx + dy * dy); }
+  function segDist(px, py, ax, ay, bx, by) {
+    var dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+    var t = len2 === 0 ? 0 : clamp(((px - ax) * dx + (py - ay) * dy) / len2, 0, 1);
+    return dist(px, py, ax + dx * t, ay + dy * t);
+  }
+  function createRNG(seed) {
+    var a = (seed >>> 0) || 1;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function pick(rng, arr) { return arr[Math.floor(rng() * arr.length) % arr.length]; }
+  function dirOf(team) { return team === 'red' ? 1 : -1; }
+  function other(team) { return team === 'red' ? 'blue' : 'red'; }
+  // Progress of an x coordinate in a team's attacking direction (0=own goal, 100=opp goal).
+  function progress(team, x) { return team === 'red' ? x : 100 - x; }
+  function xFromProgress(team, p) { return team === 'red' ? p : 100 - p; }
+
+  // ------------------------------------------------------------ formations
+  // Anchors in attacking orientation: [role, progressX, y]. y 0..64.
+  var FORMATIONS = {
+    '4-3-3': [['GK',5,32],['LB',22,8],['LCB',16,24],['RCB',16,40],['RB',22,56],
+      ['LCM',38,20],['CM',34,32],['RCM',38,44],['LW',64,10],['ST',70,32],['RW',64,54]],
+    '4-4-2': [['GK',5,32],['LB',22,8],['LCB',16,24],['RCB',16,40],['RB',22,56],
+      ['LM',44,9],['LCM',40,24],['RCM',40,40],['RM',44,55],['ST',64,25],['ST2',64,39]],
+    '4-2-3-1': [['GK',5,32],['LB',22,8],['LCB',16,24],['RCB',16,40],['RB',22,56],
+      ['LDM',32,24],['RDM',32,40],['LAM',56,13],['CAM',58,32],['RAM',56,51],['ST',70,32]],
+    '3-5-2': [['GK',5,32],['LCB',17,17],['CB',15,32],['RCB',17,47],
+      ['LWB',40,6],['LCM',42,22],['CM',38,32],['RCM',42,42],['RWB',40,58],
+      ['ST',64,25],['ST2',64,39]],
+    '5-3-2': [['GK',5,32],['LWB',26,7],['LCB',16,19],['CB',14,32],['RCB',16,45],['RWB',26,57],
+      ['LCM',40,21],['CM',36,32],['RCM',40,43],['ST',70,25],['ST2',70,39]],
+    '3-4-3': [['GK',5,32],['LCB',17,17],['CB',15,32],['RCB',17,47],
+      ['LM',44,8],['LCM',42,24],['RCM',42,40],['RM',44,56],['LW',64,11],['ST',70,32],['RW',64,53]]
+  };
+  var ROLE_NUMBER = { GK:1, RB:2, RWB:2, RCB:4, CB:5, LCB:6, LB:3, LWB:3, RDM:6, LDM:8,
+    RCM:8, LCM:10, CM:8, RM:7, LM:11, RAM:7, LAM:11, CAM:10, RW:7, LW:11, ST:9, ST2:10 };
+  function roleCategory(role) {
+    if (role === 'GK') return 'GK';
+    if (/^(L|R)?(CB|B|WB)$/.test(role) || role === 'CB') return 'DEF';
+    if (/^(ST|LW|RW)/.test(role)) return 'FWD';
+    return 'MID';
+  }
+  function roleFlank(role) {
+    if (/^L/.test(role)) return 'left';
+    if (/^R/.test(role)) return 'right';
+    return 'center';
+  }
+  // Tactical zone in attacking-progress coordinates [pMin,pMax,yMin,yMax].
+  // Players are pulled back toward this zone; only pressers, the ball
+  // carrier and set-piece takers may leave the expanded zone temporarily.
+  function zoneForRole(role) {
+    if (role === 'GK') return [0, 16, 20, 44];            // stays in/around the box
+    if (/CB$/.test(role) || role === 'CB') return [4, 50, 14, 50];
+    if (/WB$/.test(role)) return [10, 68, roleFlank(role) === 'left' ? 0 : 40, roleFlank(role) === 'left' ? 24 : 64];
+    if (/B$/.test(role)) return [8, 64, roleFlank(role) === 'left' ? 0 : 38, roleFlank(role) === 'left' ? 26 : 64];
+    if (/DM$/.test(role)) return [20, 64, 14, 50];
+    if (role === 'CAM') return [38, 86, 14, 50];
+    if (/AM$/.test(role)) return [38, 88, roleFlank(role) === 'left' ? 0 : 34, roleFlank(role) === 'left' ? 30 : 64];
+    if (/M$/.test(role) && (roleFlank(role) !== 'center')) return [24, 80, roleFlank(role) === 'left' ? 0 : 36, roleFlank(role) === 'left' ? 28 : 64];
+    if (/CM$/.test(role)) return [24, 78, 10, 54];
+    if (role === 'LW' || role === 'RW') return [42, 97, role === 'LW' ? 0 : 34, role === 'LW' ? 30 : 64];
+    if (/^ST/.test(role)) return [48, 98, 14, 50];
+    return [20, 80, 8, 56];
+  }
+  // Absolute-coordinate zone for a player (mirrored for blue).
+  function roleZone(player, expanded) {
+    var z = zoneForRole(player.role), pad = expanded ? 12 : 0, yPad = expanded ? 8 : 0;
+    var pMin = clamp(z[0] - pad, 0, 100), pMax = clamp(z[1] + pad, 0, 100);
+    var yMin = clamp(z[2] - yPad, 0, 64), yMax = clamp(z[3] + yPad, 0, 64);
+    if (player.role === 'GK') { pMax = 16; yMin = 18; yMax = 46; } // hard box, never expanded
+    var xa = xFromProgress(player.team, pMin), xb = xFromProgress(player.team, pMax);
+    if (player.team === 'blue') { var tmp = yMin; yMin = 64 - yMax; yMax = 64 - tmp; }
+    return { xMin: Math.min(xa, xb), xMax: Math.max(xa, xb), yMin: yMin, yMax: yMax };
+  }
+  function inZone(player, expanded) {
+    var z = roleZone(player, expanded);
+    return player.x >= z.xMin - 0.01 && player.x <= z.xMax + 0.01 &&
+           player.y >= z.yMin - 0.01 && player.y <= z.yMax + 0.01;
+  }
+
+  // --------------------------------------------------------- coach identity
+  // holdTime: seconds a player keeps the ball before releasing (mean).
+  // pressHeight/blockHeight: progress coordinate where the team engages/drops.
+  var COACH_IDENTITIES = {
+    'one-two-touch': { label: 'One/two-touch', holdTime: 3.0, maxHold: 5.5, tempo: 1.35,
+      directness: 0.58, passRisk: 0.35, pressHeight: 62, pressIntensity: 0.65, pressers: 2,
+      blockHeight: 38, longBall: 0.05, width: 0.7, counterSpeed: 1.1, recycle: 0.22 },
+    'gegenpress': { label: 'Gegenpress', holdTime: 3.8, maxHold: 7.0, tempo: 1.25,
+      directness: 0.55, passRisk: 0.5, pressHeight: 74, pressIntensity: 0.88, pressers: 2,
+      blockHeight: 46, longBall: 0.1, width: 0.6, counterSpeed: 1.3, recycle: 0.15 },
+    'low-block': { label: 'Low block', holdTime: 4.2, maxHold: 8.0, tempo: 0.8,
+      directness: 0.55, passRisk: 0.3, pressHeight: 34, pressIntensity: 0.4, pressers: 1,
+      blockHeight: 22, longBall: 0.3, width: 0.35, counterSpeed: 1.15, recycle: 0.2 },
+    'direct': { label: 'Direct counter-attack', holdTime: 3.6, maxHold: 7.0, tempo: 1.2,
+      directness: 0.9, passRisk: 0.65, pressHeight: 55, pressIntensity: 0.6, pressers: 2,
+      blockHeight: 36, longBall: 0.35, width: 0.65, counterSpeed: 1.45, recycle: 0.08 },
+    'possession': { label: 'Slow possession', holdTime: 5.5, maxHold: 10.0, tempo: 0.7,
+      directness: 0.40, passRisk: 0.2, pressHeight: 58, pressIntensity: 0.55, pressers: 2,
+      blockHeight: 44, longBall: 0.03, width: 0.85, counterSpeed: 0.85, recycle: 0.40 },
+    'long-ball': { label: 'Long ball / target man', holdTime: 3.2, maxHold: 6.5, tempo: 1.0,
+      directness: 0.95, passRisk: 0.55, pressHeight: 48, pressIntensity: 0.55, pressers: 2,
+      blockHeight: 34, longBall: 0.75, width: 0.5, counterSpeed: 1.2, recycle: 0.05 }
+  };
+  var COACH_ALIASES = { 'one-two': 'one-two-touch', 'onetwo': 'one-two-touch', 'quick-release': 'one-two-touch',
+    'pressing': 'gegenpress', 'counter': 'direct', 'counter-attack': 'direct', 'tiki-taka': 'possession',
+    'slow-possession': 'possession', 'target-man': 'long-ball', 'longball': 'long-ball', 'park-the-bus': 'low-block' };
+  function normalizeCoach(input) {
+    var id = 'possession', overrides = {};
+    if (typeof input === 'string') id = input;
+    else if (input && typeof input === 'object') { id = input.id || input.identity || id; overrides = input; }
+    id = COACH_ALIASES[id] || id;
+    if (!COACH_IDENTITIES[id]) id = 'possession';
+    var base = COACH_IDENTITIES[id], out = { id: id };
+    for (var k in base) out[k] = base[k];
+    for (var k2 in overrides) if (k2 !== 'id' && k2 !== 'identity') out[k2] = overrides[k2];
+    return out;
+  }
+
+  // ----------------------------------------------------------------- names
+  var RED_NAMES = ['Raka Pratama','Bimo Aditama','Dimas Saputra','Fajar Nugroho','Galih Permana',
+    'Hendra Wijaya','Ilham Ramadhan','Joko Santoso','Kevin Hartono','Lutfi Hakim','Maulana Yusuf',
+    'Naufal Rizki','Oscar Fernando','Putra Mahesa','Rizky Febrian','Satria Bagus','Tegar Alam',
+    'Umar Bakri','Vino Gani','Wahyu Hidayat','Yoga Firmansyah','Zaki Maulana','Ardiansyah Putra',
+    'Bayu Segara','Cahyo Utomo','Dedi Kurniawan'];
+  var BLUE_NAMES = ['Lucas Meyer','Mateo Rossi','Jonas Weber','Emre Yilmaz','Tomas Novak',
+    'Felix Braun','Hugo Laurent','Ivan Petrov','Marco Silva','Nils Larsen','Owen Clarke',
+    'Pavel Dvorak','Ruben Costa','Stefan Huber','Thiago Santos','Uros Petrovic','Viktor Lind',
+    'Willem Vos','Xavi Marin','Yusuf Demir','Zoltan Nagy','Andre Bakker','Bruno Almeida',
+    'Carlos Vega','Dario Fontana','Elias Roth'];
+  function shortName(name) {
+    var parts = String(name || '').trim().split(/\s+/);
+    return parts.length > 1 ? parts[parts.length - 1] : (parts[0] || 'Player');
+  }
+
+  var AUDIO_CUES = ['crowd', 'whistle', 'kick', 'gasp', 'goal', 'boo', 'chant'];
+  var PHASES = ['build-up', 'press', 'block', 'transition', 'counter', 'setpiece'];
+
+  // ------------------------------------------------------------- commentary
+  var COMMENTARY = {
+    kickoff: ['{name} gets us under way. {team} settle into their {shape} shape.',
+      'We are off. {team} look to impose their {coach} plan early.'],
+    buildup: ['{name} keeps it moving, {team} building patiently through the thirds.',
+      '{name} recycles possession — no rush from {team}, the block stays compact.',
+      'Short, sharp passing from {team}; {name} is the pivot of this {coach} build-up.'],
+    press: ['{name} jumps the press! The trigger was the heavy touch, {opp} are trapped near the touchline.',
+      'Here comes the pressure — {name} leads it and {opp} have nowhere to turn.',
+      '{team} squeeze up as one, {name} cutting the passing lane inside.'],
+    intercept: ['Read it perfectly! {name} steps in and intercepts for {team}.',
+      '{name} anticipated that pass all the way — {team} win it back.',
+      'Cut out by {name}. The passing lane was never really open.'],
+    counter: ['Now the counter! {name} drives forward, {team} breaking at pace with numbers up.',
+      'Turnover and {team} are flying — {name} leads the fast break, the defence is scrambling back.',
+      'That is the transition {team} wanted: {name} surging into the space behind.'],
+    tackle: ['Strong challenge from {name}, cleanly won for {team}.',
+      '{name} times the tackle and {team} can breathe again.'],
+    shot: ['{name} lets fly for {team}!',
+      '{name} opens up and shoots — the crowd rises...',
+      'Chance for {name}! He strikes it first time.'],
+    goal: ['GOAL! {name} scores for {team}! The place erupts!',
+      'It is in! {name} finishes the move and {team} celebrate wildly!',
+      '{name} buries it! {team} have their goal, and the away end is bouncing.'],
+    save: ['Saved! {name} gets down sharply to deny them.',
+      'What a stop from {name} — strong wrists, pushed away from danger.'],
+    miss: ['{name} drags it wide. That was the chance for {team}.',
+      'Over the bar from {name}. The groans tell the story.'],
+    foul: ['Whistle goes — {name} is penalised for the challenge. Free kick {opp}.',
+      'Clumsy from {name}. The referee has seen enough and stops play.'],
+    card: ['{name} goes into the book. He will have to be careful now.',
+      'Yellow card for {name} — the tactical foul costs him.'],
+    red: ['Red card! {name} is off, and {team} must reorganise with ten men.'],
+    offside: ['Flag is up — {name} had strayed beyond the last line. Offside.',
+      '{name} went a fraction early. The assistant referee spotted it.'],
+    penalty: ['Penalty! The referee points to the spot after the foul on {name}.',
+      'Spot kick for {team}! {name} was brought down inside the area.'],
+    penaltyGoal: ['{name} sends the keeper the wrong way — penalty converted!',
+      'Ice cold from {name}. The penalty is buried.'],
+    penaltyMiss: ['Missed! {name} cannot convert from the spot, and the crowd cannot believe it.',
+      'Saved from the spot! {name} holds his head in his hands.'],
+    sub: ['Change for {team}: {name} comes on, fresh legs for the closing stages.',
+      '{team} turn to the bench — {name} enters the match.'],
+    adapt: ['{team} have adjusted: extra cover on the flank {opp} kept attacking. The pattern has been read.',
+      'Tactical tweak from {team} — the weak side is protected now, {opp} must find another route.'],
+    coachAnger: ['The coach is waving his arms — {name} held it far too long for this {coach} system. Trust is dipping.',
+      '{name} dwells on the ball and the bench is furious. In this system it must move quicker.'],
+    timeout: ['He hesitated... and instinct takes over: {name} goes with {choice}.',
+      'No decision in time — {name} follows his nature and chooses {choice}.'],
+    fulltime: ['Full time. {team} {score} — the whistle ends a tactical battle.'],
+    halftime: ['Half time. Both coaches will have plenty to say about the {phase} battle.']
+  };
+
+  // ---------------------------------------------------------- player build
+  function buildPlayer(rng, team, idx, anchor, spec, quality) {
+    spec = spec || {};
+    var role = spec.role || anchor[0];
+    var cat = roleCategory(role);
+    function attr(base, spread) {
+      return clamp(Math.round(base + (rng() - 0.5) * 2 * spread + (quality - 70) * 0.6), 25, 99);
+    }
+    var a = {
+      pace: attr(cat === 'FWD' ? 78 : cat === 'GK' ? 45 : 70, 9),
+      passing: attr(cat === 'MID' ? 76 : 68, 9),
+      shooting: attr(cat === 'FWD' ? 76 : cat === 'MID' ? 62 : 42, 10),
+      dribbling: attr(cat === 'FWD' ? 76 : 68, 9),
+      defending: attr(cat === 'DEF' ? 78 : cat === 'MID' ? 64 : 45, 9),
+      composure: attr(70, 11), confidence: attr(68, 13),
+      seniority: attr(58, 20), penalty: attr(cat === 'FWD' ? 72 : 64, 12),
+      freeKick: attr(64, 13), form: attr(66, 12)
+    };
+    if (spec.attrs) for (var k in spec.attrs) a[k] = clamp(spec.attrs[k], 1, 99);
+    var pers = {
+      selfish: clamp(Math.round(45 + (rng() - 0.5) * 50 + (cat === 'FWD' ? 12 : 0)), 0, 100),
+      brave: clamp(Math.round(55 + (rng() - 0.5) * 50), 0, 100),
+      teamwork: clamp(Math.round(60 + (rng() - 0.5) * 44), 0, 100),
+      discipline: clamp(Math.round(62 + (rng() - 0.5) * 44), 0, 100),
+      flair: clamp(Math.round(48 + (rng() - 0.5) * 52), 0, 100)
+    };
+    if (spec.personality) for (var p in spec.personality) pers[p] = clamp(spec.personality[p], 0, 100);
+    var homeP = anchor[1], homeY = team === 'red' ? anchor[2] : 64 - anchor[2];
+    var name = spec.name || (team === 'red' ? RED_NAMES : BLUE_NAMES)[idx % 26];
+    return {
+      id: spec.id || (team + '-' + (idx + 1)),
+      team: team, name: name, shortName: spec.shortName || shortName(name),
+      number: spec.number || ROLE_NUMBER[role] || (idx + 1),
+      role: role, category: cat, flank: roleFlank(role),
+      x: xFromProgress(team, homeP), y: homeY,
+      homeX: xFromProgress(team, homeP), homeY: homeY, homeProgress: homeP,
+      targetX: xFromProgress(team, homeP), targetY: homeY,
+      attrs: a, personality: pers,
+      stamina: spec.stamina != null ? spec.stamina : 100,
+      yellow: 0, red: false, onPitch: true, isUser: !!spec.isUser,
+      touches: 0, goals: 0, pressing: false
+    };
+  }
+  function dedupeNumbers(players) {
+    var used = {};
+    players.forEach(function (pl) {
+      var n = pl.number;
+      if (used[n]) { n = 2; while (used[n] && n < 99) n++; }
+      pl.number = n; used[n] = true;
+    });
+  }
+
+  // ------------------------------------------------------------- createMatch
+  function createMatch(options) {
+    options = options || {};
+    var rng = createRNG(options.seed != null ? options.seed : 12345);
+    var teams = {};
+    ['red', 'blue'].forEach(function (team) {
+      var cfg = (options.teams && options.teams[team]) || options[team] || {};
+      var formation = FORMATIONS[cfg.formation] ? cfg.formation : (team === 'red' ? '4-3-3' : '4-2-3-1');
+      var quality = cfg.quality != null ? cfg.quality : (team === 'red' ? 72 : 74);
+      var specs = cfg.players || [];
+      var players = FORMATIONS[formation].map(function (anchor, i) {
+        return buildPlayer(rng, team, i, anchor, specs[i], quality);
+      });
+      dedupeNumbers(players);
+      var benchSpecs = cfg.bench || [];
+      var bench = [];
+      for (var b = 0; b < Math.max(benchSpecs.length, 5); b++) {
+        var bs = benchSpecs[b] || {};
+        var bp = buildPlayer(rng, team, 11 + b, [bs.role || ['CM','ST','LB','RW','CB'][b % 5], 50, 32], bs, quality - 3);
+        bp.onPitch = false; bp.number = bs.number || (12 + b);
+        bench.push(bp);
+      }
+      teams[team] = {
+        id: team, name: cfg.name || (team === 'red' ? 'Reds' : 'Blues'),
+        color: team, formation: formation,
+        coach: normalizeCoach(cfg.coach || (team === 'red' ? 'one-two-touch' : 'gegenpress')),
+        quality: quality, players: players, bench: bench, subsUsed: 0
+      };
+    });
+    var state = {
+      seed: options.seed != null ? options.seed : 12345, rng: rng,
+      tickCount: 0, clock: (options.startMinute || 0) * 60,
+      minute: options.startMinute || 0, half: (options.startMinute || 0) >= 45 ? 2 : 1,
+      score: { red: (options.score && options.score.red) || 0, blue: (options.score && options.score.blue) || 0 },
+      teams: teams, players: teams.red.players.concat(teams.blue.players),
+      possessionTeam: options.kickoffTeam || 'red',
+      phase: 'build-up', defensivePhase: 'block', phaseTeam: options.kickoffTeam || 'red',
+      ball: { x: 50, y: 32, ownerId: null, mode: 'held', timer: 0, fromId: null, toId: null,
+              outcome: null, targetX: 50, targetY: 32, setpiece: null },
+      holdTimer: 1, holdElapsed: 0, receiveGrace: 0,
+      transitionTimer: 0, transitionTeam: null, setpieceTimer: 0,
+      decision: null, decisionCooldown: 0,
+      decisionFrequency: options.decisionFrequency != null ? options.decisionFrequency : 0.35,
+      difficulty: options.difficulty != null ? options.difficulty : 1,
+      coachTrust: options.coachTrust != null ? options.coachTrust : 70,
+      crowdIntensity: 0.35, stadiumSize: options.stadiumSize != null ? options.stadiumSize : 0.6,
+      events: [], commentary: [], audioCues: [],
+      habits: { red: { left: 0, center: 0, right: 0, long: 0, userChoices: {} },
+                blue: { left: 0, center: 0, right: 0, long: 0, userChoices: {} } },
+      adaptation: { red: { shiftY: 0, interceptBonus: 0, pressUserBonus: 0, note: null },
+                    blue: { shiftY: 0, interceptBonus: 0, pressUserBonus: 0, note: null } },
+      stats: { red: freshStats(), blue: freshStats() },
+      substitutions: [], finished: false, lastCommentaryKey: null, commentaryCooldown: 0,
+      userPlayerId: options.userPlayerId || null
+    };
+    function freshStats() {
+      return { possessionTicks: 0, passes: 0, passesCompleted: 0, interceptions: 0,
+        counters: 0, shots: 0, shotsOnTarget: 0, xg: 0, fouls: 0, offsides: 0,
+        tackles: 0, holdTimeTotal: 0, holdCount: 0, decisions: 0, timeouts: 0 };
+    }
+    // Mark the user's dot.
+    var user = null;
+    if (state.userPlayerId) user = byId(state, state.userPlayerId);
+    if (!user && options.userTeam) {
+      var pool = teams[options.userTeam].players;
+      user = pool.filter(function (p) { return p.role === (options.userRole || 'ST'); })[0] || pool[9];
+    }
+    if (!user) user = teams.red.players.filter(function (p) { return p.role === 'ST'; })[0] || teams.red.players[9];
+    user.isUser = true; state.userPlayerId = user.id;
+    if (options.userName) { user.name = options.userName; user.shortName = shortName(options.userName); }
+    if (options.userAttrs) for (var k in options.userAttrs) user.attrs[k] = clamp(options.userAttrs[k], 1, 99);
+    if (options.userPersonality) for (var p2 in options.userPersonality) user.personality[p2] = clamp(options.userPersonality[p2], 0, 100);
+    kickoff(state, state.possessionTeam, true);
+    pushAudio(state, 'whistle', 0.8); pushAudio(state, 'crowd', 0.5);
+    if (state.stadiumSize > 0.75) pushAudio(state, 'chant', 0.6);
+    say(state, 'kickoff', user, { team: teams[state.possessionTeam].name });
+    return state;
+  }
+  function byId(state, id) {
+    for (var i = 0; i < state.players.length; i++) if (state.players[i].id === id) return state.players[i];
+    var all = state.teams.red.bench.concat(state.teams.blue.bench);
+    for (var j = 0; j < all.length; j++) if (all[j].id === id) return all[j];
+    return null;
+  }
+  function onPitch(state, team) {
+    return state.players.filter(function (p) { return p.onPitch && (!team || p.team === team); });
+  }
+  function owner(state) { return state.ball.ownerId ? byId(state, state.ball.ownerId) : null; }
+  function userPlayer(state) { return byId(state, state.userPlayerId); }
+
+  function kickoff(state, team, snap) {
+    state.possessionTeam = team; state.phase = 'build-up'; state.phaseTeam = team;
+    state.transitionTimer = 0;
+    state.players.forEach(function (p) {
+      if (snap) { p.x = p.homeX; p.y = p.homeY; }
+      p.targetX = p.homeX; p.targetY = p.homeY;
+    });
+    var st = onPitch(state, team).filter(function (p) { return p.category === 'FWD'; })[0] ||
+             onPitch(state, team)[9];
+    st.x = 50; st.y = 32;
+    giveBall(state, st);
+    state.ball.x = 50; state.ball.y = 32;
+  }
+  function giveBall(state, player) {
+    if (!player) return;
+    state.ball.ownerId = player.id; state.ball.mode = 'held'; state.ball.setpiece = null;
+    state.ball.x = player.x; state.ball.y = player.y;
+    state.possessionTeam = player.team; state.phaseTeam = player.team;
+    state.holdElapsed = 0; state.receiveGrace = 0.7;
+    var coach = state.teams[player.team].coach;
+    var urgency = state.minute > 75 && state.score[player.team] < state.score[other(player.team)] ? 0.75 : 1;
+    state.holdTimer = Math.max(0.35, coach.holdTime * (0.65 + state.rng() * 0.8) * urgency);
+    state.carryX = clamp(player.x + dirOf(player.team) * (2 + state.rng() * 4), 2, 97);
+    state.carryY = clamp(player.y + (32 - player.y) * 0.18 + (state.rng() - 0.5) * 6, 3, 61);
+    player.touches++;
+    maybeDecision(state, player);
+  }
+
+  // ------------------------------------------------------- events / audio
+  function pushEvent(state, type, player, detail) {
+    var ev = { type: type, tick: state.tickCount, minute: Math.floor(state.minute),
+      team: player ? player.team : null, playerId: player ? player.id : null,
+      playerName: player ? player.name : null, phase: state.phase };
+    if (detail) for (var k in detail) if (!(k in ev)) ev[k] = detail[k];
+    state.events.push(ev);
+    return ev;
+  }
+  function pushAudio(state, type, intensity) {
+    if (AUDIO_CUES.indexOf(type) < 0) return;
+    state.audioCues.push({ type: type, intensity: clamp(intensity != null ? intensity : 0.5, 0, 1),
+      tick: state.tickCount, minute: Math.floor(state.minute) });
+  }
+  function drainAudioCues(state) { var q = state.audioCues; state.audioCues = []; return q; }
+  function say(state, key, player, extra) {
+    var lines = COMMENTARY[key]; if (!lines) return null;
+    var line = pick(state.rng, lines);
+    if (lines.length > 1 && state.lastCommentaryKey === key + ':' + line) line = pick(state.rng, lines);
+    state.lastCommentaryKey = key + ':' + line;
+    var team = player ? state.teams[player.team] : state.teams[state.possessionTeam];
+    var vars = {
+      name: player ? player.shortName : '', team: team.name,
+      opp: state.teams[other(team.id)].name, coach: team.coach.label,
+      shape: team.formation, phase: state.phase,
+      score: state.score.red + '-' + state.score.blue, choice: ''
+    };
+    if (extra) for (var k in extra) vars[k] = extra[k];
+    var text = line.replace(/\{(\w+)\}/g, function (m, k2) { return vars[k2] != null ? vars[k2] : m; });
+    var entry = { minute: Math.floor(state.minute), tick: state.tickCount, type: key, text: text };
+    state.commentary.push(entry);
+    return entry;
+  }
+
+  // ------------------------------------------- penalty / set-piece hierarchy
+  // Dynamic, not fixed by position: skill, composure, confidence, seniority,
+  // form, fatigue and match pressure decide. A non-striker can be taker; a
+  // striker whose confidence has collapsed may refuse under pressure.
+  function matchPressure(state, team) {
+    var diff = Math.abs(state.score.red - state.score.blue);
+    var late = clamp((state.minute - 55) / 40, 0, 1);
+    var close = diff <= 1 ? 1 : diff === 2 ? 0.45 : 0.15;
+    return clamp(0.25 + 0.55 * late * close + (state.crowdIntensity - 0.4) * 0.2, 0, 1);
+  }
+  function penaltyScore(state, player, context) {
+    context = context || {};
+    var pressure = context.pressure != null ? context.pressure : matchPressure(state, player.team);
+    var a = player.attrs;
+    var score = a.penalty * 0.36 + a.composure * 0.22 + a.confidence * 0.18 +
+      a.seniority * 0.10 + a.form * 0.07 + player.stamina * 0.07;
+    score -= pressure * (100 - a.composure) * 0.10;      // pressure hurts the fragile
+    if (context.coachPickId === player.id) score += 4;   // coach instruction
+    if (player.category === 'FWD') score += 1.5;         // tiny positional prior only
+    return Math.round(score * 10) / 10;
+  }
+  function choosePenaltyTaker(state, team, context) {
+    context = context || {};
+    var pressure = context.pressure != null ? context.pressure : matchPressure(state, team);
+    var ranked = onPitch(state, team)
+      .filter(function (p) { return p.role !== 'GK'; })
+      .map(function (p) {
+        var refused = false, reason = null;
+        if (p.attrs.confidence < 22) { refused = true; reason = 'confidence collapsed'; }
+        else if (p.attrs.confidence < 32 && pressure >= 0.55) { refused = true; reason = 'refuses under pressure'; }
+        else if (p.attrs.confidence < 42 && pressure >= 0.8 && state.rng() < 0.5) {
+          refused = true; reason = 'defers to a teammate';
+        }
+        return { player: p, playerId: p.id, name: p.name, role: p.role,
+          score: penaltyScore(state, p, context), refused: refused, reason: reason };
+      })
+      .sort(function (x, y) { return y.score - x.score; });
+    var chosen = ranked.filter(function (r) { return !r.refused; })[0] || ranked[0];
+    if (chosen.refused) { chosen.refused = false; chosen.reason = 'forced: nobody else volunteered'; }
+    return { player: chosen.player, score: chosen.score, pressure: pressure,
+      refused: ranked.filter(function (r) { return r.refused; }), ranking: ranked };
+  }
+  function chooseSetPieceTaker(state, team, kind) {
+    var key = kind === 'corner' ? 'passing' : 'freeKick';
+    var ranked = onPitch(state, team).filter(function (p) { return p.role !== 'GK'; })
+      .map(function (p) {
+        return { player: p, score: p.attrs[key] * 0.55 + p.attrs.composure * 0.2 +
+          p.attrs.confidence * 0.15 + p.attrs.seniority * 0.1 - (100 - p.stamina) * 0.05 };
+      }).sort(function (x, y) { return y.score - x.score; });
+    return ranked[0];
+  }
+
+  // ------------------------------------------------------- opponent learning
+  function recordHabit(state, team, flank, isLong) {
+    var h = state.habits[team];
+    if (h[flank] != null) h[flank]++;
+    if (isLong) h.long++;
+    updateAdaptation(state, team);
+  }
+  function updateAdaptation(state, attackingTeam) {
+    var def = other(attackingTeam), h = state.habits[attackingTeam];
+    var total = h.left + h.center + h.right, ad = state.adaptation[def];
+    if (total < 14) return;
+    var leftShare = h.left / total, rightShare = h.right / total;
+    var dominant = leftShare > 0.52 ? 'left' : rightShare > 0.52 ? 'right' : null;
+    if (dominant) {
+      var newShift = dominant === 'left' ? -7 : 7; // slide the block toward the favoured flank
+      var isNew = ad.note !== dominant;
+      ad.shiftY = newShift;
+      ad.interceptBonus = clamp(0.04 + (Math.max(leftShare, rightShare) - 0.52) * 0.35, 0, 0.16);
+      ad.pressUserBonus = clamp(ad.interceptBonus * 1.4, 0, 0.2);
+      ad.note = dominant;
+      if (isNew) {
+        pushEvent(state, 'adaptation', null, { team: def, flank: dominant });
+        say(state, 'adapt', onPitch(state, def)[5], {});
+      }
+    }
+  }
+
+  // ------------------------------------------------------------ decisions
+  function nearestOpponent(state, player) {
+    var best = null, bd = 1e9;
+    onPitch(state, other(player.team)).forEach(function (p) {
+      var d = dist(player.x, player.y, p.x, p.y);
+      if (d < bd) { bd = d; best = p; }
+    });
+    return { player: best, distance: bd };
+  }
+  function successPct(base, mods) {
+    var v = base;
+    (mods || []).forEach(function (m) { v += m; });
+    return Math.round(clamp(v, 4, 96));
+  }
+  function bestPassTarget(state, player, forwardBias) {
+    var mates = onPitch(state, player.team).filter(function (p) { return p.id !== player.id && p.role !== 'GK'; });
+    var scored = mates.map(function (m) {
+      var fwd = progress(player.team, m.x) - progress(player.team, player.x);
+      var open = nearestOpponent(state, m).distance;
+      return { player: m, score: fwd * (forwardBias || 0.6) + open * 1.2 - dist(player.x, player.y, m.x, m.y) * 0.25 };
+    }).sort(function (a, b) { return b.score - a.score; });
+    return scored[0] ? scored[0].player : null;
+  }
+  function generateDecision(state, kind) {
+    var user = userPlayer(state);
+    var coach = state.teams[user.team].coach;
+    var near = nearestOpponent(state, user);
+    var pressureMod = clamp((near.distance - 6) * 1.6, -16, 10);
+    var staminaMod = (user.stamina - 70) * 0.12;
+    var prog = progress(user.team, user.x);
+    var adapt = state.adaptation[other(user.team)];
+    var habitPenalty = adapt.note ? -adapt.interceptBonus * 60 : 0;
+    var lateLosing = state.minute > 75 && state.score[user.team] < state.score[other(user.team)];
+    var target = bestPassTarget(state, user, 0.7);
+    var options = [];
+    kind = kind || (user.role === 'GK' ? 'distribution'
+      : state.phase === 'counter' || state.phase === 'transition' ? 'counter'
+      : prog > 68 ? 'final-third' : near.distance < 9 ? 'pressured' : 'build-up');
+    if (kind === 'penalty') {
+      options = [
+        { id: 'place-left', label: 'Place it bottom-left', type: 'penalty', risk: 0.35,
+          success: successPct(58 + user.attrs.penalty * 0.32 + user.attrs.composure * 0.12, [staminaMod]) },
+        { id: 'place-right', label: 'Place it bottom-right', type: 'penalty', risk: 0.35,
+          success: successPct(58 + user.attrs.penalty * 0.32 + user.attrs.composure * 0.12, [staminaMod]) },
+        { id: 'power', label: 'Blast it down the middle', type: 'penalty', risk: 0.7,
+          success: successPct(50 + user.attrs.penalty * 0.3 + user.personality.brave * 0.08, [staminaMod]) }
+      ];
+    } else if (kind === 'distribution') {
+      options = [
+        { id: 'short-pass', label: 'Play short to the centre-back', type: 'pass', risk: 0.2,
+          success: successPct(62 + user.attrs.passing * 0.3, [pressureMod, coach.id === 'possession' ? 6 : 0]) },
+        { id: 'throw-wide', label: 'Throw wide to the full-back', type: 'pass', risk: 0.35,
+          success: successPct(58 + user.attrs.passing * 0.28, [pressureMod]) },
+        { id: 'long-ball', label: 'Launch it long to the striker', type: 'long', risk: 0.6,
+          success: successPct(38 + user.attrs.passing * 0.3, [coach.longBall * 14]) }
+      ];
+    } else if (kind === 'defend') {
+      options = [
+        { id: 'tackle', label: 'Step in and tackle', type: 'tackle', risk: 0.65,
+          success: successPct(34 + user.attrs.defending * 0.42, [staminaMod, pressureMod * 0.4]) },
+        { id: 'jockey', label: 'Jockey and delay', type: 'jockey', risk: 0.25,
+          success: successPct(52 + user.attrs.defending * 0.32 + user.personality.discipline * 0.1, [staminaMod]) },
+        { id: 'drop', label: 'Drop into the block', type: 'drop', risk: 0.15,
+          success: successPct(64 + user.personality.discipline * 0.2, [coach.id === 'low-block' ? 8 : 0]) }
+      ];
+    } else {
+      var shootBase = 26 + user.attrs.shooting * 0.5 + (prog - 68) * 0.9;
+      options = [
+        { id: 'shoot', label: prog > 68 ? 'Shoot now' : 'Shoot from distance', type: 'shoot',
+          risk: prog > 68 ? 0.55 : 0.85,
+          success: successPct(shootBase, [pressureMod, staminaMod, lateLosing ? 4 : 0]) },
+        { id: 'pass', label: target ? 'Slip it to ' + target.shortName : 'Play the pass',
+          type: 'pass', targetId: target ? target.id : null, risk: 0.3,
+          success: successPct(52 + user.attrs.passing * 0.36, [pressureMod, habitPenalty,
+            coach.id === 'one-two-touch' ? 7 : 0]) },
+        { id: 'dribble', label: 'Take your man on', type: 'dribble', risk: 0.65,
+          success: successPct(36 + user.attrs.dribbling * 0.42, [pressureMod, staminaMod, habitPenalty]) },
+        { id: 'recycle', label: 'Recycle and keep the ball', type: 'recycle', risk: 0.12,
+          success: successPct(68 + user.attrs.passing * 0.24 + user.personality.discipline * 0.08,
+            [coach.recycle * 12, coach.id === 'direct' ? -6 : 0]) }
+      ];
+      if (kind === 'counter') {
+        options[0].label = 'Finish the counter yourself';
+        options[1].label = target ? 'Square it to ' + target.shortName : 'Square it across';
+        options[2].label = 'Drive at the last defender';
+        options[3].label = 'Slow it down, keep possession';
+      }
+    }
+    var decision = {
+      id: 'dec-' + state.tickCount + '-' + Math.floor(state.rng() * 1e6),
+      kind: kind, playerId: user.id, minute: Math.floor(state.minute),
+      phase: state.phase, timeLimit: 3, timeLeft: 3, options: options,
+      context: { progress: Math.round(prog), pressure: Math.round(clamp(100 - near.distance * 7, 0, 100)),
+        score: { red: state.score.red, blue: state.score.blue }, coach: coach.id }
+    };
+    state.decision = decision;
+    state.stats[user.team].decisions++;
+    pushEvent(state, 'decision', user, { kind: kind });
+    return decision;
+  }
+  function maybeDecision(state, player) {
+    if (!player.isUser || state.decision || state.decisionCooldown > 0 || state.finished) return;
+    if (state.ball.mode !== 'held') return;
+    var prog = progress(player.team, player.x);
+    var near = nearestOpponent(state, player).distance;
+    var interesting = prog > 62 || state.phase === 'counter' || state.phase === 'transition' ||
+      near < 8 || player.role === 'GK';
+    if (interesting && state.rng() < state.decisionFrequency) generateDecision(state);
+  }
+  // Personality-weighted timeout: selfish players shoot/dribble, team players
+  // pass, disciplined players pick the safe/coach-approved option.
+  function timeoutWeights(options, personality) {
+    return options.map(function (o) {
+      var w = 1;
+      if (o.type === 'shoot') w += personality.selfish * 0.09 + personality.brave * 0.02;
+      if (o.type === 'dribble') w += personality.selfish * 0.05 + personality.flair * 0.05;
+      if (o.type === 'pass') w += personality.teamwork * 0.08;
+      if (o.type === 'recycle' || o.type === 'jockey' || o.type === 'drop') {
+        w += personality.discipline * 0.07 + personality.teamwork * 0.03;
+      }
+      if (o.type === 'long') w += personality.brave * 0.03;
+      if (o.type === 'tackle') w += personality.brave * 0.06;
+      if (o.type === 'penalty') w += (o.id === 'power' ? personality.brave * 0.06 : personality.discipline * 0.04);
+      w += (o.risk || 0.3) * personality.brave * 0.02;
+      return Math.max(0.05, w);
+    });
+  }
+  function chooseTimeoutOption(options, personality, rng) {
+    var weights = timeoutWeights(options, personality);
+    var total = weights.reduce(function (s, w) { return s + w; }, 0);
+    var roll = (rng || Math.random)() * total;
+    for (var i = 0; i < options.length; i++) { roll -= weights[i]; if (roll <= 0) return options[i]; }
+    return options[options.length - 1];
+  }
+  function resolveDecision(state, optionId, source) {
+    var decision = state.decision;
+    if (!decision) return null;
+    var user = userPlayer(state);
+    var option = null;
+    if (source === 'timeout' || !optionId) {
+      option = chooseTimeoutOption(decision.options, user.personality, state.rng);
+      source = 'timeout';
+      state.stats[user.team].timeouts++;
+      say(state, 'timeout', user, { choice: option.label.toLowerCase() });
+    } else {
+      option = decision.options.filter(function (o) { return o.id === optionId; })[0] || decision.options[0];
+      source = source || 'choice';
+    }
+    state.decision = null;
+    state.decisionCooldown = 420; // sim-seconds before the next pause
+    var h = state.habits[user.team].userChoices;
+    h[option.type] = (h[option.type] || 0) + 1;
+    // Opponent learns the user's favourite move and presses him harder.
+    var fav = Math.max.apply(null, Object.keys(h).map(function (k) { return h[k]; }).concat([0]));
+    if (fav >= 4) state.adaptation[other(user.team)].pressUserBonus =
+      clamp(0.03 + fav * 0.012, 0, 0.18);
+    var success = state.rng() * 100 < option.success;
+    pushEvent(state, 'decision-resolved', user,
+      { optionId: option.id, type: option.type, success: success, source: source, successPct: option.success });
+    applyDecisionOutcome(state, user, option, success);
+    return { option: option, success: success, source: source };
+  }
+  function applyDecisionOutcome(state, user, option, success) {
+    var oppTeam = other(user.team);
+    if (option.type === 'penalty') { takePenalty(state, user.team, user, success); return; }
+    if (option.type === 'shoot') {
+      if (success) shoot(state, user, true);
+      else { shoot(state, user, false); }
+      return;
+    }
+    if (option.type === 'pass' || option.type === 'recycle' || option.type === 'long') {
+      var target = option.targetId ? byId(state, option.targetId) : bestPassTarget(state, user, option.type === 'long' ? 1.4 : 0.3);
+      if (success && target) startPass(state, user, target, { forcedComplete: true });
+      else if (target) startPass(state, user, target, { forcedIntercept: true });
+      return;
+    }
+    if (option.type === 'dribble') {
+      if (success) {
+        user.x = clamp(user.x + dirOf(user.team) * 9, 2, 98);
+        user.y = clamp(user.y + (state.rng() - 0.5) * 8, 3, 61);
+        state.ball.x = user.x; state.ball.y = user.y;
+        state.holdTimer = 1.2; state.holdElapsed = 0;
+        pushAudio(state, 'crowd', 0.65);
+        pushEvent(state, 'dribble', user, {});
+      } else {
+        var tackler = nearestOpponent(state, user).player;
+        turnover(state, tackler, 'tackle');
+      }
+      return;
+    }
+    if (option.type === 'tackle') {
+      var holder = owner(state);
+      if (success && holder && holder.team === oppTeam) turnover(state, user, 'tackle');
+      else if (holder) { state.holdTimer = Math.min(state.holdTimer, 0.6); }
+      return;
+    }
+    // jockey / drop: safe, play continues, small trust gain for discipline.
+    state.coachTrust = clamp(state.coachTrust + 1, 0, 100);
+    pushEvent(state, option.type, user, {});
+  }
+
+  // ------------------------------------------------------------- turnovers
+  function turnover(state, winner, how) {
+    var prevTeam = state.possessionTeam;
+    state.stats[winner.team].interceptions += how === 'intercept' ? 1 : 0;
+    state.stats[winner.team].tackles += how === 'tackle' ? 1 : 0;
+    pushEvent(state, how === 'intercept' ? 'interception' : 'tackle', winner, { fromTeam: prevTeam });
+    say(state, how === 'intercept' ? 'intercept' : 'tackle', winner, {});
+    // Fast counter: win it with space ahead and numbers committed => break.
+    var prog = progress(winner.team, winner.x);
+    var coach = state.teams[winner.team].coach;
+    var spaceAhead = prog < 62;
+    if (spaceAhead && state.rng() < 0.03 + coach.counterSpeed * 0.06) {
+      state.phase = 'counter'; state.transitionTeam = winner.team;
+      state.transitionTimer = 7 / coach.counterSpeed;
+      state.stats[winner.team].counters++;
+      pushEvent(state, 'counter', winner, { progress: Math.round(prog) });
+      say(state, 'counter', winner, {});
+      pushAudio(state, 'crowd', 0.75);
+    } else {
+      state.phase = 'transition'; state.transitionTeam = winner.team; state.transitionTimer = 3;
+    }
+    giveBall(state, winner);
+    if (state.phase === 'counter') state.holdTimer = Math.min(state.holdTimer, 0.9);
+  }
+
+  // ---------------------------------------------------------------- passes
+  function offsideLine(state, attackingTeam) {
+    // Progress coordinate of the second-last defender (incl. GK).
+    var defs = onPitch(state, other(attackingTeam))
+      .map(function (p) { return progress(attackingTeam, p.x); })
+      .sort(function (a, b) { return b - a; });
+    return defs.length > 1 ? defs[1] : 100;
+  }
+  function checkOffside(state, receiver) {
+    if (receiver.role === 'GK') return false;
+    var prog = progress(receiver.team, receiver.x);
+    return prog > 50 && prog > offsideLine(state, receiver.team) + 1.5;
+  }
+  function laneRisk(state, from, to) {
+    var worst = 0, culprit = null;
+    onPitch(state, other(from.team)).forEach(function (p) {
+      var d = segDist(p.x, p.y, from.x, from.y, to.x, to.y);
+      var risk = clamp(1 - d / 11, 0, 1) * (0.5 + p.attrs.defending / 140);
+      if (risk > worst) { worst = risk; culprit = p; }
+    });
+    return { risk: worst, interceptor: culprit };
+  }
+  function startPass(state, from, to, opts) {
+    opts = opts || {};
+    var coach = state.teams[from.team].coach;
+    var length = dist(from.x, from.y, to.x, to.y);
+    var lane = laneRisk(state, from, to);
+    var pressure = clamp(1 - nearestOpponent(state, from).distance / 12, 0, 1);
+    var adapt = state.adaptation[other(from.team)];
+    var flank = to.y < 21 ? 'left' : to.y > 43 ? 'right' : 'center';
+    var interceptP = 0.008 + lane.risk * 0.08 + pressure * 0.035 + (progress(from.team, to.x) > 78 ? 0.04 : progress(from.team, to.x) > 72 ? 0.015 : 0) + length / 1600 +
+      coach.passRisk * 0.05 - from.attrs.passing / 900 + adapt.interceptBonus * (adapt.note === flank ? 1 : 0.3);
+    if (from.isUser) interceptP += adapt.pressUserBonus * 0.5;
+    interceptP = clamp(interceptP, 0.005, 0.30);
+    state.stats[from.team].passes++;
+    recordHabit(state, from.team, flank, length > 34);
+    pushAudio(state, 'kick', 0.35);
+    var outcome = 'complete';
+    if (opts.forcedIntercept) outcome = 'intercept';
+    else if (!opts.forcedComplete && state.rng() < interceptP && lane.interceptor) outcome = 'intercept';
+    else if (!opts.forcedComplete && progress(from.team, to.x) > progress(from.team, from.x) + 6 &&
+             progress(from.team, to.x) > 60 && checkOffside(state, to) && state.rng() < 0.55) outcome = 'offside';
+    state.ball.mode = 'pass'; state.ball.ownerId = null;
+    state.ball.fromId = from.id; state.ball.toId = to.id;
+    state.ball.outcome = outcome;
+    state.ball.interceptorId = lane.interceptor ? lane.interceptor.id : null;
+    state.ball.targetX = to.x; state.ball.targetY = to.y;
+    state.ball.timer = clamp(length / 24, 0.3, 2.4); // ball travel time
+    pushEvent(state, 'pass', from, { toId: to.id, toName: to.name, length: Math.round(length) });
+  }
+  function arrivePass(state) {
+    var from = byId(state, state.ball.fromId), to = byId(state, state.ball.toId);
+    var outcome = state.ball.outcome;
+    state.ball.mode = 'held';
+    if (!to || !to.onPitch) { looseBall(state); return; }
+    if (outcome === 'offside') {
+      state.stats[to.team].offsides++;
+      pushEvent(state, 'offside', to, {});
+      say(state, 'offside', to, {}); pushAudio(state, 'whistle', 0.7); pushAudio(state, 'boo', 0.4);
+      var def = onPitch(state, other(to.team)).filter(function (p) { return p.category === 'DEF'; })[0];
+      startSetpiece(state, other(to.team), 'free-kick', to.x, to.y, def);
+      return;
+    }
+    if (outcome === 'intercept') {
+      var thief = byId(state, state.ball.interceptorId) || nearestOpponent(state, to).player;
+      thief.x = lerp(thief.x, to.x, 0.55); thief.y = lerp(thief.y, to.y, 0.55);
+      clampToBoxIfGK(thief);
+      turnover(state, thief, 'intercept');
+      return;
+    }
+    state.stats[from ? from.team : to.team].passesCompleted++;
+    if (state.commentaryCooldown <= 0 && state.rng() < 0.10) {
+      say(state, 'buildup', to, {}); state.commentaryCooldown = 25;
+    }
+    giveBall(state, to);
+  }
+  function looseBall(state) {
+    var nearest = onPitch(state).sort(function (a, b) {
+      return dist(a.x, a.y, state.ball.x, state.ball.y) - dist(b.x, b.y, state.ball.x, state.ball.y);
+    })[0];
+    if (nearest) giveBall(state, nearest);
+  }
+  function clampToBoxIfGK(p) {
+    if (p.role !== 'GK') return;
+    var z = roleZone(p, false);
+    p.x = clamp(p.x, z.xMin, z.xMax); p.y = clamp(p.y, z.yMin, z.yMax);
+  }
+
+  // --------------------------------------------------------------- shooting
+  function expectedGoals(state, player) {
+    var prog = progress(player.team, player.x);
+    var angle = 1 - Math.abs(player.y - 32) / 34;
+    var distFactor = clamp((prog - 55) / 45, 0, 1);
+    return clamp(0.01 + distFactor * distFactor * 0.21 * (0.40 + angle * 0.60) +
+      (player.attrs.shooting - 70) * 0.003, 0.01, 0.85);
+  }
+  function shoot(state, player, forceOnTarget) {
+    var xg = expectedGoals(state, player);
+    state.stats[player.team].shots++; state.stats[player.team].xg += xg;
+    pushEvent(state, 'shot', player, { xg: Math.round(xg * 100) / 100 });
+    say(state, 'shot', player, {});
+    pushAudio(state, 'kick', 0.8); pushAudio(state, 'gasp', 0.7);
+    state.ball.mode = 'shot'; state.ball.ownerId = null; state.ball.fromId = player.id;
+    state.ball.timer = 0.55;
+    state.ball.targetX = player.team === 'red' ? 100 : 0;
+    state.ball.targetY = 32 + (state.rng() - 0.5) * 10;
+    var gk = onPitch(state, other(player.team)).filter(function (p) { return p.role === 'GK'; })[0];
+    var gkSkill = gk ? (gk.attrs.composure + gk.attrs.defending) / 2 : 65;
+    var goalP = clamp(xg * (0.94 - gkSkill / 300) + (player.attrs.composure - 70) * 0.002, 0.01, 0.92);
+    var roll = state.rng();
+    if (forceOnTarget === false) roll = Math.max(roll, goalP + 0.01);
+    state.ball.outcome = roll < goalP ? 'goal'
+      : roll < goalP + 0.34 ? 'save' : roll < goalP + 0.44 ? 'corner' : 'miss';
+    if (forceOnTarget === true && state.ball.outcome !== 'goal') state.ball.outcome = 'save';
+    state.ball.shooterId = player.id;
+  }
+  function arriveShot(state) {
+    var shooter = byId(state, state.ball.shooterId);
+    var outcome = state.ball.outcome, team = shooter.team, defTeam = other(team);
+    var gk = onPitch(state, defTeam).filter(function (p) { return p.role === 'GK'; })[0] || onPitch(state, defTeam)[0];
+    if (outcome === 'goal') {
+      state.score[team]++; shooter.goals++;
+      shooter.attrs.confidence = clamp(shooter.attrs.confidence + 6, 0, 100);
+      state.stats[team].shotsOnTarget++;
+      pushEvent(state, 'goal', shooter, { score: { red: state.score.red, blue: state.score.blue } });
+      say(state, 'goal', shooter, {});
+      pushAudio(state, 'goal', 1); pushAudio(state, 'crowd', 1);
+      if (state.stadiumSize > 0.6) pushAudio(state, 'chant', 0.8);
+      state.crowdIntensity = 1;
+      if (shooter.isUser) state.coachTrust = clamp(state.coachTrust + 5, 0, 100);
+      kickoff(state, defTeam, false);
+      return;
+    }
+    if (outcome === 'save') {
+      state.stats[team].shotsOnTarget++;
+      pushEvent(state, 'save', gk, {});
+      say(state, 'save', gk, {}); pushAudio(state, 'gasp', 0.8); pushAudio(state, 'crowd', 0.6);
+      giveBall(state, gk);
+      return;
+    }
+    if (outcome === 'corner') {
+      pushEvent(state, 'corner', shooter, {});
+      pushAudio(state, 'crowd', 0.55);
+      var taker = chooseSetPieceTaker(state, team, 'corner').player;
+      startSetpiece(state, team, 'corner', xFromProgress(team, 97), shooter.y < 32 ? 3 : 61, taker);
+      return;
+    }
+    pushEvent(state, 'miss', shooter, {});
+    say(state, 'miss', shooter, {}); pushAudio(state, 'gasp', 0.5); pushAudio(state, 'boo', 0.35);
+    shooter.attrs.confidence = clamp(shooter.attrs.confidence - 3, 0, 100);
+    giveBall(state, gk); // goal kick
+  }
+
+  // ------------------------------------------- fouls, cards, set pieces
+  function commitFoul(state, fouler, victim) {
+    var team = victim.team, prog = progress(team, victim.x);
+    state.stats[fouler.team].fouls++;
+    pushEvent(state, 'foul', fouler, { victimId: victim.id });
+    say(state, 'foul', fouler, {});
+    pushAudio(state, 'whistle', 0.9); pushAudio(state, 'boo', 0.65);
+    // Card: tactical fouls stopping counters and late/reckless ones are booked.
+    var cardP = 0.16 + (state.phase === 'counter' ? 0.3 : 0) +
+      (100 - fouler.personality.discipline) * 0.002;
+    if (state.rng() < cardP) {
+      fouler.yellow++;
+      if (fouler.yellow >= 2 || state.rng() < 0.03) {
+        fouler.red = true; fouler.onPitch = false;
+        pushEvent(state, 'red-card', fouler, {});
+        say(state, 'red', fouler, {}); pushAudio(state, 'boo', 0.9);
+      } else {
+        pushEvent(state, 'yellow-card', fouler, {});
+        say(state, 'card', fouler, {});
+      }
+    }
+    if (prog > 84 && Math.abs(victim.y - 32) < 20) { // inside the box
+      pushEvent(state, 'penalty-awarded', victim, {});
+      say(state, 'penalty', victim, {});
+      pushAudio(state, 'crowd', 0.9);
+      var choice = choosePenaltyTaker(state, team);
+      if (choice.refused.length) {
+        pushEvent(state, 'penalty-refused', choice.refused[0].player,
+          { reason: choice.refused[0].reason, takerId: choice.player.id });
+      }
+      startSetpiece(state, team, 'penalty', xFromProgress(team, 89), 32, choice.player);
+      if (choice.player.isUser) generateDecision(state, 'penalty');
+      return;
+    }
+    var taker2 = chooseSetPieceTaker(state, team, 'free-kick').player;
+    startSetpiece(state, team, 'free-kick', victim.x, victim.y, taker2);
+  }
+  function startSetpiece(state, team, kind, x, y, taker) {
+    state.phase = 'setpiece'; state.phaseTeam = team; state.possessionTeam = team;
+    state.ball.mode = 'setpiece'; state.ball.ownerId = taker ? taker.id : null;
+    state.ball.setpiece = { kind: kind, team: team, takerId: taker ? taker.id : null };
+    state.ball.x = x; state.ball.y = y;
+    state.setpieceTimer = kind === 'penalty' ? 2.6 : 2.0;
+    if (taker) { taker.x = x; taker.y = y; clampToBoxIfGK(taker); }
+    pushEvent(state, 'setpiece', taker, { kind: kind });
+  }
+  function resolveSetpiece(state) {
+    var sp = state.ball.setpiece; if (!sp) { looseBall(state); return; }
+    var taker = byId(state, sp.takerId);
+    state.ball.setpiece = null;
+    if (sp.kind === 'penalty') {
+      if (taker && taker.isUser && state.decision) return; // waiting on the user
+      takePenalty(state, sp.team, taker);
+      return;
+    }
+    if (!taker || !taker.onPitch) { looseBall(state); return; }
+    var prog = progress(sp.team, taker.x);
+    if (sp.kind === 'free-kick' && prog > 72 && state.rng() < 0.45) { shoot(state, taker); return; }
+    // Corner / free-kick delivery into the box or a short restart.
+    var target = sp.kind === 'corner'
+      ? onPitch(state, sp.team).filter(function (p) { return p.category !== 'GK' && p.id !== taker.id; })
+          .sort(function (a, b) { return progress(sp.team, b.x) - progress(sp.team, a.x); })[0]
+      : bestPassTarget(state, taker, 0.4);
+    if (target) {
+      state.phase = 'build-up';
+      startPass(state, taker, target, {});
+    } else giveBall(state, taker);
+  }
+  function takePenalty(state, team, taker, forceSuccess) {
+    taker = taker || choosePenaltyTaker(state, team).player;
+    var gk = onPitch(state, other(team)).filter(function (p) { return p.role === 'GK'; })[0];
+    var pressure = matchPressure(state, team);
+    var convP = clamp(0.52 + taker.attrs.penalty * 0.0038 + taker.attrs.composure * 0.0016 -
+      pressure * (100 - taker.attrs.composure) * 0.0018 -
+      (gk ? (gk.attrs.composure - 65) * 0.0012 : 0), 0.35, 0.95);
+    var scored = forceSuccess != null ? forceSuccess : state.rng() < convP;
+    state.stats[team].shots++; state.stats[team].xg += 0.79;
+    pushAudio(state, 'kick', 0.85); pushAudio(state, 'gasp', 0.8);
+    if (scored) {
+      state.score[team]++; taker.goals++;
+      taker.attrs.confidence = clamp(taker.attrs.confidence + 8, 0, 100);
+      state.stats[team].shotsOnTarget++;
+      pushEvent(state, 'penalty-goal', taker, { score: { red: state.score.red, blue: state.score.blue } });
+      say(state, 'penaltyGoal', taker, {});
+      pushAudio(state, 'goal', 1); pushAudio(state, 'crowd', 1);
+      kickoff(state, other(team), false);
+    } else {
+      taker.attrs.confidence = clamp(taker.attrs.confidence - 9, 0, 100);
+      pushEvent(state, 'penalty-miss', taker, {});
+      say(state, 'penaltyMiss', taker, {});
+      pushAudio(state, 'boo', 0.7); pushAudio(state, 'crowd', 0.6);
+      giveBall(state, gk);
+    }
+    return { taker: taker, scored: scored, conversionPct: Math.round(convP * 100) };
+  }
+
+  // ----------------------------------------------------------- substitutions
+  function makeSubstitution(state, team, outId, inId) {
+    var t = state.teams[team];
+    if (t.subsUsed >= 5) return null;
+    var out = byId(state, outId);
+    var incoming = inId ? byId(state, inId)
+      : t.bench.filter(function (p) { return !p.onPitch; })[0];
+    if (!out || !incoming || incoming.onPitch) return null;
+    incoming.onPitch = true; incoming.x = out.x; incoming.y = out.y;
+    incoming.homeX = out.homeX; incoming.homeY = out.homeY;
+    incoming.homeProgress = out.homeProgress;
+    incoming.role = incoming.role || out.role;
+    out.onPitch = false;
+    if (state.ball.ownerId === out.id) state.ball.ownerId = incoming.id;
+    if (out.isUser) { out.isUser = false; incoming.isUser = true; state.userPlayerId = incoming.id; }
+    state.players = state.teams.red.players.concat(state.teams.blue.players,
+      state.teams.red.bench.filter(function (p) { return p.onPitch; }),
+      state.teams.blue.bench.filter(function (p) { return p.onPitch; }));
+    t.subsUsed++;
+    var record = { minute: Math.floor(state.minute), team: team,
+      outId: out.id, outName: out.name, inId: incoming.id, inName: incoming.name };
+    state.substitutions.push(record);
+    pushEvent(state, 'substitution', incoming, { outId: out.id });
+    say(state, 'sub', incoming, {});
+    pushAudio(state, 'crowd', 0.45);
+    return record;
+  }
+  function autoSubstitutions(state, dt) {
+    ['red', 'blue'].forEach(function (team) {
+      var t = state.teams[team];
+      if (state.minute < 58 || t.subsUsed >= 5) return;
+      var tired = onPitch(state, team)
+        .filter(function (p) { return p.role !== 'GK' && !p.isUser; })
+        .sort(function (a, b) { return a.stamina - b.stamina; })[0];
+      var losingLate = state.minute > 70 && state.score[team] < state.score[other(team)];
+      if (tired && (tired.stamina < 67 || state.minute > 76 || (losingLate && tired.category === 'DEF'))) {
+        if (state.rng() < 0.012 * (dt || 0.5)) makeSubstitution(state, team, tired.id);
+      }
+    });
+  }
+
+  // ---------------------------------------------------------- holder action
+  function choosePassTarget(state, holder) {
+    var coach = state.teams[holder.team].coach;
+    var mates = onPitch(state, holder.team).filter(function (p) { return p.id !== holder.id; });
+    var holderProg = progress(holder.team, holder.x);
+    var scored = mates.map(function (m) {
+      var fwd = progress(holder.team, m.x) - holderProg;
+      var length = dist(holder.x, holder.y, m.x, m.y);
+      var open = nearestOpponent(state, m).distance;
+      var lane = laneRisk(state, holder, m).risk;
+      var s = fwd * (0.08 + coach.directness * 0.5)
+        + open * 1.1 - lane * 16 - length * (coach.id === 'one-two-touch' ? 0.30 : 0.18)
+        + state.rng() * 9;
+      if (coach.longBall > 0.4 && m.category === 'FWD') s += coach.longBall * 26; // target man
+      if (coach.recycle > 0.3 && fwd < 0) s += coach.recycle * 22;               // keep it
+      if (m.role === 'GK') s -= holderProg < 30 ? 4 : 30;                          // reset only when deep
+      if (Math.abs(m.y - 32) > 20) s += coach.width * 6;                           // stretch the block
+      if (coach.id === 'possession' || coach.id === 'one-two-touch') s -= Math.abs(fwd) * 0.04;
+      if (holderProg > 60) s += fwd * 0.45 + (m.category === 'FWD' ? 9 : 0);
+      if (state.phase === 'counter') s += fwd * 0.9;                               // break forward
+      return { player: m, score: s };
+    }).sort(function (a, b) { return b.score - a.score; });
+    return scored[0] ? scored[0].player : null;
+  }
+  function holderAction(state, holder) {
+    var coach = state.teams[holder.team].coach;
+    var prog = progress(holder.team, holder.x);
+    var near = nearestOpponent(state, holder);
+    state.stats[holder.team].holdTimeTotal += state.holdElapsed;
+    state.stats[holder.team].holdCount++;
+    // Shooting decision.
+    var shootP = 0;
+    if (prog > 88) shootP = 0.07;
+    else if (prog > 80) shootP = 0.026 + holder.personality.selfish * 0.0006;
+    else if (prog > 72 && near.distance > 9) shootP = 0.012;
+    if (state.phase === 'counter' && prog > 76) shootP += 0.05;
+    if (holder.role === 'GK') shootP = 0;
+    if (state.rng() < shootP) { shoot(state, holder); return; }
+    // Carry / dribble when space ahead and system allows holding.
+    var carryP = clamp(0.10 + holder.personality.flair * 0.002 + coach.directness * 0.12 -
+      (coach.id === 'one-two-touch' ? 0.12 : 0), 0.02, 0.4);
+    if (holder.role !== 'GK' && near.distance > 9 && prog < 84 && state.rng() < carryP) {
+      holder.x = clamp(holder.x + dirOf(holder.team) * (2 + state.rng() * 3), 2, 98);
+      state.carryX = clamp(holder.x + dirOf(holder.team) * 3, 2, 97); state.carryY = holder.y;
+      holder.y = clamp(holder.y + (32 - holder.y) * 0.12 + (state.rng() - 0.5) * 5, 3, 61);
+      state.ball.x = holder.x; state.ball.y = holder.y;
+      state.holdElapsed = 0;
+      state.holdTimer = Math.max(0.4, coach.holdTime * 0.8);
+      pushEvent(state, 'carry', holder, {});
+      maybeDecision(state, holder);
+      return;
+    }
+    if (holder.category === 'DEF' && prog < 24 && near.distance < 9 && state.rng() < 0.55) {
+      var outlet = onPitch(state, holder.team).filter(function (p) { return p.category === 'FWD'; })[0];
+      if (outlet) { pushEvent(state, 'clearance', holder, {}); startPass(state, holder, outlet, {}); return; }
+    }
+    var target = choosePassTarget(state, holder);
+    if (target) startPass(state, holder, target, {});
+    else looseBall(state);
+  }
+
+  // --------------------------------------------------------------- movement
+  function tacticalTargets(state) {
+    var poss = state.possessionTeam, def = other(poss);
+    var ballProgPoss = progress(poss, state.ball.x);
+    var holder = owner(state);
+    // Pressers: nearest defenders to the ball, count/height by coach identity.
+    var defCoach = state.teams[def].coach;
+    var pressers = [];
+    if (holder && state.ball.mode === 'held') {
+      var trigger = ballProgPoss < defCoach.pressHeight + 18 || state.phase === 'counter' ||
+        ballProgPoss > 70 || defCoach.id === 'gegenpress';
+      if (trigger) {
+        pressers = onPitch(state, def)
+          .filter(function (p) { return p.role !== 'GK'; })
+          .sort(function (a, b) {
+            return dist(a.x, a.y, state.ball.x, state.ball.y) -
+                   dist(b.x, b.y, state.ball.x, state.ball.y);
+          }).slice(0, defCoach.pressers);
+      }
+    }
+    onPitch(state).forEach(function (p) {
+      p.pressing = pressers.indexOf(p) >= 0;
+      var coach = state.teams[p.team].coach;
+      var attacking = p.team === poss;
+      var shift;
+      if (attacking) {
+        shift = (ballProgPoss - 42) * 0.26;                       // team moves up with the ball
+        if (state.phase === 'counter') shift += 6 * coach.counterSpeed;
+        if (p.category === 'DEF') shift *= 0.55;                  // rest defence stays home
+      } else {
+        // Defensive block: height + compactness + adaptation slide.
+        var blockP = clamp(coach.blockHeight - (ballProgPoss - 50) * 0.55, 8, 62);
+        shift = clamp((blockP - 42) * 0.7, -14, 14);
+        if (coach.id === 'gegenpress') shift += 5;
+        if (p.category === 'DEF') shift *= 0.65;                  // back line drops less
+        if (p.category === 'FWD') shift += 6;                     // forwards screen higher
+      }
+      var targetP = clamp(p.homeProgress + shift, 2, 97);
+      var targetY = p.homeY;
+      if (attacking && Math.abs(p.homeY - 32) > 16) {
+        targetY = 32 + (p.homeY - 32) * (0.75 + coach.width * 0.45); // width
+      }
+      if (!attacking) {
+        targetY = 32 + (p.homeY - 32) * 0.78 + state.adaptation[p.team].shiftY; // compact + adapted
+        // Goal-side marking: nearest defender shades toward the nearest attacker.
+        if (p.category === 'DEF') {
+          var mark = onPitch(state, poss).filter(function (a) { return a.category === 'FWD'; })
+            .sort(function (a, b) { return dist(a.x, a.y, p.x, p.y) - dist(b.x, b.y, p.x, p.y); })[0];
+          if (mark && dist(mark.x, mark.y, p.x, p.y) < 24) {
+            targetP = lerp(targetP, progress(p.team, mark.x) - 4, 0.45);
+            targetY = lerp(targetY, mark.y, 0.45);
+          }
+        }
+      }
+      if (attacking && p.category === 'FWD') {
+        targetP = Math.min(targetP, offsideLine(state, p.team) - 1.5);
+      }
+      // Ball-side shift keeps the team connected to play.
+      targetY = lerp(targetY, state.ball.y, attacking ? 0.10 : 0.16);
+      p.targetX = xFromProgress(p.team, targetP);
+      p.targetY = clamp(targetY, 2, 62);
+      if (p.role === 'GK') {
+        // Sweeper-keeper only to the edge of the box; never leaves it.
+        var ballP = progress(p.team, state.ball.x);
+        var gkP = clamp(4 + ballP * 0.10, 3, 15);
+        p.targetX = xFromProgress(p.team, gkP);
+        p.targetY = clamp(32 + (state.ball.y - 32) * 0.45, 21, 43);
+      }
+      if (holder && p.id === holder.id) {
+        p.targetX = state.carryX != null ? state.carryX : p.x;
+        p.targetY = state.carryY != null ? state.carryY : p.y;
+      }
+      if (p.pressing) {
+        var idx = pressers.indexOf(p);
+        p.targetX = state.ball.x + (idx === 0 ? 0 : dirOf(p.team) * -3);
+        p.targetY = state.ball.y + (idx === 0 ? 0 : (idx % 2 ? 5 : -5));
+      }
+      // Zone discipline: clamp everyone except pressers/carrier to expanded zone.
+      if (!p.pressing && !(holder && p.id === holder.id)) {
+        var z = roleZone(p, true);
+        p.targetX = clamp(p.targetX, z.xMin, z.xMax);
+        p.targetY = clamp(p.targetY, z.yMin, z.yMax);
+      }
+      clampToBoxIfGK(p);
+    });
+    return pressers;
+  }
+  function movePlayers(state, dt) {
+    var players = onPitch(state);
+    players.forEach(function (p) {
+      var d = dist(p.x, p.y, p.targetX, p.targetY);
+      if (d < 0.05) return;
+      var speed = (2.2 + p.attrs.pace / 16) * (0.55 + p.stamina / 160);
+      if (p.pressing || (state.phase === 'counter' && p.team === state.possessionTeam)) speed *= 1.45;
+      var step = Math.min(d, speed * dt);
+      p.x += (p.targetX - p.x) / d * step;
+      p.y += (p.targetY - p.y) / d * step;
+      p.x = clamp(p.x, 1, 99); p.y = clamp(p.y, 1, 63);
+      clampToBoxIfGK(p);
+      // Stamina: pressing and counter-running cost the most.
+      var drain = (p.pressing ? 0.018 : step > 0.4 ? 0.008 : 0.003) * dt *
+        (1.25 - p.attrs.composure / 400);
+      p.stamina = clamp(p.stamina - drain, 18, 100);
+    });
+    // Separation so dots do not stack.
+    for (var i = 0; i < players.length; i++) {
+      for (var j = i + 1; j < players.length; j++) {
+        var a = players[i], b = players[j];
+        var d2 = dist(a.x, a.y, b.x, b.y);
+        if (d2 > 0.01 && d2 < 2.1) {
+          var push = (2.1 - d2) / 2;
+          var ux = (b.x - a.x) / d2, uy = (b.y - a.y) / d2;
+          a.x -= ux * push; a.y -= uy * push; b.x += ux * push; b.y += uy * push;
+          clampToBoxIfGK(a); clampToBoxIfGK(b);
+        }
+      }
+    }
+    var holder = owner(state);
+    if (holder && state.ball.mode === 'held') { state.ball.x = holder.x; state.ball.y = holder.y; }
+    if (state.ball.mode === 'pass' || state.ball.mode === 'shot') {
+      var t = clamp(1 - state.ball.timer / 1.2, 0.25, 1);
+      state.ball.x = lerp(state.ball.x, state.ball.targetX, t * dt * 3.2);
+      state.ball.y = lerp(state.ball.y, state.ball.targetY, t * dt * 3.2);
+    }
+  }
+
+  // ------------------------------------------------------------------ phase
+  function updatePhase(state) {
+    if (state.ball.mode === 'setpiece') { state.phase = 'setpiece'; return; }
+    if (state.transitionTimer > 0) {
+      state.phase = state.phase === 'counter' ? 'counter' : 'transition';
+      state.phaseTeam = state.transitionTeam || state.possessionTeam;
+      state.defensivePhase = 'transition';
+      return;
+    }
+    var poss = state.possessionTeam, def = other(poss);
+    var ballProg = progress(poss, state.ball.x);
+    var defCoach = state.teams[def].coach;
+    state.phaseTeam = poss;
+    if (ballProg < 38 && defCoach.pressIntensity > 0.6 && ballProg > 100 - defCoach.pressHeight - 22) {
+      state.phase = 'press'; state.defensivePhase = 'press';
+    } else if (ballProg < 42) {
+      state.phase = 'build-up'; state.defensivePhase = defCoach.id === 'low-block' ? 'block' : 'press';
+    } else {
+      state.phase = 'block'; state.defensivePhase = 'block'; // attacking vs set block
+    }
+  }
+
+  // -------------------------------------------------------------------- tick
+  function tick(state, dt) {
+    dt = dt == null ? 0.5 : dt;
+    if (state.finished) return state;
+    // Decision pause: match frozen, real 3-second timer runs.
+    if (state.decision) {
+      state.decision.timeLeft -= dt;
+      if (state.decision.timeLeft <= 0) resolveDecision(state, null, 'timeout');
+      return state;
+    }
+    state.tickCount++;
+    state.clock += dt;
+    state.minute = state.clock / 60;
+    if (state.decisionCooldown > 0) state.decisionCooldown -= dt;
+    if (state.commentaryCooldown > 0) state.commentaryCooldown -= dt;
+    if (state.transitionTimer > 0) state.transitionTimer -= dt;
+    state.stats[state.possessionTeam].possessionTicks++;
+
+    // Half / full time.
+    if (state.half === 1 && state.minute >= 45) {
+      state.half = 2;
+      pushEvent(state, 'halftime', null, {});
+      say(state, 'halftime', null, {});
+      pushAudio(state, 'whistle', 0.9);
+      state.players.forEach(function (p) { p.stamina = clamp(p.stamina + 12, 0, 100); });
+      kickoff(state, other(state.possessionTeam), true);
+    }
+    if (state.minute >= 90) {
+      state.finished = true; state.phase = 'block';
+      pushEvent(state, 'fulltime', null, { score: { red: state.score.red, blue: state.score.blue } });
+      var winnerTeam = state.score.red >= state.score.blue ? 'red' : 'blue';
+      say(state, 'fulltime', onPitch(state, winnerTeam)[0],
+        { team: state.teams[winnerTeam].name });
+      pushAudio(state, 'whistle', 1); pushAudio(state, 'crowd', 0.8);
+      return state;
+    }
+
+    updatePhase(state);
+    tacticalTargets(state);
+    movePlayers(state, dt);
+    autoSubstitutions(state, dt);
+
+    // Crowd intensity follows danger + scoreline/time.
+    var danger = clamp((progress(state.possessionTeam, state.ball.x) - 55) / 45, 0, 1);
+    var lateClose = state.minute > 75 && Math.abs(state.score.red - state.score.blue) <= 1 ? 0.2 : 0;
+    state.crowdIntensity = clamp(0.25 + danger * 0.5 + lateClose + state.stadiumSize * 0.15, 0, 1);
+
+    // Ball state machine.
+    if (state.ball.mode === 'pass') {
+      state.ball.timer -= dt;
+      if (state.ball.timer <= 0) arrivePass(state);
+      return state;
+    }
+    if (state.ball.mode === 'shot') {
+      state.ball.timer -= dt;
+      if (state.ball.timer <= 0) arriveShot(state);
+      return state;
+    }
+    if (state.ball.mode === 'setpiece') {
+      state.setpieceTimer -= dt;
+      if (state.setpieceTimer <= 0) resolveSetpiece(state);
+      return state;
+    }
+    var holder = owner(state);
+    if (!holder || !holder.onPitch) { looseBall(state); return state; }
+    if (state.receiveGrace > 0) state.receiveGrace -= dt;
+    state.holdElapsed += dt;
+    state.holdTimer -= dt;
+
+    // Coach anger: holding beyond the system's max breaks rhythm/trust.
+    var coach = state.teams[holder.team].coach;
+    if (holder.isUser && state.holdElapsed > coach.maxHold && !state._coachWarned) {
+      state._coachWarned = true;
+      state.coachTrust = clamp(state.coachTrust - 4, 0, 100);
+      pushEvent(state, 'coach-anger', holder, { holdElapsed: Math.round(state.holdElapsed * 10) / 10 });
+      say(state, 'coachAnger', holder, {});
+    }
+    if (state.holdElapsed < coach.maxHold * 0.6) state._coachWarned = false;
+
+    // Pressing trigger: nearest defender tackles/intercepts, harder when the
+    // holder dwells, is tired, or the opponent has adapted to his habits.
+    var defTeam = other(holder.team);
+    var defCoach = state.teams[defTeam].coach;
+    var presser = onPitch(state, defTeam).filter(function (p) { return p.pressing; })[0];
+    if (presser && state.receiveGrace <= 0) {
+      var pd = dist(presser.x, presser.y, holder.x, holder.y);
+      if (pd < 7.5) {
+        var dwell = clamp(state.holdElapsed / coach.maxHold, 0, 1.6);
+        var winP = (0.002 + defCoach.pressIntensity * 0.006) * state.difficulty *
+          (0.55 + dwell * 0.65) *
+          (1 + (presser.attrs.defending - holder.attrs.composure) / 160) *
+          (holder.isUser ? 1 + state.adaptation[defTeam].pressUserBonus * 2.2 : 1) *
+          (1.15 - holder.stamina / 300);
+        if (state.rng() < winP * dt * 2) {
+          if (state.rng() < 0.12) { commitFoul(state, presser, holder); return state; }
+          if (state.commentaryCooldown <= 0 && defCoach.pressIntensity > 0.8) {
+            say(state, 'press', presser, {}); state.commentaryCooldown = 30;
+          }
+          turnover(state, presser, state.rng() < 0.5 ? 'intercept' : 'tackle');
+          return state;
+        }
+        // Occasional foul even when the tackle fails.
+        if (pd < 4 && state.rng() < 0.004 * dt * 2 * (1.4 - presser.personality.discipline / 100)) {
+          commitFoul(state, presser, holder);
+          return state;
+        }
+      }
+    }
+    if (state.holdTimer <= 0) holderAction(state, holder);
+    return state;
+  }
+  function simulate(state, ticks, dt) {
+    for (var i = 0; i < ticks && !state.finished; i++) tick(state, dt == null ? 0.5 : dt);
+    return state;
+  }
+  function possessionPct(state) {
+    var r = state.stats.red.possessionTicks, b = state.stats.blue.possessionTicks;
+    var total = Math.max(1, r + b);
+    return { red: Math.round(r / total * 100), blue: Math.round(b / total * 100) };
+  }
+
+  // ------------------------------------------------------------ render state
+  function toPortrait(x, y) {
+    // Vertical pitch: length becomes vertical. Same simulation coordinates.
+    return { x: y / 64 * 100, y: 100 - x };
+  }
+  function getRenderState(state, orientation) {
+    var portrait = orientation === 'portrait' || orientation === 'vertical';
+    function map(x, y) { return portrait ? toPortrait(x, y) : { x: x, y: y / 64 * 100 }; }
+    return {
+      orientation: portrait ? 'portrait' : 'landscape',
+      minute: Math.floor(state.minute), clock: state.clock,
+      score: { red: state.score.red, blue: state.score.blue },
+      phase: state.phase, defensivePhase: state.defensivePhase, phaseTeam: state.phaseTeam,
+      possessionTeam: state.possessionTeam, finished: state.finished,
+      crowdIntensity: state.crowdIntensity, coachTrust: state.coachTrust,
+      ball: (function () { var b = map(state.ball.x, state.ball.y);
+        return { x: b.x, y: b.y, ownerId: state.ball.ownerId, mode: state.ball.mode }; })(),
+      dots: onPitch(state).map(function (p) {
+        var m = map(p.x, p.y);
+        return { id: p.id, team: p.team, color: p.team, number: p.number,
+          name: p.name, shortName: p.shortName, role: p.role,
+          x: m.x, y: m.y, rawX: p.x, rawY: p.y,
+          isUser: p.isUser, hasBall: state.ball.ownerId === p.id,
+          pressing: p.pressing, stamina: Math.round(p.stamina),
+          yellow: p.yellow, zone: roleZone(p, true) };
+      }),
+      decision: state.decision ? {
+        id: state.decision.id, kind: state.decision.kind,
+        timeLeft: Math.max(0, state.decision.timeLeft), timeLimit: state.decision.timeLimit,
+        options: state.decision.options.map(function (o) {
+          return { id: o.id, label: o.label, type: o.type, success: o.success, risk: o.risk };
+        })
+      } : null,
+      commentary: state.commentary.slice(-3),
+      possession: possessionPct(state)
+    };
+  }
+
+  // ---------------------------------------------------------------- exports
+  var api = {
+    createMatch: createMatch, tick: tick, simulate: simulate,
+    getRenderState: getRenderState, toPortrait: toPortrait,
+    generateDecision: generateDecision, resolveDecision: resolveDecision,
+    chooseTimeoutOption: chooseTimeoutOption, timeoutWeights: timeoutWeights,
+    choosePenaltyTaker: choosePenaltyTaker, penaltyScore: penaltyScore,
+    chooseSetPieceTaker: chooseSetPieceTaker, takePenalty: takePenalty,
+    makeSubstitution: makeSubstitution, checkOffside: checkOffside,
+    offsideLine: offsideLine, roleZone: roleZone, inZone: inZone,
+    expectedGoals: expectedGoals, possessionPct: possessionPct,
+    drainAudioCues: drainAudioCues, createRNG: createRNG,
+    normalizeCoach: normalizeCoach,
+    FORMATIONS: FORMATIONS, COACH_IDENTITIES: COACH_IDENTITIES,
+    AUDIO_CUES: AUDIO_CUES, PHASES: PHASES, COMMENTARY: COMMENTARY
+  };
+  global.FCMatch = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
