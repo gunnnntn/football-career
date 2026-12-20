@@ -1,0 +1,1113 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>KARIER — Dari Bayi Jadi Pemain Bola</title>
+<style>
+:root{--bg:#070b12;--bg2:#0b1220;--panel:#101a2a;--panel2:#16233a;--line:#22334f;--ink:#f2f6fc;--muted:#93a5bd;--green:#22e07a;--green2:#0f9d58;--red:#ff4757;--gold:#ffc93c;--blue:#3d8bff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#04070c;color:var(--ink);font-family:'Segoe UI',Arial,Helvetica,sans-serif}
+html{scroll-padding-bottom:124px}
+#app{max-width:480px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:calc(124px + env(safe-area-inset-bottom));
+ background:radial-gradient(120% 60% at 50% -10%,#14365e 0%,#0b1220 55%,#070b12 100%)}
+header{padding:16px 18px 8px;position:relative;overflow:hidden}
+.masthead{display:flex;justify-content:space-between;font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.masthead .ed{color:var(--green)}
+h1.title{font-family:Arial,Helvetica,sans-serif;font-size:52px;line-height:.95;margin:6px 0 2px;font-weight:900;letter-spacing:.045em;text-transform:uppercase}
+h1.title span{color:var(--green)}
+.subtitle{font-size:14px;color:var(--muted);margin:0 0 4px}
+main{padding:14px 16px 44px}
+.kicker{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--green);margin:0 0 6px}
+h2{font-family:'Arial Narrow',Arial,sans-serif;font-size:36px;line-height:1;margin:0 0 10px;text-transform:uppercase;letter-spacing:.01em}
+p.lede{font-size:16px;line-height:1.55;margin:0 0 14px;color:#d7e2f0}
+label.f{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+select,input[type=text]{width:100%;padding:13px;font:inherit;font-size:17px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink)}
+.btn{display:block;width:100%;padding:15px;margin:10px 0;border:0;border-radius:14px;background:linear-gradient(135deg,var(--green),var(--green2));color:#04140a;font-size:16px;font-weight:900;letter-spacing:.03em;cursor:pointer;text-align:center;text-transform:uppercase}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:linear-gradient(135deg,#ff5b6a,var(--red));color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.choice{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 14px;margin:8px 0;font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
+.choice .no{color:var(--green);font-weight:900;font-size:14px}
+.choice .chance{margin-left:auto;font-weight:900;color:var(--gold)}
+.choice:active{background:var(--panel2)}
+.dossier{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:14px 0;font-size:15px;line-height:1.5}
+.dossier table{width:100%;border-collapse:collapse}
+.dossier td{padding:4px 0;vertical-align:top}
+.dossier td:first-child{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);width:36%;padding-top:7px}
+.dialogue{background:var(--panel);border-left:4px solid var(--green);border-radius:0 14px 14px 0;padding:12px 14px;margin:14px 0;font-size:16px;line-height:1.5}
+.dialogue .who{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:4px}
+.fx{font-size:13px;font-weight:800;margin:8px 0}
+.fx .up{color:var(--green)} .fx .down{color:var(--red)}
+.stage-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.stage-head .age{color:var(--gold)}
+/* player home dashboard */
+#statbar{display:none;position:relative;margin:6px 16px 0;background:linear-gradient(150deg,#12263f,#0c1626 70%);border:1px solid var(--line);border-radius:20px;padding:16px;overflow:hidden}
+#statbar .wm{position:absolute;right:-8px;top:-34px;font-family:'Arial Narrow',Arial,sans-serif;font-size:170px;font-weight:900;color:rgba(255,255,255,.055);line-height:1;pointer-events:none}
+#statbar .who{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#whoName{font-family:'Arial Narrow',Arial,sans-serif;font-size:30px;font-weight:900;text-transform:uppercase;line-height:1}
+#whoMeta{font-size:12px;color:var(--muted);margin-top:4px}
+.ovr{text-align:center;background:rgba(34,224,122,.12);border:1px solid rgba(34,224,122,.45);border-radius:14px;padding:6px 12px;min-width:76px}
+.ovr b{display:block;font-size:30px;color:var(--green);line-height:1}
+.ovr small{font-size:9px;font-weight:800;letter-spacing:.14em;color:var(--muted)}
+.chips{position:relative;display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
+.chip{font-size:11px;font-weight:800;padding:5px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:#cfe0f2}
+.chip b{color:var(--gold)}
+.ga{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 2px;text-align:center}
+.ga div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px 2px}
+.ga b{display:block;font-size:20px}.ga small{font-size:9px;font-weight:800;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.nextmatch{position:relative;margin-top:12px;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+.nextmatch .lab{font-size:9px;font-weight:800;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
+.nextmatch .teams{display:flex;align-items:center;justify-content:space-between;margin-top:7px;font-weight:800;font-size:14px}
+.crest{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;font-size:11px;font-weight:900;color:#fff;border:2px solid rgba(255,255,255,.5);vertical-align:middle;margin:0 6px}
+.abilities{position:relative;margin-top:12px}
+.ability{display:grid;grid-template-columns:86px 1fr 30px;align-items:center;gap:9px;margin:6px 0;font-size:12px}
+.ability .bar{height:8px;background:#1b2a44;border-radius:99px;overflow:hidden}
+.ability .fill{height:100%;background:linear-gradient(90deg,var(--green2),var(--green));border-radius:99px}
+.ability b{text-align:right}
+.journey{position:relative;margin-top:14px}
+.journey .lab{font-size:9px;font-weight:800;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-bottom:7px}
+.jtrack{display:flex;gap:4px}
+.jseg{flex:1;height:6px;border-radius:99px;background:#1b2a44}
+.jseg.done{background:var(--green)} .jseg.now{background:var(--gold)}
+.jlabels{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:5px;text-transform:uppercase;letter-spacing:.06em}
+.ratingNote{position:relative;font-size:11px;color:var(--muted);line-height:1.45;margin-top:10px}
+/* match */
+#scorebug{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:13px;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+#bugScore{color:var(--green);font-size:18px} #bugClock{color:var(--gold)}
+#commentary{font-size:17px;line-height:1.45;min-height:52px;margin:12px 2px 10px;color:#e6eef8}
+#pitchwrap{border:1px solid var(--line);border-radius:16px;background:#14532d;padding:8px;margin:0 auto}
+#pitchwrap.vert{max-width:330px}
+canvas{display:block;width:100%;height:auto;cursor:pointer;border-radius:10px}
+#playerInfo{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px;min-height:42px}
+.controls{display:flex;gap:6px;margin:10px 0}
+.controls button{flex:1;padding:11px 4px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--ink);font-weight:800;font-size:13px;cursor:pointer}
+.controls button.on{background:var(--green);color:#04140a}
+#timerRow{display:flex;justify-content:space-between;align-items:baseline}
+#timerNum{font-size:26px;font-weight:900;color:var(--red)}
+#timerTrack{height:6px;background:#1b2a44;border-radius:99px;margin:4px 0 6px;overflow:hidden}
+#timerBar{height:100%;width:100%;background:var(--red)}
+.small{font-size:13px;color:var(--muted);line-height:1.5}
+footer{padding:18px 18px 34px;font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+textarea{width:100%;height:80px;font-family:monospace;font-size:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:8px}
+.hidden{display:none!important}
+#bottomNav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;display:none;background:rgba(7,11,18,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:20}
+#bottomNav{padding-bottom:env(safe-area-inset-bottom)}
+#bottomNav button{flex:1;background:none;border:0;color:var(--muted);padding:10px 2px 12px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+#bottomNav button .ic{display:block;font-size:19px;margin-bottom:2px}
+#bottomNav button.on{color:var(--green)}
+
+/* anti-overlap: layar sempit & teks besar */
+#whoName{overflow-wrap:anywhere}
+.nextmatch .teams{flex-wrap:wrap;gap:6px}
+.nextmatch .teams>span{display:inline-flex;align-items:center;min-width:0}
+.choice span{min-width:0;overflow-wrap:anywhere}
+#scorebug{flex-wrap:wrap;gap:6px}
+@media (max-width:400px){
+  h1.title{font-size:44px} h2{font-size:30px}
+  #whoName{font-size:24px} .ovr{min-width:64px;padding:5px 8px} .ovr b{font-size:24px}
+  .ability{grid-template-columns:72px 1fr 26px;font-size:11px}
+  .controls{flex-wrap:wrap}.controls button{flex:1 1 30%}
+  .ga b{font-size:17px} main{padding:12px 12px 20px} #statbar{margin:6px 12px 0;padding:13px}
+  .crest{width:32px;height:32px}
+}
+@media (max-width:340px){
+  .ga{grid-template-columns:repeat(3,1fr)} .chip{font-size:10px;padding:4px 7px}
+  #bottomNav button{font-size:9px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="masthead"><span>Edisi Pribadi</span><span class="ed">Bukan untuk dijual</span><span id="headYear">—</span></div>
+  <h1 class="title">KARI<span>ER</span></h1>
+  <p class="subtitle">Dari bayi, jadi pemain bola. Satu karier panjang, keputusanmu yang menentukan.</p>
+</header>
+<div id="statbar">
+  <div class="wm" id="wmNum">17</div>
+  <div class="who"><div><div id="whoName">—</div><div id="whoMeta">—</div></div>
+    <div class="ovr"><b id="ovrNum">–</b><small>Rating · Pot <span id="potNum">–</span></small></div></div>
+  <div class="chips" id="formChips"></div>
+  <div class="ga">
+    <div><b id="gaApps">0</b><small>Main</small></div>
+    <div><b id="gaGoals">0</b><small>Gol</small></div>
+    <div><b id="gaAssists">0</b><small>Assist</small></div>
+  </div>
+  <div class="nextmatch"><div class="lab">Pertandingan berikutnya · Derby</div>
+    <div class="teams"><span id="nmHome">—</span><span style="color:var(--muted)">VS</span><span id="nmAway">—</span></div></div>
+  <div class="nextmatch" id="objectiveCard"><div class="lab">Target berikutnya</div><div id="objectiveText" style="margin-top:6px;font-size:14px;line-height:1.45"></div></div>
+  <div class="abilities" id="abilityBars"></div>
+  <div class="journey"><div class="lab">Perjalanan karier</div><div class="jtrack" id="jTrack"></div>
+    <div class="jlabels" id="jLabels"></div></div>
+  <div class="ratingNote" id="ratingNote"></div>
+</div>
+<main>
+  <!-- CREATE -->
+  <section id="screen-create">
+    <p class="kicker">Langkah pertama</p>
+    <h2>Kamu lahir di mana?</h2>
+    <p class="lede">Pilih negara lahir dan namamu. Sisanya — kota, orang tua, badan, bakat, posisi — ditentukan nasib, mengikuti tempat lahirmu.</p>
+    <label class="f" for="countrySel">Negara lahir</label>
+    <select id="countrySel"></select>
+    <label class="f" for="nameInp">Namamu</label>
+    <input type="text" id="nameInp" maxlength="24" placeholder="mis. Gunawan">
+    <button class="btn" id="rollBtn">🎲 Tentukan nasibku</button>
+    <div id="dossier" class="hidden">
+      <div class="dossier"><table id="dossierTable"></table></div>
+      <button class="btn red" id="startBtn">Mulai hidupku →</button>
+      <button class="btn ghost" id="rerollBtn">Acak ulang nasib</button>
+      <p class="small" id="rerollNote"></p>
+    </div>
+    <div id="resumeBox" class="hidden">
+      <button class="btn ghost" id="resumeBtn">▶ Lanjutkan karier tersimpan</button>
+    </div>
+    <details style="margin-top:18px">
+      <summary style="font-family:Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;cursor:pointer">Simpanan (export / import)</summary>
+      <textarea id="saveText" placeholder="Kode simpanan muncul di sini…"></textarea>
+      <div class="controls">
+        <button id="exportBtn">Export</button>
+        <button id="importBtn">Import</button>
+        <button id="wipeBtn">Hapus simpanan</button>
+      </div>
+    </details>
+  </section>
+
+  <!-- LIFE -->
+  <section id="screen-life" class="hidden">
+    <div class="stage-head"><span id="stageTitle">—</span><span class="age" id="stageAge">—</span></div>
+    <div id="lifeBody"></div>
+  </section>
+
+  <!-- MATCH -->
+  <section id="screen-match" class="hidden">
+    <div id="scorebug"><span id="bugHome">—</span><span id="bugScore">0–0</span><span id="bugAway">—</span><span id="bugClock">1'</span></div>
+    <p id="commentary">—</p>
+    <div id="pitchwrap" class="vert"><canvas id="pitch" width="330" height="470"></canvas></div>
+    <div id="playerInfo">Tekan dot pemain untuk melihat nama, posisi, stamina, dan rating.</div>
+    <div class="controls">
+      <button id="btnSound">🔊 Suara</button>
+      <button id="btnPause">Pause</button>
+      <button id="btnSpeed">1×</button>
+      <button id="btnSkip">Lewati</button>
+      <button id="btnOrient">Melebar</button>
+    </div>
+    <div id="decisionBox" class="hidden">
+      <div id="timerRow">
+        <span style="font-family:Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase">Keputusanmu</span>
+        <span id="timerNum">3</span>
+      </div>
+      <div id="timerTrack"><div id="timerBar"></div></div>
+      <div id="decisionChoices"></div>
+      <p class="small">Diam 3 detik = keputusan dipilih mengikuti kepribadianmu.</p>
+    </div>
+    <button class="btn hidden" id="btnAfterMatch">Lanjut →</button>
+  </section>
+</main>
+<nav id="bottomNav">
+  <button data-nav="home" class="on"><span class="ic">⌂</span>Beranda</button>
+  <button data-nav="story"><span class="ic">✎</span>Cerita</button>
+  <button data-nav="match"><span class="ic">⚽</span>Tanding</button>
+  <button data-nav="save"><span class="ic">💾</span>Simpan</button>
+</nav>
+<footer><span>Karier · prototipe v1</span><span>Offline · tersimpan otomatis</span></footer>
+</div>
+<script>
+'use strict';
+/* ============ util ============ */
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function gauss(mean,sd){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();
+  return mean+sd*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function weighted(items){let s=items.reduce((a,i)=>a+i.w,0),r=Math.random()*s;
+  for(const i of items){r-=i.w;if(r<=0)return i;}return items[items.length-1];}
+
+/* ============ data negara ============ */
+/* Profil per negara: kota, nama, klub lokal (warna/inisial), tinggi rata-rata
+   generasi muda, variasi kulit/rambut, pekerjaan orang tua, bahasa rumah. */
+const COUNTRIES={
+ Indonesia:{cities:['Jakarta','Surabaya','Bandung','Medan','Makassar','Semarang','Palembang','Kupang','Jayapura','Banjarmasin'],
+  male:['Budi','Agus','Rizky','Dimas','Fajar','Yusuf','Andi','Bambang','Eko','Rian'],female:['Siti','Dewi','Rina','Ayu','Putri','Fitri','Nur','Wulan','Intan','Sri'],
+  surnames:['Saputra','Pratama','Wijaya','Nugroho','Hidayat','Ramadhan','Kurniawan','Setiawan','Utama','Pangestu'],
+  clubs:[['Persija Jakarta','PSJ','#e8641c'],['Persib Bandung','PSB','#2456c8'],['Persebaya Surabaya','SBY','#1f7a3a'],['Arema FC','ARE','#2a6fd6'],['PSM Makassar','PSM','#b3202c']],
+  rivals:[['Persib Bandung','PSB','#2456c8'],['Persija Jakarta','PSJ','#e8641c'],['Bali United','BU','#c8102e']],
+  stars:['Rizky Ridho','Witan Sulaeman','Marselino Ferdinan','Asnawi Mangkualam','Pratama Arhan','Egy Maulana','Rafael Struick','Thom Haye','Jay Idzes','Justin Hubner'],
+  oppStars:['Marc Klok','David da Silva','Ciro Alves','Nick Kuipers','Kevin Mendoza','Beckham Putra','Tyronne del Pino','Edo Febriansah','Henhen Herdiana','Dedi Kusnandar'],
+  height:[166,6],skin:['sawo matang','cokelat muda','cokelat','cokelat gelap','kuning langsat'],hair:['hitam lurus','hitam ikal','hitam keriting'],
+  jobs:['sopir angkot','pedagang pasar','guru SD','buruh pabrik','petani','montir bengkel','pegawai kelurahan','nelayan','penjual warung','tukang ojek'],
+  lang:'Bahasa Indonesia campur bahasa daerah',league:'Liga 1 Indonesia',currency:'Rp'},
+ Brazil:{cities:['São Paulo','Rio de Janeiro','Salvador','Fortaleza','Belo Horizonte','Recife','Manaus','Porto Alegre'],
+  male:['Lucas','Gabriel','Rafael','Thiago','Pedro','Felipe','Bruno','Caio','Enzo','Miguel'],female:['Maria','Ana','Julia','Beatriz','Larissa','Camila','Fernanda','Aline','Patricia','Mariana'],
+  surnames:['Silva','Santos','Oliveira','Souza','Costa','Pereira','Almeida','Ferreira','Rodrigues','Gomes'],
+  clubs:[['Flamengo','FLA','#c8102e'],['Palmeiras','PAL','#0a6b35'],['Corinthians','COR','#222'],['São Paulo FC','SAO','#d42a2a'],['Grêmio','GRE','#2a7fd6']],
+  rivals:[['Fluminense','FLU','#7a1f2b'],['Santos','SAN','#333'],['Atlético Mineiro','CAM','#222']],
+  stars:['Vinícius Júnior','Rodrygo','Endrick','Raphinha','Bruno Guimarães','Gabriel Magalhães','Alisson Becker','Marquinhos','Casemiro','Estêvão'],
+  oppStars:['Germán Cano','Jhon Arias','André','Felipe Melo','Marcelo','Thiago Silva','Keno','Ganso','Fábio','Arias'],
+  height:[174,7],skin:['cokelat','sawo matang','cokelat gelap','kuning langsat','putih kecokelatan'],hair:['hitam keriting','cokelat ikal','hitam lurus','pirang gelap'],
+  jobs:['sopir bus','pedagang kaki lima','guru','buruh bangunan','nelayan','montir','pegawai bank','penjual acarajé','tukang cukur','petani kopi'],
+  lang:'Bahasa Portugis',league:'Brasileirão Série A',currency:'R$'},
+ Netherlands:{cities:['Amsterdam','Rotterdam','Eindhoven','Utrecht','Groningen','Breda','Alkmaar','Enschede'],
+  male:['Daan','Sem','Lucas','Finn','Milan','Jesse','Luuk','Bram','Thijs','Stijn'],female:['Emma','Sophie','Julia','Mila','Tess','Fleur','Lieke','Sanne','Eva','Noor'],
+  surnames:['de Jong','Jansen','de Vries','Bakker','Visser','Smit','Meijer','de Boer','Mulder','Bos'],
+  clubs:[['Ajax','AJA','#d21034'],['PSV Eindhoven','PSV','#e03a31'],['Feyenoord','FEY','#d42a2a'],['AZ Alkmaar','AZ','#d42a2a'],['FC Twente','TWE','#c8102e']],
+  rivals:[['Feyenoord','FEY','#d42a2a'],['Ajax','AJA','#d21034'],['FC Utrecht','UTR','#c8102e']],
+  stars:['Virgil van Dijk','Frenkie de Jong','Cody Gakpo','Xavi Simons','Tijjani Reijnders','Denzel Dumfries','Nathan Aké','Jeremie Frimpong','Bart Verbruggen','Jorrel Hato'],
+  oppStars:['Santiago Giménez','Quinten Timber','Igor Paixão','Dávid Hancko','Justin Bijlow','Calvin Stengs','Ramiz Zerrouki','Ayase Ueda','Gernot Trauner','Lutsharel Geertruida'],
+  height:[184,7],skin:['putih','putih kemerahan','sawo matang','cokelat muda'],hair:['pirang','cokelat muda','cokelat','hitam'],
+  jobs:['guru','insinyur','perawat','petani susu','pegawai pelabuhan','programmer','sopir truk','tukang roti','polisi','arsitek'],
+  lang:'Bahasa Belanda',league:'Eredivisie',currency:'€'},
+ Japan:{cities:['Tokyo','Osaka','Nagoya','Fukuoka','Sapporo','Sendai','Kobe','Hiroshima'],
+  male:['Haruto','Sota','Ren','Yuto','Kaito','Riku','Sho','Daiki','Koki','Taiga'],female:['Yui','Aoi','Hina','Mei','Sakura','Rin','Akari','Yuna','Mio','Hana'],
+  surnames:['Sato','Suzuki','Takahashi','Tanaka','Watanabe','Yamamoto','Nakamura','Kobayashi','Ito','Kato'],
+  clubs:[['Kawasaki Frontale','KAW','#2a7fd6'],['Yokohama F. Marinos','YFM','#2456c8'],['Urawa Red Diamonds','URA','#c8102e'],['Kashima Antlers','KAS','#7a1f2b'],['Vissel Kobe','VIS','#8c1d40']],
+  rivals:[['FC Tokyo','FCT','#2456c8'],['Gamba Osaka','GAM','#2456c8'],['Cerezo Osaka','CER','#e86aa8']],
+  stars:['Takefusa Kubo','Kaoru Mitoma','Wataru Endo','Takehiro Tomiyasu','Daichi Kamada','Ritsu Doan','Hiroki Ito','Zion Suzuki','Ko Itakura','Ayase Ueda'],
+  oppStars:['Yuya Osako','Yoshinori Muto','Hotaru Yamaguchi','Gotoku Sakai','Takahiro Ogihara','Daiju Sasaki','Yosuke Ideguchi','Jean Patric','Tetsushi Yamakawa','Mitsuki Saito'],
+  height:[172,6],skin:['kuning langsat','putih kekuningan','sawo matang muda'],hair:['hitam lurus','cokelat gelap'],
+  jobs:['pegawai kantor','guru','sopir kereta','koki ramen','perawat','insinyur','petani','pegawai toko','montir','programmer'],
+  lang:'Bahasa Jepang',league:'J1 League',currency:'¥'},
+ Nigeria:{cities:['Lagos','Abuja','Kano','Ibadan','Port Harcourt','Benin City','Enugu','Jos'],
+  male:['Chinedu','Emeka','Tunde','Ibrahim','Segun','Obinna','Yusuf','Chukwu','Ade','Femi'],female:['Adaeze','Funke','Blessing','Chiamaka','Fatima','Ngozi','Temi','Aisha','Kemi','Zainab'],
+  surnames:['Okafor','Adeyemi','Balogun','Eze','Okonkwo','Adebayo','Ibrahim','Ogunleye','Nwosu','Bello'],
+  clubs:[['Enyimba','ENY','#2456c8'],['Remo Stars','REM','#2a7fd6'],['Rangers International','RAN','#c8102e'],['Shooting Stars','SHO','#2456c8'],['Plateau United','PLA','#0a6b35']],
+  rivals:[['Heartland','HEA','#c8102e'],['Kano Pillars','KAN','#0a6b35'],['Akwa United','AKW','#e8641c']],
+  stars:['Victor Osimhen','Ademola Lookman','Alex Iwobi','Wilfred Ndidi','Calvin Bassey','Samuel Chukwueze','Victor Boniface','Stanley Nwabali','Ola Aina','Moses Simon'],
+  oppStars:['Chijioke Mbaoma','Sikiru Alimi','Abba Umar','Ifeanyi Ogba','Samuel Ayanrinde','Chukwudi Nwaodu','Ibrahim Mustapha','Godwin Obaje','Nyima Nwagua','Emeka Obidile'],
+  height:[173,7],skin:['cokelat gelap','hitam kecokelatan','cokelat'],hair:['hitam keriting pendek','hitam ikal'],
+  jobs:['pedagang pasar','sopir danfo','guru','petani','montir','pegawai bank','penjahit','nelayan','tukang bangunan','penjual kain'],
+  lang:'Bahasa Inggris campur Pidgin',league:'Nigeria Premier Football League',currency:'₦'},
+ Morocco:{cities:['Casablanca','Rabat','Marrakech','Agadir','Tangier','Fes','Meknes','Oujda'],
+  male:['Youssef','Omar','Amine','Hamza','Mehdi','Karim','Rayan','Soufiane','Bilal','Zakaria'],female:['Fatima','Khadija','Salma','Yasmine','Nour','Sara','Meryem','Imane','Hajar','Lina'],
+  surnames:['Benali','El Amrani','Idrissi','Berrada','Tazi','Alaoui','Fassi','Chraibi','Benjelloun','Sqalli'],
+  clubs:[['Wydad Casablanca','WYD','#c8102e'],['Raja Casablanca','RAJ','#0a6b35'],['AS FAR','FAR','#222'],['RS Berkane','BER','#e8641c'],['FUS Rabat','FUS','#c8102e']],
+  rivals:[['Raja Casablanca','RAJ','#0a6b35'],['Wydad Casablanca','WYD','#c8102e'],['Maghreb Fès','MAS','#e8c832']],
+  stars:['Achraf Hakimi','Brahim Díaz','Hakim Ziyech','Sofyan Amrabat','Yassine Bounou','Noussair Mazraoui','Azzedine Ounahi','Bilal El Khannouss','Eliesse Ben Seghir','Nayef Aguerd'],
+  oppStars:['Soufiane Rahimi','Mohamed Zrida','Anas Zniti','Badr Benoun','Zakaria El Wardi','Houssine Rahimi','Adam Ennafati','Sabir Bougrine','Marouane Hadhoudi','Abdelilah Madkour'],
+  height:[174,7],skin:['sawo matang','cokelat muda','kuning langsat','cokelat'],hair:['hitam ikal','hitam lurus','cokelat gelap'],
+  jobs:['pedagang souk','sopir taksi','guru','petani zaitun','nelayan','tukang roti','pegawai hotel','montir','penjahit','pegawai bank'],
+  lang:'Bahasa Arab Maroko (Darija)',league:'Botola Pro',currency:'MAD'},
+ Iceland:{cities:['Reykjavik','Akureyri','Kopavogur','Hafnarfjordur','Keflavik','Selfoss'],
+  male:['Jon','Sigurdur','Gudmundur','Olafur','Einar','Kristjan','Magnus','Bjorn','Arnar','Hannes'],female:['Anna','Maria','Sigridur','Kristin','Helga','Ingibjorg','Thora','Elin','Ragnheidur','Bryndis'],
+  surnames:['Jonsson','Sigurdsson','Gudmundsson','Olafsson','Einarsson','Kristjansson','Magnusson','Bjornsson','Arnason','Hannesson'],
+  clubs:[['Breidablik','BRE','#0a6b35'],['Valur','VAL','#c8102e'],['KR Reykjavik','KR','#222'],['Vikingur Reykjavik','VIK','#c8102e'],['FH Hafnarfjordur','FH','#2456c8']],
+  rivals:[['Valur','VAL','#c8102e'],['KR Reykjavik','KR','#222'],['Stjarnan','STJ','#2456c8']],
+  stars:['Orri Oskarsson','Albert Gudmundsson','Hakon Haraldsson','Isak Johannesson','Aron Gunnarsson','Jon Dagur Thorsteinsson','Mikael Anderson','Sverrir Ingason','Elias Olafsson','Andri Gudjohnsen'],
+  oppStars:['Tryggvi Haraldsson','Patrick Pedersen','Aron Bjarnason','Birkir Saevarsson','Haukur Pall Sigurdsson','Sigurdur Larusson','Adam Ingi Benediktsson','Orri Hrafn Kjartansson','Kjartan Henry Finnbogason','Hordur Magnusson'],
+  height:[181,7],skin:['putih','putih kemerahan'],hair:['pirang','cokelat muda','merah','cokelat'],
+  jobs:['nelayan','guru','pemandu wisata','perawat','sopir bus','programmer','petani domba','pegawai bandara','koki','montir kapal'],
+  lang:'Bahasa Islandia',league:'Besta deild karla',currency:'kr'},
+ England:{cities:['London','Manchester','Liverpool','Birmingham','Leeds','Newcastle','Sheffield','Bristol'],
+  male:['Oliver','George','Harry','Jack','Charlie','Alfie','Freddie','Arthur','Leo','Oscar'],female:['Olivia','Amelia','Isla','Ava','Mia','Sophia','Grace','Lily','Freya','Ivy'],
+  surnames:['Smith','Jones','Taylor','Brown','Williams','Wilson','Johnson','Davies','Patel','Wright'],
+  clubs:[['Arsenal','ARS','#d42a2a'],['Manchester City','MCI','#6cabdd'],['Liverpool','LIV','#c8102e'],['Chelsea','CHE','#2456c8'],['Manchester United','MUN','#da291c']],
+  rivals:[['Tottenham Hotspur','TOT','#132257'],['Everton','EVE','#2456c8'],['West Ham United','WHU','#7a263a']],
+  stars:['Bukayo Saka','Phil Foden','Cole Palmer','Declan Rice','Jude Bellingham','Harry Kane','Trent Alexander-Arnold','Anthony Gordon','Marc Guéhi','Jordan Pickford'],
+  oppStars:['Son Heung-min','James Maddison','Dominic Solanke','Cristian Romero','Guglielmo Vicario','Dejan Kulusevski','Pedro Porro','Micky van de Ven','Pape Sarr','Brennan Johnson'],
+  height:[178,7],skin:['putih','putih kemerahan','sawo matang','cokelat','cokelat gelap'],hair:['cokelat','pirang','hitam','merah','hitam keriting'],
+  jobs:['guru','perawat NHS','sopir bus','tukang bangunan','pegawai toko','montir','koki','polisi','programmer','tukang ledeng'],
+  lang:'Bahasa Inggris',league:'Premier League',currency:'£'},
+ Spain:{cities:['Madrid','Barcelona','Valencia','Sevilla','Bilbao','Zaragoza','Malaga','Murcia'],
+  male:['Mateo','Lucas','Hugo','Martin','Leo','Alejandro','Pablo','Alvaro','Adrian','Enzo'],female:['Lucia','Sofia','Martina','Maria','Julia','Valeria','Alba','Carmen','Noa','Emma'],
+  surnames:['Garcia','Rodriguez','Gonzalez','Fernandez','Lopez','Martinez','Sanchez','Perez','Gomez','Martin'],
+  clubs:[['Real Madrid','RMA','#e8e0c8'],['FC Barcelona','BAR','#a50044'],['Atlético Madrid','ATM','#cb3524'],['Athletic Club','ATH','#d42a2a'],['Real Sociedad','RSO','#2456c8']],
+  rivals:[['FC Barcelona','BAR','#a50044'],['Real Madrid','RMA','#e8e0c8'],['Sevilla FC','SEV','#d42a2a']],
+  stars:['Lamine Yamal','Rodri','Pedri','Nico Williams','Dani Olmo','Álvaro Morata','Fabián Ruiz','Unai Simón','Pau Cubarsí','Mikel Oyarzabal'],
+  oppStars:['Robert Lewandowski','Raphinha','Pedri','Gavi','Jules Koundé','Marc-André ter Stegen','Fermín López','Dani Olmo','Alejandro Balde','Pau Cubarsí'],
+  height:[176,7],skin:['putih kecokelatan','sawo matang','putih','cokelat muda'],hair:['cokelat gelap','hitam','cokelat','pirang gelap'],
+  jobs:['guru','pegawai hotel','sopir bus','petani zaitun','perawat','koki','montir','pegawai bank','nelayan','tukang roti'],
+  lang:'Bahasa Spanyol',league:'La Liga',currency:'€'},
+ Argentina:{cities:['Buenos Aires','Córdoba','Rosario','Mendoza','La Plata','Tucumán','Mar del Plata','Salta'],
+  male:['Mateo','Benjamín','Santiago','Thiago','Lautaro','Joaquín','Felipe','Valentino','Bautista','Dante'],female:['Emma','Olivia','Isabella','Sofía','Catalina','Valentina','Martina','Lucía','Julieta','Renata'],
+  surnames:['González','Rodríguez','Gómez','Fernández','López','Díaz','Martínez','Pérez','García','Sánchez'],
+  clubs:[['Boca Juniors','BOC','#2456c8'],['River Plate','RIV','#d42a2a'],['Racing Club','RAC','#6cabdd'],['Independiente','IND','#c8102e'],['San Lorenzo','SLO','#7a263a']],
+  rivals:[['River Plate','RIV','#d42a2a'],['Boca Juniors','BOC','#2456c8'],['Huracán','HUR','#d42a2a']],
+  stars:['Lionel Messi','Julián Álvarez','Lautaro Martínez','Alexis Mac Allister','Enzo Fernández','Rodrigo De Paul','Emiliano Martínez','Cristian Romero','Alejandro Garnacho','Nico Paz'],
+  oppStars:['Miguel Borja','Facundo Colidio','Franco Armani','Paulo Díaz','Ignacio Fernández','Manuel Lanzini','Germán Pezzella','Marcos Acuña','Santiago Simón','Claudio Echeverri'],
+  height:[175,7],skin:['putih kecokelatan','sawo matang','putih','cokelat muda'],hair:['cokelat gelap','hitam','cokelat','pirang gelap'],
+  jobs:['sopir colectivo','guru','pedagang','petani','montir','pegawai bank','tukang daging','perawat','koki asado','tukang bangunan'],
+  lang:'Bahasa Spanyol Argentina',league:'Liga Profesional',currency:'$'}
+};
+const POSITIONS=[
+ {code:'GK',label:'Kiper',slot:0,w:8},{code:'RB',label:'Bek kanan',slot:1,w:9},
+ {code:'CB',label:'Bek tengah',slot:3,w:12},{code:'LB',label:'Bek kiri',slot:4,w:9},
+ {code:'DM',label:'Gelandang bertahan',slot:5,w:11},{code:'CM',label:'Gelandang tengah',slot:6,w:13},
+ {code:'AM',label:'Gelandang serang',slot:7,w:11},{code:'LW',label:'Sayap kiri',slot:8,w:9},
+ {code:'ST',label:'Striker',slot:9,w:10},{code:'RW',label:'Sayap kanan',slot:10,w:9}];
+const PERSONALITIES=[
+ {code:'egois',label:'agak egois, percaya diri',weights:{shoot:5,pass:2,dribble:4,tackle:2,foul:3,stay:1,come:4,long:3,short:2,left:2,center:1,right:2}},
+ {code:'cerdas',label:'cerdas, main aman',weights:{shoot:2,pass:5,dribble:2,tackle:3,foul:1,stay:3,come:2,long:2,short:4,left:2,center:2,right:2}},
+ {code:'berani',label:'berani ambil risiko',weights:{shoot:4,pass:2,dribble:5,tackle:4,foul:3,stay:1,come:5,long:4,short:1,left:3,center:1,right:3}},
+ {code:'tenang',label:'tenang, tidak panik',weights:{shoot:3,pass:4,dribble:2,tackle:3,foul:1,stay:4,come:2,long:3,short:3,left:2,center:3,right:2}}];
+
+/* ============ asal-usul & nama ============ */
+/* Nama mengikuti negara lahir + asal ayah/ibu. Orang tua digenerate dulu:
+   kebanyakan penduduk asli, sebagian diaspora dari negara lain. Anak keluarga
+   campuran dapat nama campuran yang masuk akal, bukan nama acak dari negara
+   yang tidak ada hubungannya dengan keluarganya. */
+const DIASPORA={
+ Indonesia:['Netherlands','Japan','Morocco'],Brazil:['Argentina','Spain','Nigeria'],
+ Netherlands:['Indonesia','Morocco','Brazil'],Japan:['Brazil','Indonesia'],
+ Nigeria:['England','Morocco'],Morocco:['Spain','Netherlands','Nigeria'],
+ Iceland:['Netherlands','England'],England:['Nigeria','Indonesia','Morocco','Japan'],
+ Spain:['Morocco','Argentina','Brazil'],Argentina:['Spain','Brazil','Indonesia']};
+function originPool(country){
+  const pool=[{c:country,w:72}];
+  (DIASPORA[country]||[]).forEach((c,i)=>pool.push({c,w:[14,9,5][i]||4}));
+  return pool;
+}
+function nameFrom(countryKey,gender){
+  const p=COUNTRIES[countryKey];
+  return pick(gender==='f'?p.female:p.male)+' '+pick(p.surnames);
+}
+function genParent(countryKey,gender){
+  const origin=weighted(originPool(countryKey)).c;
+  const p=COUNTRIES[origin];
+  return {name:nameFrom(origin,gender),origin,job:pick(COUNTRIES[countryKey].jobs),
+    height:Math.round(gauss(p.height[0]-(gender==='f'?12:0),p.height[1])),
+    skin:pick(p.skin),hair:pick(p.hair)};
+}
+function childName(countryKey,father,mother,gender){
+  /* nama depan: campuran budaya rumah; marga: ikut ayah (atau ibu bila diaspora kuat) */
+  const firstPool=[{c:countryKey,w:45},{c:father.origin,w:30},{c:mother.origin,w:25}];
+  const firstCountry=weighted(firstPool).c;
+  const first=pick(gender==='f'?COUNTRIES[firstCountry].female:COUNTRIES[firstCountry].male);
+  const surnameFrom=Math.random()<0.78?father:mother;
+  const surname=surnameFrom.name.split(' ').slice(1).join(' ');
+  return {full:first+' '+surname,first,surname,firstCountry};
+}
+function npcName(char,gender){
+  /* NPC akademi/tim: mayoritas lokal, sebagian diaspora seperti populasi nyata */
+  const origin=weighted(originPool(char.country)).c;
+  return nameFrom(origin,gender||'m');
+}
+
+/* ============ state & simpanan ============ */
+const SAVE_KEY='karier-bola-v1';
+let G=null; /* game state */
+function newStats(c){return{teknik:c.talent,kecepatan:c.speed,stamina:45,mental:50,populer:5,uang:c.economy==='miskin'?20:c.economy==='kaya'?300:90,hubungan:60};}
+function save(){if(!G)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(G));}catch(e){}}
+function loadSave(){try{const s=localStorage.getItem(SAVE_KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
+function exportSave(){const s=loadSave();$('saveText').value=s?btoa(unescape(encodeURIComponent(JSON.stringify(s)))):'';
+  if(!s)alert('Belum ada simpanan.');}
+function importSave(){try{const s=JSON.parse(decodeURIComponent(escape(atob($('saveText').value.trim()))));
+  if(!s||!s.char)throw 0;G=s;save();enterGame();}catch(e){alert('Kode simpanan tidak valid.');}}
+
+/* ============ pembuatan karakter ============ */
+let rolled=null,rerollsLeft=3;
+function rollCharacter(){
+  const country=$('countrySel').value;
+  const p=COUNTRIES[country];
+  const father=genParent(country,'m'),mother=genParent(country,'f');
+  const gender='m';
+  const nm=childName(country,father,mother,gender);
+  const custom=$('nameInp').value.trim();
+  const birthYear=ri(2000,2026);
+  const siblings=weighted([{n:0,w:25},{n:1,w:35},{n:2,w:25},{n:3,w:15}]).n;
+  const economy=weighted([{e:'miskin',w:30},{e:'pas-pasan',w:45},{e:'cukup',w:18},{e:'kaya',w:7}]).e;
+  const parentHeightAvg=(father.height+mother.height+12)/2;
+  const heightPotential=Math.round(clamp(gauss((parentHeightAvg+p.height[0])/2,p.height[1]*0.8),148,205));
+  const position=weighted(POSITIONS.map(x=>({pos:x,w:x.w}))).pos;
+  rolled={country,countryLabel:country,city:pick(p.cities),birthYear,
+    name:custom||nm.full,firstName:(custom||nm.full).split(' ')[0],surname:nm.surname,
+    father,mother,siblings,economy,heightPotential,
+    skin:pick([father.skin,mother.skin,pick(p.skin)]),
+    hair:pick([father.hair,mother.hair]),
+    foot:weighted([{f:'kanan',w:74},{f:'kiri',w:20},{f:'dua kaki',w:6}]).f,
+    position:position.code,positionLabel:position.label,slot:position.slot,
+    talent:ri(38,72),speed:ri(40,78),
+    personality:pick(PERSONALITIES).code,
+    club:pick(p.clubs),rival:pick(p.rivals),league:p.league,lang:p.lang,currency:p.currency};
+  showDossier();
+}
+function originLabel(o,country){return o===country?'asli '+country:'keturunan '+o;}
+function showDossier(){
+  const c=rolled,p=COUNTRIES[c.country];
+  const pers=PERSONALITIES.find(x=>x.code===c.personality);
+  const rows=[
+   ['Nama',c.name],['Lahir',c.city+', '+c.country+' — tahun '+c.birthYear],
+   ['Ayah',c.father.name+' ('+originLabel(c.father.origin,c.country)+'), '+c.father.job],
+   ['Ibu',c.mother.name+' ('+originLabel(c.mother.origin,c.country)+'), '+c.mother.job],
+   ['Saudara',c.siblings===0?'anak tunggal':c.siblings+' saudara'],
+   ['Ekonomi keluarga',c.economy],['Bahasa di rumah',c.lang],
+   ['Perkiraan tinggi dewasa','±'+c.heightPotential+' cm'],
+   ['Kulit / rambut',c.skin+' / '+c.hair],['Kaki dominan',c.foot],
+   ['Kecenderungan posisi',c.positionLabel+' ('+c.position+')'],
+   ['Kepribadian',pers.label],
+   ['Klub favorit keluarga',c.club[0]+' — '+c.league]];
+  $('dossierTable').innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
+  $('dossier').classList.remove('hidden');
+  $('rerollBtn').disabled=rerollsLeft<=0;
+  $('rerollNote').textContent=rerollsLeft>0?'Sisa acak ulang: '+rerollsLeft+' kali. Setelah itu nasib diterima.':'Acak ulang habis. Ini hidupmu.';
+  $('headYear').textContent=c.birthYear;
+}
+function startCareer(){
+  if(!rolled)return;
+  G={char:rolled,stats:newStats(rolled),flags:{},stage:0,event:0,screen:'life',
+     match:null,debutDone:false,log:[]};
+  save();enterGame();
+}
+
+/* ============ tahap hidup ============ */
+function C(){return G.char;} function S(){return G.stats;} function F(){return G.flags;}
+function eraNote(y){return y<2008?'Telepon masih tombol fisik, nonton bola di TV tabung tetangga.':
+ y<2016?'Warnet dan PS rental jadi tempat nongkrong anak-anak.':
+ y<2022?'Semua orang mulai punya HP, cuplikan gol menyebar lewat grup chat.':
+ 'Anak-anak lahir sudah kenal video pendek dan statistik pemain.';}
+const STAGES=[
+{title:'Bayi',age:'0–2 tahun',events:[
+ {text:()=>`Kamu lahir di ${C().city} tahun ${C().birthYear}. ${eraNote(C().birthYear)} Ayahmu, ${C().father.name}, seorang ${C().father.job}. Ibumu, ${C().mother.name}, ${C().mother.job}. Ekonomi keluarga ${C().economy}.`,
+  choices:[
+   {label:'Menangis paling keras di ruangan',fx:{mental:3},reply:()=>['Ibu',`“Wah, suaranya kencang banget. Calon kapten ini mah.”`]},
+   {label:'Tidur tenang, gampang dirawat',fx:{hubungan:5},reply:()=>['Ayah',`“Anak baik. Semoga rezekinya juga baik.”`]}]},
+ {text:()=>`Umur setahun, kamu mulai merangkak mengejar apa pun yang bulat. Bola plastik tetangga jadi benda favoritmu.`,
+  choices:[
+   {label:'Tendang bola plastik itu terus',fx:{teknik:4,kecepatan:2},flag:'sukaBola',reply:()=>['Ibu',`“Baru bisa jalan udah nendang-nendang aja kerjaannya.”`]},
+   {label:'Lebih suka digendong keliling kampung',fx:{hubungan:4,populer:2},reply:()=>['Tetangga',`“Lucu banget sih ini anak, senyum terus.”`]}]}]},
+{title:'Balita',age:'3–5 tahun',events:[
+ {text:()=>`Di gang dekat rumah, anak-anak yang lebih besar main bola sore-sore. Kamu nonton dari pinggir sambil pegang sandal.`,
+  choices:[
+   {label:'Minta ikut main, walau sering jatuh',fx:{teknik:5,mental:4},flag:'beraniMain',reply:()=>['Anak gang',`“Yaudah sini, tapi jangan nangis ya kalo kalah.”`]},
+   {label:'Nonton dulu, hafalkan gerakan mereka',fx:{teknik:3,mental:3},reply:()=>['Ayah',`“Kamu tuh kalo udah fokus, dunia kayak berhenti.”`]}]},
+ {text:()=>C().economy==='miskin'||C().economy==='pas-pasan'
+   ?`Sepatu bolamu belum ada. Kamu main tanpa alas kaki, telapak kaki mulai kapalan.`
+   :`Orang tuamu membelikan sepatu bola pertamamu. Agak kebesaran, tapi kamu pakai tidur juga.`,
+  choices:[
+   {label:'Main terus, kaki kapalan bukan masalah',fx:{stamina:6,mental:5},flag:'kakiKapalan',reply:()=>['Ibu',`“Kakinya lecet lagi... tapi mukanya senang banget.”`]},
+   {label:'Jaga sepatu/kaki baik-baik, main seperlunya',fx:{teknik:3,hubungan:3},reply:()=>['Ayah',`“Pinter, barang dijaga. Nanti awet.”`]}]}]},
+{title:'Sekolah Dasar',age:'6–12 tahun',events:[
+ {text:()=>`Turnamen antar-kelas. Kamu dipilih jadi ${C().position==='GK'?'kiper':'pemain inti'} karena ${C().position==='GK'?'berani menangkap bola keras':'lari paling kencang di kelas'}. Guru olahraga mulai memperhatikanmu.`,
+  choices:[
+   {label:'Latihan tiap sore sepulang sekolah',fx:{teknik:7,stamina:5,hubungan:-2},flag:'latihanRutin',reply:()=>['Guru olahraga',`“Anak ini beda. Disiplinnya kayak anak akademi.”`]},
+   {label:'Main santai saja, yang penting senang',fx:{mental:4,hubungan:4},reply:()=>['Teman sekelas',`“Main sama kamu tuh seru, nggak tegang.”`]}]},
+ {text:()=>`Ada SSB (sekolah sepak bola) di kecamatan sebelah. Biayanya lumayan untuk keluarga ${C().economy}.`,
+  choices:[
+   {label:'Minta didaftarkan, janji rajin',fx:{teknik:8,uang:-30,hubungan:3},flag:'masukSSB',reply:()=>['Ayah',`“Bapak usahakan ya. Kamu yang serius latihannya.”`]},
+   {label:'Tidak usah, main di lapangan kampung saja',fx:{kecepatan:5,mental:4},reply:()=>['Ibu',`“Nggak apa-apa, yang penting kamu sehat dan senang.”`]}]},
+ {text:()=>`Teman dekatmu, ${F().teman||(F().teman=npcName(C())+'')}, mengajak bolos latihan buat main game di rental.`,
+  choices:[
+   {label:'Tolak, latihan lebih penting',fx:{mental:6,hubungan:-3},flag:'disiplin',reply:()=>['Temanmu',`“Yah, kamu mah serius banget sih sekarang.”`]},
+   {label:'Ikut sekali saja, refreshing',fx:{hubungan:6,mental:2},reply:()=>['Temanmu',`“Nah gitu dong, sekali-sekali santai.”`]}]}]},
+{title:'SMP',age:'13–15 tahun',events:[
+ {text:()=>`Badanmu berubah. ${C().heightPotential>=180?'Kamu menjulang lebih cepat dari teman-temanmu.':C().heightPotential<=165?'Teman-temanmu tumbuh lebih dulu; kamu masih kecil dan sering kalah duel badan.':'Pertumbuhanmu biasa saja, tidak terlalu cepat, tidak terlalu lambat.'} Koordinasi sempat kacau beberapa bulan.`,
+  choices:[
+   {label:'Fokus teknik, jangan andalkan badan',fx:{teknik:8,kecepatan:3},reply:()=>['Pelatih SSB',`“Bagus. Badan bisa nyusul, teknik nggak bisa bohong.”`]},
+   {label:'Latihan fisik ekstra biar tidak kalah duel',fx:{stamina:8,kecepatan:4,teknik:-2},reply:()=>['Pelatih SSB',`“Kuat sih, tapi sentuhan pertamamu jangan sampai hilang.”`]}]},
+ {text:()=>`Scout dari akademi ${C().club[0]} menonton pertandingan antar-sekolah. Dia mencatat namamu.`,
+  choices:[
+   {label:'Main lepas, tunjukkan kemampuan terbaik',fx:{populer:8,mental:5},flag:'dilirikScout',reply:()=>['Scout',`“Anak ini berani ambil keputusan. Itu yang kami cari.”`]},
+   {label:'Gugup, main aman saja',fx:{mental:-3,teknik:3},reply:()=>['Pelatih',`“Sayang banget, kamu main kayak takut salah.”`]}]},
+ {text:()=>`Nilai sekolahmu turun karena latihan terus. Ibu mulai khawatir.`,
+  choices:[
+   {label:'Atur jadwal: belajar dulu, baru latihan',fx:{mental:6,hubungan:6,teknik:2},reply:()=>['Ibu',`“Nah, gini Ibu tenang. Bola jalan, sekolah jalan.”`]},
+   {label:'Bola nomor satu, sekolah belakangan',fx:{teknik:6,hubungan:-8},flag:'sekolahKendor',reply:()=>['Ibu',`“Ibu nggak larang bola, tapi masa depanmu jangan digadaikan.”`]}]}]},
+{title:'SMA & Trial Akademi',age:'16–18 tahun',events:[
+ {text:()=>`Undangan trial akademi ${C().club[0]} datang. ${F().dilirikScout?'Scout yang dulu mencatat namamu yang merekomendasikan.':'Kamu lolos seleksi terbuka dari ratusan anak.'} Tiga hari penentuan.`,
+  choices:[
+   {label:'Tidur cukup, makan benar, fokus penuh',fx:{mental:7,stamina:5},flag:'trialSiap',reply:()=>['Ayah',`“Apapun hasilnya, Bapak bangga kamu sampai sini.”`]},
+   {label:'Begadang nonton video pemain idola',fx:{teknik:4,stamina:-6},reply:()=>['Ibu',`“Matanya panda gitu mau trial? Tidur sana!”`]}]},
+ {text:()=>`Hari terakhir trial: pertandingan internal. Pelatih akademi berteriak, “Jangan pegang bola lama-lama! Satu-dua sentuhan, bola jalan, badan bergerak!”`,
+  choices:[
+   {label:'Ikuti instruksi: main cepat satu-dua sentuhan',fx:{teknik:6,mental:6},flag:'mainCepat',reply:()=>['Pelatih akademi',`“Nah. Itu sepak bola modern. Anak ini bisa diajari.”`]},
+   {label:'Dribble sendiri biar terlihat menonjol',fx:{teknik:5,mental:-4},flag:'mainSendiri',reply:()=>['Pelatih akademi',`“Skill ada, tapi ini tim, bukan panggung solo.”`]}]},
+ {text:()=>`Pengumuman hasil trial ditempel di papan. Namamu...`,
+  choices:[
+   {label:'Lihat papan pengumuman',fx:{},flag:'trialDone',reply:()=>['—',`Jantungmu berdegup lebih keras dari suara suporter mana pun.`]}]}]},
+{title:'Akademi',age:'18–20 tahun',events:[
+ {text:()=>F().trialLolos
+   ?`Kamu diterima di akademi ${C().club[0]}. Asrama, jadwal ketat, dan pemain-pemain terbaik se-angkatanmu.`
+   :`Kamu tidak diterima di akademi ${C().club[0]}. Tapi klub yang lebih kecil menawarimu tempat. Jalanmu memutar, bukan berhenti.`,
+  choices:[
+   {label:'Kerja paling keras di setiap sesi',fx:{stamina:8,teknik:6,mental:5},flag:'kerjaKeras',reply:()=>['Pelatih akademi',`“Yang kayak gini yang naik kelas duluan.”`]},
+   {label:'Bergaul, bangun chemistry dengan tim',fx:{hubungan:8,teknik:4},reply:()=>['Kapten akademi',`“Enak main sama kamu, komunikasinya jalan.”`]}]},
+ {text:()=>`Gaji/uang saku pertamamu dari sepak bola masuk. Jumlahnya belum besar, tapi ini uang hasil keringatmu sendiri.`,
+  choices:[
+   {label:'Kirim sebagian ke orang tua',fx:{uang:40,hubungan:10,mental:4},flag:'kirimOrtu',reply:()=>['Ibu',`“Ya ampun... ini beneran dari kamu? Ibu simpan ya.”`]},
+   {label:'Beli sepatu dan perlengkapan terbaik',fx:{uang:10,teknik:5,kecepatan:3},reply:()=>['Teman asrama',`“Wih, sepatu baru. Pantes larinya nambah.”`]}]},
+ {text:()=>`Pelatih tim utama menonton latihan akademi. Dia butuh pemain ${C().positionLabel.toLowerCase()} untuk bangku cadangan laga ${C().league} melawan ${C().rival[0]}.`,
+  choices:[
+   {label:'Tatap matanya, tunjukkan kamu siap',fx:{mental:8,populer:6},flag:'siapDebut',reply:()=>['Pelatih tim utama',`“Anak itu. Bawa dia ke bench besok.”`]},
+   {label:'Tunduk, belum merasa pantas',fx:{mental:-4,teknik:4},reply:()=>['Pelatih akademi',`“Kesempatan nggak datang dua kali, Nak.”`]}]}]}
+];
+function trialScore(){const s=S();return s.teknik+s.mental+s.stamina+(F().trialSiap?12:0)+(F().mainCepat?10:0)+(F().dilirikScout?8:0)+(F().masukSSB?6:0);}
+function applyFx(fx){const out=[];for(const k in fx){
+  let v=fx[k];
+  if(v>0&&['teknik','kecepatan','stamina'].includes(k))v=Math.max(1,Math.round(v*growthWeight()));
+  S()[k]=clamp(S()[k]+v,0,['teknik','kecepatan','stamina','mental'].includes(k)?99:999);fx[k]=v;
+  out.push('<span class="'+(fx[k]>=0?'up':'down')+'">'+k+' '+(fx[k]>=0?'+':'')+fx[k]+'</span>');}
+  return out.join(' · ');}
+function renderLife(){
+  const st=STAGES[G.stage];
+  $('stageTitle').textContent=st.title;
+  $('stageAge').textContent=st.age+' · '+(C().birthYear+[1,4,9,14,17,19][G.stage]);
+  const ev=st.events[G.event];
+  $('lifeBody').innerHTML='<p class="lede">'+ev.text()+'</p><div id="lifeChoices"></div><div id="lifeReply"></div>';
+  const box=$('lifeChoices');
+  ev.choices.forEach((ch,i)=>{
+    const b=document.createElement('button');b.className='choice';
+    b.innerHTML='<span class="no">0'+(i+1)+'</span><span>'+ch.label+'</span>';
+    b.onclick=()=>{
+      box.innerHTML='';
+      if(ch.flag)F()[ch.flag]=true;
+      if(ch.flag==='trialDone'){F().trialLolos=trialScore()>=150;}
+      const fxHtml=ch.fx?applyFx(ch.fx):'';
+      const r=ch.reply?ch.reply():null;
+      $('lifeReply').innerHTML=(r?'<div class="dialogue"><div class="who">'+r[0]+'</div>'+r[1]+'</div>':'')
+        +(fxHtml?'<div class="fx">'+fxHtml+'</div>':'')
+        +'<button class="btn" id="lifeNext">Lanjut →</button>';
+      renderStats();save();
+      $('lifeNext').onclick=nextLife;
+    };
+    box.appendChild(b);
+  });
+  renderStats();save();
+}
+function nextLife(){
+  G.event++;
+  if(G.event>=STAGES[G.stage].events.length){G.event=0;G.stage++;}
+  if(G.stage>=STAGES.length){startDebut();return;}
+  G.screen='life';save();renderLife();
+}
+
+/* ============ rating global ============ */
+/* Satu skala dunia, jangkar pemain elite nyata (rating 88-93 = kelas dunia).
+   Liga kecil tidak bisa mengangkat rating tinggi: dominasi atas lawan lemah
+   hanya membuktikan siap naik tingkat. Lonjakan besar harus dibuktikan
+   melawan tim/kompetisi yang lebih kuat. */
+const LEAGUE_STRENGTH={Indonesia:58,Brazil:76,Netherlands:78,Japan:70,Nigeria:62,
+  Morocco:68,Iceland:60,England:90,Spain:88,Argentina:79};
+function provenCap(){
+  /* Batas pembuktian (ceiling), BUKAN rating saat ini. Anak/akademi belum
+     membuktikan apa pun di level senior, jadi ceiling tahap muda jauh lebih
+     rendah. Setelah debut, ceiling mengikuti kekuatan liga: dominasi di
+     Liga 1 Indonesia maksimal membuktikan rating ±72, bukan kelas dunia. */
+  const base={Indonesia:72,Brazil:83,Netherlands:85,Japan:79,Nigeria:75,Morocco:77,
+    Iceland:73,England:93,Spain:92,Argentina:85}[C().country];
+  const stageCeiling=[25,32,42,52,60,68,base][Math.min(G.stage,6)];
+  return Math.min(base,stageCeiling);
+}
+function overallRating(){
+  /* Rating saat ini diturunkan dari atribut saat ini, umur/tahap, dan bukti
+     level kompetisi. Tidak ada bonus dasar besar: teknik 38 di umur 14 di
+     Indonesia harus menghasilkan rating remaja ±35-45, bukan 72. */
+  const s=S();
+  const ability=s.teknik*0.40+s.kecepatan*0.17+s.stamina*0.15+s.mental*0.23+s.populer*0.05;
+  const ageProof=[0.35,0.50,0.72,0.96,0.99,1,1][Math.min(G.stage,6)];
+  const leagueProof=0.78+LEAGUE_STRENGTH[C().country]/500; /* ID .896, Inggris .96 */
+  const proven=G.stage>=6?1:0.98; /* belum debut senior = belum terbukti */
+  return Math.round(clamp(Math.min(ability*ageProof*leagueProof*proven,provenCap()),1,96));
+}
+function potentialRating(){
+  /* Potensi mengikuti bakat awal + perkembangan teknik, bukan rating+bonus
+     tetap. Bakat biasa di Indonesia tidak otomatis berpotensi elite dunia. */
+  const age=[1,4,9,14,17,19,20][Math.min(G.stage,6)];
+  const talentBase=Math.max(C().talent,S().teknik*0.82);
+  const pot=44+talentBase*0.58+clamp(24-age,0,20)*0.15;
+  return Math.round(clamp(pot,overallRating()+1,96));
+}
+function retirementProjection(){
+  /* tidak ada batas 38: proyeksi umur pensiun dari posisi/badan/profesionalisme */
+  let age=34+(C().position==='GK'?5:['CB','DM'].includes(C().position)?2:['LW','RW','ST'].includes(C().position)?-2:0);
+  age+=(S().stamina-60)*0.06+(S().mental-55)*0.05+(F().kerjaKeras?2:0)+(F().disiplin?1:0)-(F().sekolahKendor?1:0);
+  return Math.round(clamp(age,24,46));
+}
+function growthWeight(){
+  /* pertumbuhan kemampuan ditimbang kekuatan liga/klub, kualitas latihan,
+     menit bermain dan umur; di liga kecil kenaikannya melambat */
+  if(G.stage<5)return 1;
+  const ls=LEAGUE_STRENGTH[C().country];
+  return clamp(0.45+ls/130,0.6,1.15);
+}
+function renderStats(){
+  if(!G)return;const s=S(),c=C();
+  $('statbar').style.display='block';
+  $('bottomNav').style.display='flex';
+  const shirt=c.position==='GK'?1:c.position==='ST'?9:c.position==='RW'?17:c.position==='LW'?11:c.position==='CB'?5:8;
+  $('wmNum').textContent=shirt;
+  $('whoName').textContent=c.name;
+  $('whoMeta').textContent=c.positionLabel+' · '+c.club[0]+' · '+c.league+' · lahir '+c.birthYear;
+  $('headYear').textContent='Musim '+(c.birthYear+[1,4,9,14,17,19,20][Math.min(G.stage,6)]);
+  $('ovrNum').textContent=overallRating();
+  $('potNum').textContent=potentialRating();
+  const form=G.debutDone?['W','D','W']:G.stage>=4?['W','W','D']:['—','—','—'];
+  $('formChips').innerHTML='<span class="chip">Form <b>'+form.join(' ')+'</b></span>'
+    +'<span class="chip">'+c.position+'</span><span class="chip">Kaki '+c.foot+'</span>'
+    +'<span class="chip">Tinggi ±'+c.heightPotential+' cm</span>'
+    +'<span class="chip">'+c.currency+' '+s.uang+'</span>';
+  $('gaApps').textContent=G.debutDone?1:0;
+  $('gaGoals').textContent=G.goals||0;
+  $('gaAssists').textContent=G.assists||0;
+  $('nmHome').innerHTML='<span class="crest" style="background:'+c.club[2]+'">'+c.club[1]+'</span>'+c.club[0];
+  $('nmAway').innerHTML=c.rival[0]+'<span class="crest" style="background:'+c.rival[2]+'">'+c.rival[1]+'</span>';
+  const ab=[['Teknik',s.teknik],['Kecepatan',s.kecepatan],['Stamina',s.stamina],['Mental',s.mental],['Popularitas',s.populer],['Hubungan',s.hubungan]];
+  $('abilityBars').innerHTML=ab.map(a=>'<div class="ability"><span>'+a[0]+'</span><div class="bar"><div class="fill" style="width:'+clamp(a[1],0,100)+'%"></div></div><b>'+a[1]+'</b></div>').join('');
+  const segTotal=7,segDone=clamp(G.stage+(G.debutDone?1:0),0,segTotal);
+  $('jTrack').innerHTML=Array.from({length:segTotal},(_,i)=>'<div class="jseg '+(i<segDone?'done':i===segDone?'now':'')+'"></div>').join('');
+  const ageNow=[1,4,9,14,17,19,20][Math.min(G.stage,6)];
+  const objectives=['Tumbuh sehat dan dekat dengan keluarga.','Berani ikut main dengan anak gang.',
+    'Masuk SSB dan jadi pemain inti sekolah.','Dilirik scout akademi klub besar.',
+    'Lolos trial akademi '+c.club[0]+'.','Naik ke tim utama dan debut di '+c.league+'.',
+    'Buktikan diri melawan tim kuat untuk menaikkan rating.'];
+  $('objectiveText').textContent=objectives[Math.min(G.stage,6)]
+    +' Umur sekarang ±'+ageNow+' tahun ('+(c.birthYear+ageNow)+').';
+  const mile=['Bayi','Balita','SD','SMP','Trial','Akademi','Debut'];
+  $('jLabels').innerHTML=mile.map((m,i)=>'<span'+(i===Math.min(G.stage,6)?' style="color:var(--gold);font-weight:800"':'')+'>'+m+'</span>').join('');
+  $('ratingNote').textContent='Rating skala dunia: 88+ kelas elite. Ratingmu sekarang dari kemampuan saat ini; batas pembuktian tahap/ligamu ±'+provenCap()
+    +' (itu ceiling, bukan ratingmu). Mendominasi lawan lemah hanya membuktikan kamu siap naik tingkat; lonjakan besar harus dibuktikan melawan tim yang lebih kuat.';
+}
+function showScreen(name){
+  ['create','life','match'].forEach(n=>$('screen-'+n).classList.toggle('hidden',n!==name));
+  window.scrollTo(0,0);
+}
+function enterGame(){
+  if(G.screen==='match'&&!G.debutDone){showScreen('match');initMatch();return;}
+  if(G.stage>=STAGES.length){showScreen('match');initMatch();return;}
+  showScreen('life');renderLife();
+}
+
+/* ============ pertandingan ============ */
+const BASE_BLUE=[[1,165,438],[2,272,366],[4,122,386],[5,208,386],[3,58,366],[6,165,316],[8,104,282],[10,226,282],[11,52,212],[9,165,200],[17,276,218]];
+const BASE_RED =[[1,165,32],[2,58,88],[4,122,74],[5,208,74],[3,272,88],[6,165,134],[8,104,154],[10,226,154],[7,52,198],[9,165,184],[11,276,198]];
+const SLOT_POS=['GK','RB','CB','CB','LB','DM','CM','AM','LW','ST','RW'];
+const SLOT_LABEL=['Kiper','Bek kanan','Bek tengah','Bek tengah','Bek kiri','Gelandang bertahan','Gelandang tengah','Gelandang serang','Sayap kiri','Striker','Sayap kanan'];
+let M=null;
+function shortName(n){const p=n.split(' ');return p.length>1?p[p.length-1]:n;}
+function buildTeams(){
+  const p=COUNTRIES[C().country];
+  const blue=BASE_BLUE.map((b,i)=>({num:b[0],x:b[1],y:b[2],slot:i,
+    name:i===C().slot?C().name:(p.stars[i]||npcName(C())),
+    pos:SLOT_LABEL[i],stamina:ri(58,92),rating:(6.4+Math.random()*1.6).toFixed(1),you:i===C().slot}));
+  const red=BASE_RED.map((b,i)=>({num:b[0],x:b[1],y:b[2],slot:i,
+    name:p.oppStars[i]||npcName(C()),pos:SLOT_LABEL[i],
+    stamina:ri(58,92),rating:(6.4+Math.random()*1.6).toFixed(1),you:false}));
+  return{blue,red};
+}
+function chance(base,mods){let v=base;mods.forEach(m=>v+=m);return clamp(Math.round(v),5,95);}
+function buildMoments(){
+  const s=S(),gk=C().position==='GK',you=C().firstName;
+  const fin=(s.teknik-55)*0.5,men=(s.mental-55)*0.3,spd=(s.kecepatan-55)*0.3,stam=(s.stamina-60)*0.2;
+  if(gk)return[
+   {clock:"12'",dur:9,attack:-1,ball:[[165,300],[122,360],[165,414]],
+    lines:[`Backpass ke kamu di bawah tekanan. Pelatih berteriak: “Jangan lama-lama! Satu-dua sentuhan, bola jalan!”`,
+           `Striker lawan sprint menutup sudut. ${shortName(M.teams.blue[5].name)} kosong di tengah, bek sayap membuka lebar.`],
+    decision:{prompt:'Bola di kakimu, striker lawan datang. Keputusanmu?',options:[
+      {id:'short',label:'Umpan pendek ke gelandang',chance:chance(74,[fin,men]),ok:`Umpanmu bersih. Tim keluar dari tekanan, suporter bertepuk tangan.`,bad:`Umpanmu dipotong! Untung bek tengah menyapu bola liar.`},
+      {id:'long',label:'Tendang panjang ke striker',chance:chance(58,[fin,stam]),ok:`Bola panjangmu tepat ke dada striker. Serangan balik dimulai!`,bad:`Bola panjangmu keluar lapangan. Pelatih menggeleng.`},
+      {id:'dribble',label:'Dribble melewati striker',chance:chance(38,[spd,men]),ok:`Kamu melewati striker seperti kiper modern. Tribun bergemuruh!`,bad:`Bola direbut di depan gawang kosong… gol lawan. Pelatih murka.`}]}},
+   {clock:"38'",dur:9,attack:-1,ball:[[226,180],[276,250],[240,340],[205,398]],
+    lines:[`Umpan timmu dipotong ${shortName(M.teams.red[5].name)}! Merah counter attack cepat ke ruang belakang bek sayapmu.`,
+           `Sayap lawan bebas di kanan. Kamu harus memutuskan: keluar atau jaga garis?`],
+    decision:{prompt:'Counter attack lawan sudah masuk kotak. Keputusanmu?',options:[
+      {id:'come',label:'Keluar menutup sudut',chance:chance(62,[spd,men]),ok:`Kamu keluar tepat waktu dan memblok tembakan dengan badan!`,bad:`Kamu keluar terlalu jauh, bola dicungkil melewatimu. Gol lawan.`},
+      {id:'stay',label:'Tetap di garis, baca tembakan',chance:chance(55,[men,fin]),ok:`Kamu membaca arah bola dan menepisnya ke samping!`,bad:`Tembakan keras ke pojok. Kamu hanya bisa melihat.`},
+      {id:'tackle',label:'Maju dan sapu bola',chance:chance(44,[spd,stam]),ok:`Sapuan bersih di tepi kotak. Berani sekali!`,bad:`Kamu telat. Penalti untuk lawan dan kartu kuning untukmu.`}]}},
+   {clock:"71'",dur:8,attack:-1,ball:[[165,180],[165,120],[165,74]],
+    lines:[`Penalti untuk lawan. Penendang mereka menatapmu. Suporter meneriakkan namamu, ${you}!`],
+    decision:{prompt:'Penalti lawan. Kamu melompat ke mana?',options:[
+      {id:'left',label:'Lompat ke kiri',chance:chance(38,[men]),ok:`TEPIS! Kamu membaca arah bola. Stadion meledak!`,bad:`Bola masuk ke sisi lain. Kamu sudah berusaha.`},
+      {id:'center',label:'Tetap di tengah',chance:chance(30,[men]),ok:`Bola ditendang ke tengah dan kamu tangkap! Berani!`,bad:`Bola meluncur ke pojok. Gol lawan.`},
+      {id:'right',label:'Lompat ke kanan',chance:chance(38,[men]),ok:`TEPIS! Ujung jarimu mengubah arah bola!`,bad:`Bola masuk ke sisi lain. Kamu sudah berusaha.`}]}},
+   {clock:"90+2'",dur:9,attack:-1,ball:[[52,220],[104,300],[150,372],[165,420]],
+    lines:[`Menit terakhir. Umpan silang lawan meluncur ke kotak penalti, striker mereka melompat paling tinggi…`],
+    decision:{prompt:'Umpan silang terakhir. Keputusanmu?',options:[
+      {id:'come',label:'Keluar menangkap bola',chance:chance(60,[men,stam]),ok:`Kamu menangkap bola di udara! Peluit panjang, timmu menang!`,bad:`Bola lepas dari tanganmu dan disambar lawan. Gol penyama.`},
+      {id:'stay',label:'Jaga garis, siap reaksi',chance:chance(52,[men,fin]),ok:`Sundulan keras, refleksmu luar biasa! Bola ditepis keluar!`,bad:`Sundulan terlalu dekat. Gol lawan di menit terakhir.`},
+      {id:'tackle',label:'Tinju bola sejauh mungkin',chance:chance(66,[stam,men]),ok:`Tinju kerasmu membuang bola ke tengah lapangan. Aman!`,bad:`Tinjuanmu lemah, bola jatuh ke kaki lawan. Gol.`}]}}];
+  return[
+   {clock:"23'",dur:10,attack:1,ball:[[165,424],[122,370],[165,306],[272,250],[240,150],[205,96]],
+    lines:[`Timmu membangun serangan. Pelatih berteriak: “Jangan pegang bola lama-lama! Satu-dua sentuhan!”`,
+           `Bola berpindah cepat. ${shortName(M.teams.blue[1].name)} overlap, kamu bergerak ke ruang kosong.`],
+    decision:{prompt:'Kamu menerima bola di ruang berbahaya. Keputusanmu?',options:[
+      {id:'shoot',label:'Tembak ke tiang jauh',chance:chance(56,[fin,men,stam]),ok:`GOOOL! Tembakanmu melengkung ke tiang jauh. Debut yang tidak akan dilupakan!`,bad:`Tembakanmu melebar tipis. Suporter menghela napas.`,goal:true},
+      {id:'pass',label:'Umpan tarik ke striker',chance:chance(72,[fin,men]),ok:`GOOOL! Striker menyambar umpan tarikmu. Dia langsung menunjuk ke arahmu!`,bad:`${shortName(M.teams.red[5].name)} membaca umpanmu dan memotongnya. Counter attack lawan!`,goal:true},
+      {id:'dribble',label:'Dribble melewati bek',chance:chance(46,[spd,fin]),ok:`Kamu melewati bek! Sudut sempit, tapi peluang masih hidup dan suporter berdiri.`,bad:`Bek merebut bola bersih. Pelatih berteriak soal keputusanmu.`}]}},
+   {clock:"47'",dur:9,attack:-1,ball:[[204,220],[165,260],[52,320],[90,392]],
+    lines:[`Umpan timmu terlalu pelan — dipotong ${shortName(M.teams.red[5].name)}! Merah langsung counter attack cepat.`,
+           `Sayap lawan sprint ke ruang yang ditinggalkan bek sayapmu. Kamu yang paling dekat.`],
+    decision:{prompt:'Counter lawan berbahaya. Keputusanmu?',options:[
+      {id:'tackle',label:'Sprint balik dan rebut bola',chance:chance(58,[spd,stam]),ok:`Kamu mengejar dan merebut bola bersih! Suporter berteriak namamu.`,bad:`Kamu kalah sprint. Lawan masuk kotak dan mencetak gol.`},
+      {id:'foul',label:'Pelanggaran taktis, risiko kartu',chance:chance(82,[men]),ok:`Counter berhenti. Kartu kuning, tapi gawang selamat. Pelatih mengangguk.`,bad:`Pelanggaranmu terlalu keras. Kartu merah! Debutmu berakhir lebih cepat.`},
+      {id:'stay',label:'Tutup jalur umpan tarik',chance:chance(64,[men,fin]),ok:`Jalur umpan tertutup. Striker lawan terpaksa menembak dari sudut sempit, kiper menangkap.`,bad:`Umpan tarik lolos di belakangmu. Gol lawan.`}]}},
+   {clock:"68'",dur:8,attack:1,ball:[[165,240],[165,150],[165,80]],
+    lines:[`Penalti untuk timmu! Striker utama menunduk, mentalnya jatuh setelah dua peluang gagal. Suporter meneriakkan namamu, ${you}!`],
+    decision:{prompt:'Siapa yang mengambil penalti?',options:[
+      {id:'shoot',label:'Ambil sendiri',chance:chance(66,[fin,men]),ok:`GOOOL! Penalti dingin di debutmu. Kamu berlari ke tribun!`,bad:`Penaltimu ditepis kiper. Stadion terdiam.`,goal:true},
+      {id:'pass',label:'Kasih ke striker utama',chance:chance(52,[men]),ok:`GOOOL! Striker utama mencetak gol dan memelukmu. Kepercayaan tim naik.`,bad:`Penaltinya melambung. Dia menunduk, kamu menepuk punggungnya.`,goal:true},
+      {id:'dribble',label:'Tanya kapten dulu',chance:chance(60,[men]),ok:`Kapten menunjukmu. Kamu menendang… GOOOL! Keputusan kapten tepat.`,bad:`Kapten mengambilnya dan gagal. Pelajaran soal hierarki tim.`,goal:true}]}},
+   {clock:"90+3'",dur:10,attack:1,ball:[[104,300],[204,240],[252,160],[200,92]],
+    lines:[`Menit terakhir. Serangan terakhir timmu, bola sampai ke kakimu di tepi kotak. Semua orang berdiri.`],
+    decision:{prompt:'Peluang terakhir pertandingan. Keputusanmu?',options:[
+      {id:'shoot',label:'Tembak sekarang',chance:chance(54,[fin,men,stam]),ok:`GOOOL DI MENIT TERAKHIR! Namamu diteriakkan satu stadion!`,bad:`Tembakanmu diblok bek. Peluit panjang berbunyi.`,goal:true},
+      {id:'pass',label:'Umpan ke rekan yang kosong',chance:chance(70,[fin,men]),ok:`GOOOL! Rekanmu menyelesaikan umpanmu. Assist penentu kemenangan!`,bad:`Umpanmu terlalu keras, bola keluar. Pertandingan selesai.`,goal:true},
+      {id:'dribble',label:'Dribble satu bek lagi',chance:chance(42,[spd,fin]),ok:`Kamu melewati bek terakhir dan mencetak gol! Debut impian!`,bad:`Bola direbut. Wasit meniup peluit akhir.`,goal:true}]}}];
+}
+function startDebut(){
+  G.screen='match';G.debutDone=false;save();showScreen('match');initMatch();
+}
+function initMatch(){
+  renderStats();
+  const teams=buildTeams();
+  M={teams,moment:0,t:0,last:null,paused:false,speed:1,score:[0,0],oppScore:0,
+     decision:null,deadline:null,choice:null,choiceAt:null,finished:false,
+     orient:'vert',current:[],soundOn:false};
+  M.moments=buildMoments();
+  $('bugHome').textContent=C().club[1];
+  $('bugAway').textContent=C().rival[1];
+  $('btnAfterMatch').classList.add('hidden');
+  updateBug();setCommentary(`Debutmu! ${C().club[0]} melawan ${C().rival[0]} di ${C().league}. Kamu bermain sebagai ${C().positionLabel.toLowerCase()}. Tekan 🔊 untuk suara stadion.`);
+  drawMatch(0);
+  cancelAnimationFrame(M.raf);M.raf=requestAnimationFrame(matchFrame);
+}
+function updateBug(){$('bugScore').textContent=M.score[0]+'–'+M.oppScore;
+  $('bugClock').textContent=M.moments[Math.min(M.moment,M.moments.length-1)].clock;}
+function setCommentary(t){$('commentary').textContent=t;}
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const seg=(t,a,b)=>ease(clamp((t-a)/(b-a),0,1));
+function playerPos(team,p,t,mom){
+  let x=p.x,y=p.y;const prog=seg(t,0,mom.dur);
+  const atk=mom.attack; /* 1 = biru menyerang ke atas, -1 = merah counter ke bawah */
+  if(team==='blue'){y-=atk*prog*(p.slot===0?14:p.slot<=4?46:p.slot<=7?58:44);}
+  else{y+=atk*prog*(p.slot===0?4:p.slot<=4?20:p.slot<=7?30:44);}
+  x+=Math.sin(t*0.9+p.slot*1.7)*5;
+  y+=Math.cos(t*0.8+p.slot*2.3)*4;
+  if(p.you){
+    if(C().position==='GK'){x=165+Math.sin(t*0.7)*34;y=438-Math.abs(Math.sin(t*0.5))*16;
+      if(M.choice==='come'&&M.choiceAt)y-=seg((performance.now()-M.choiceAt)/900,0,1)*46;}
+    else if(['CB','RB','LB'].includes(C().position)){y=clamp(y,250,445);}
+    else if(['DM','CM','AM'].includes(C().position)){y=clamp(y,130,400);}
+    else{y=clamp(y,55,330);}
+  }
+  return[x,y];
+}
+function ballPos(t,mom){
+  const pts=mom.ball,n=pts.length;
+  const ft=clamp(t/mom.dur,0,1)*(n-1),i=Math.min(Math.floor(ft),n-2),k=ease(ft-i);
+  let x=lerp(pts[i][0],pts[i+1][0],k),y=lerp(pts[i][1],pts[i+1][1],k);
+  if(M.choice&&M.choiceAt){
+    const ct=ease(clamp((performance.now()-M.choiceAt)/900,0,1));
+    const last=pts[n-1];
+    if(M.choice==='shoot'||M.choice==='left'||M.choice==='right'){
+      const gx=M.choice==='left'?118:M.choice==='right'?212:118;
+      x=lerp(last[0],gx,ct);y=lerp(last[1],C().position==='GK'?448:14,ct);}
+    else if(M.choice==='pass'){x=lerp(last[0],150,ct);y=lerp(last[1],120,ct);}
+    else if(M.choice==='dribble'){x=lerp(last[0],last[0]+34,ct);y=lerp(last[1],last[1]-44,ct);}
+  }
+  return[x,y];
+}
+function drawMatch(t){
+  const cv=$('pitch'),ctx=cv.getContext&&cv.getContext('2d'),mom=M.moments[M.moment];if(!ctx)return;
+  const horiz=M.orient==='horiz';
+  if(horiz){cv.width=470;cv.height=330;}else{cv.width=330;cv.height=470;}
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle='#1f5c3a';ctx.fillRect(0,0,cv.width,cv.height);
+  if(horiz)ctx.setTransform(0,1,1,0,0,0); /* (x,y)->(y,x) */
+  ctx.strokeStyle='rgba(255,255,255,.92)';ctx.lineWidth=2;
+  ctx.strokeRect(8,8,314,454);
+  ctx.beginPath();ctx.moveTo(8,235);ctx.lineTo(322,235);ctx.stroke();
+  ctx.beginPath();ctx.arc(165,235,44,0,7);ctx.stroke();
+  ctx.strokeRect(82,8,166,68);ctx.strokeRect(118,8,94,28);
+  ctx.strokeRect(82,394,166,68);ctx.strokeRect(118,434,94,28);
+  ctx.fillStyle='#fff';
+  ctx.beginPath();ctx.arc(165,52,3,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(165,418,3,0,7);ctx.fill();
+  if(M.decision&&!M.choice){ /* garis pilihan */
+    ctx.save();ctx.strokeStyle='rgba(255,210,63,.85)';ctx.setLineDash([6,6]);ctx.lineWidth=2;
+    const b=mom.ball[mom.ball.length-1];
+    ctx.beginPath();ctx.moveTo(b[0],b[1]);ctx.lineTo(118,C().position==='GK'?448:18);
+    ctx.moveTo(b[0],b[1]);ctx.lineTo(150,130);ctx.stroke();ctx.restore();
+  }
+  M.current=[];
+  const b=ballPos(t,mom);
+  let carrier=null,bd=1e9;
+  [...M.teams.red.map(p=>({p,team:'red'})),...M.teams.blue.map(p=>({p,team:'blue'}))].forEach(o=>{
+    o.q=playerPos(o.team,o.p,t,mom);M.current.push(o);
+    const d=(o.q[0]-b[0])**2+(o.q[1]-b[1])**2;if(d<bd){bd=d;carrier=o;}
+  });
+  /* Dots first, then labels with priority-based collision avoidance.
+     KAMU and the ball carrier are placed first; crowded low-priority
+     labels shrink, move around their dot, or hide instead of overlapping. */
+  M.current.forEach(o=>{
+    const[x,y]=o.q,p=o.p;
+    if(o===carrier&&!M.choice){ctx.beginPath();ctx.arc(x,y,19,0,7);
+      ctx.strokeStyle='#fff';ctx.setLineDash([4,4]);ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);}
+    if(p.you){ctx.beginPath();ctx.arc(x,y,17,0,7);ctx.strokeStyle='#ffd23f';ctx.lineWidth=4;ctx.stroke();}
+    ctx.beginPath();ctx.arc(x,y,12,0,7);
+    ctx.fillStyle=o.team==='blue'?'#2456c8':'#c8232c';ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+    ctx.save();if(horiz){ctx.translate(y,x);ctx.rotate(-Math.PI/2);ctx.translate(-y,-x);}
+    ctx.fillStyle='#fff';ctx.font='800 11px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(p.num,x,y+0.5);
+    ctx.restore();
+  });
+  const dotRects=M.current.map(o=>[o.q[0]-14,o.q[1]-14,28,28]);
+  dotRects.push([b[0]-8,b[1]-8,16,16]); /* ball */
+  const placed=[];
+  const overlaps=(a,r,pad)=>a[0]<r[0]+r[2]+pad&&a[0]+a[2]>r[0]-pad&&a[1]<r[1]+r[3]+pad&&a[1]+a[3]>r[1]-pad;
+  const labelItems=M.current.map(o=>({
+    o,label:o.p.you?'KAMU':shortName(o.p.name),
+    priority:o.p.you?0:o===carrier?1:o.team==='blue'?2:3,
+    dist:(o.q[0]-b[0])**2+(o.q[1]-b[1])**2
+  })).sort((a,b2)=>a.priority-b2.priority||a.dist-b2.dist);
+  labelItems.forEach(item=>{
+    const[x,y]=item.o.q;
+    let chosen=null;
+    for(const fs of[10,9,8]){
+      ctx.font='700 '+fs+'px Arial';
+      const w=Math.ceil(ctx.measureText(item.label).width)+8,h=fs+5;
+      const side=w/2+17,diag=w/2+11;
+      const pref=item.o.p.slot%2===0?1:-1;
+      const centers=[
+        [0,pref*23],[0,-pref*23],[-side,0],[side,0],
+        [-diag,pref*18],[diag,pref*18],[-diag,-pref*18],[diag,-pref*18],
+        [0,pref*39],[0,-pref*39],[-side-14,0],[side+14,0],
+        [-diag,pref*34],[diag,pref*34],[-diag,-pref*34],[diag,-pref*34],
+        [0,pref*55],[0,-pref*55]
+      ];
+      /* Extra ring search for KAMU/carrier so they stay readable. */
+      if(item.priority<=1){
+        for(const rad of[30,42,54,68]){
+          for(let a=0;a<12;a++){
+            const ang=a*Math.PI/6;
+            centers.push([Math.cos(ang)*(rad+w/4),Math.sin(ang)*rad]);
+          }
+        }
+      }
+      for(const[cx,cy]of centers){
+        const rect=[x+cx-w/2,y+cy-h/2,w,h];
+        if(rect[0]<3||rect[1]<3||rect[0]+w>327||rect[1]+h>467)continue;
+        if(placed.some(r=>overlaps(rect,r,2)))continue;
+        if(dotRects.some(r=>overlaps(rect,r,1)))continue;
+        chosen={rect,fs};break;
+      }
+      if(chosen)break;
+    }
+    if(!chosen)return; /* hide rather than overlap */
+    placed.push(chosen.rect);
+    const[lx,ly,w,h]=chosen.rect;
+    ctx.save();if(horiz){ctx.translate(y,x);ctx.rotate(-Math.PI/2);ctx.translate(-y,-x);}
+    ctx.font='700 '+chosen.fs+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(lx,ly,w,h);
+    ctx.fillStyle='#fff';ctx.fillText(item.label,lx+w/2,ly+h/2+0.5);
+    ctx.restore();
+  });
+  M.labelRects=placed;
+  ctx.beginPath();ctx.arc(b[0],b[1],6,0,7);ctx.fillStyle='#fff';ctx.fill();
+  ctx.strokeStyle='#111';ctx.lineWidth=1.5;ctx.stroke();
+}
+function matchFrame(now){
+  if(!M||M.finished)return;
+  if(M.last===null)M.last=now;
+  const dt=(now-M.last)/1000;M.last=now;
+  const mom=M.moments[M.moment];
+  if(!M.paused&&!M.decision&&!M.choice)M.t=Math.min(mom.dur,M.t+dt*M.speed);
+  const lineIdx=M.t<mom.dur*0.55?0:mom.lines.length-1;
+  if(!M.decision&&!M.choice)setCommentary(mom.lines[lineIdx]);
+  crowdLevel(0.09+0.13*(M.t/mom.dur));
+  if(M.t>=mom.dur&&!M.decision&&!M.choice)openDecision(now);
+  if(M.decision&&!M.choice){
+    const remain=Math.max(0,M.deadline-now);
+    $('timerNum').textContent=Math.ceil(remain/1000);
+    $('timerBar').style.width=(remain/30)+'%';
+    if(remain<=0)timeoutDecision();
+  }
+  drawMatch(M.t);
+  if(M.choice&&now-M.choiceAt>1600){nextMoment();return;}
+  M.raf=requestAnimationFrame(matchFrame);
+}
+function openDecision(now){
+  const mom=M.moments[M.moment];
+  M.decision=mom.decision;M.deadline=now+3000;
+  setCommentary(mom.decision.prompt);
+  crowdLevel(0.26);
+  const box=$('decisionChoices');box.innerHTML='';
+  mom.decision.options.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='choice';
+    b.innerHTML='<span class="no">0'+(i+1)+'</span><span>'+o.label+'</span><span class="chance">'+o.chance+'%</span>';
+    b.onclick=()=>chooseDecision(o,false);
+    box.appendChild(b);
+  });
+  $('decisionBox').classList.remove('hidden');
+}
+function timeoutDecision(){
+  const pers=PERSONALITIES.find(x=>x.code===C().personality);
+  const opts=M.decision.options.map(o=>({o,w:(pers.weights[o.id]||2)}));
+  chooseDecision(weighted(opts).o,true);
+}
+function chooseDecision(opt,auto){
+  if(M.choice)return;
+  M.choice=opt.id;M.choiceAt=performance.now();M.decision=null;
+  $('decisionBox').classList.add('hidden');
+  kickSound();crowdLevel(0.3);
+  const success=Math.random()*100<opt.chance;
+  M.lastSuccess=success;
+  if(success&&opt.goal){M.score[0]++;if(opt.id==='pass')G.assists=(G.assists||0)+1;else G.goals=(G.goals||0)+1;setTimeout(()=>{roarSound();whistleSound(0.5);},500);}
+  if(!success&&/gol lawan|Gol lawan|penalti untuk lawan|kartu merah/.test(opt.bad))M.oppScore++;
+  setCommentary((auto?'Waktu habis — kepribadianmu memilih: ':'')+(success?opt.ok:opt.bad));
+  updateBug();
+  if(success){S().populer=clamp(S().populer+6,0,999);S().mental=clamp(S().mental+3,0,99);}
+  else{S().mental=clamp(S().mental-2,0,99);}
+  renderStats();save();
+}
+function nextMoment(){
+  M.moment++;M.t=0;M.choice=null;M.choiceAt=null;M.decision=null;M.last=null;
+  if(M.moment>=M.moments.length){finishMatch();return;}
+  updateBug();whistleSound(0.25);
+  M.raf=requestAnimationFrame(matchFrame);
+}
+function finishMatch(){
+  M.finished=true;G.debutDone=true;G.screen='done';
+  const won=M.score[0]>M.oppScore,draw=M.score[0]===M.oppScore;
+  S().populer=clamp(S().populer+(won?15:draw?7:3),0,999);
+  S().uang+=120;save();renderStats();
+  whistleSound(0.9);crowdLevel(won?0.4:0.12);
+  setCommentary(`Peluit panjang! ${C().club[0]} ${M.score[0]}–${M.oppScore} ${C().rival[0]}. Debutmu selesai, ${C().firstName}. Ini baru awal karier panjangmu.`);
+  const b=$('btnAfterMatch');b.textContent='Lihat ringkasan debut →';b.classList.remove('hidden');
+  b.onclick=()=>{
+    showScreen('life');
+    $('stageTitle').textContent='Debut Selesai';$('stageAge').textContent=C().club[0];
+    $('lifeBody').innerHTML='<p class="lede">Kamu memulai dari bayi di '+C().city+', dan hari ini bermain di '+C().league+' sebagai '+C().positionLabel.toLowerCase()+'.</p>'
+      +'<div class="dossier"><table>'
+      +'<tr><td>Hasil debut</td><td>'+C().club[0]+' '+M.score[0]+'–'+M.oppScore+' '+C().rival[0]+'</td></tr>'
+      +'<tr><td>Teknik / Mental</td><td>'+S().teknik+' / '+S().mental+'</td></tr>'
+      +'<tr><td>Popularitas</td><td>'+S().populer+'</td></tr>'
+      +'<tr><td>Uang</td><td>'+C().currency+' '+S().uang+'</td></tr></table></div>'
+      +'<p class="small">Prototipe v1 berhenti di debut. Musim penuh, transfer, tim nasional, puncak karier, dan pensiun adalah pengembangan berikutnya menuju karier 6 jam.</p>'
+      +'<button class="btn" onclick="location.reload()">Karier baru</button>';
+  };
+}
+
+/* ============ suara stadion (WebAudio, offline) ============ */
+let AC=null,masterGain=null,crowdGain=null,muted=false;
+function initAudio(){
+  if(AC){AC.resume();return;}
+  try{
+    AC=new(window.AudioContext||window.webkitAudioContext)();
+    masterGain=AC.createGain();masterGain.gain.value=muted?0:0.85;masterGain.connect(AC.destination);
+    const len=AC.sampleRate*3,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+    let last=0;
+    for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+0.035*w)/1.035;d[i]=last*3.2;}
+    const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+    const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=650;f.Q.value=0.55;
+    crowdGain=AC.createGain();crowdGain.gain.value=0.09;
+    src.connect(f);f.connect(crowdGain);crowdGain.connect(masterGain);src.start();
+    const lfo=AC.createOscillator(),lg=AC.createGain();
+    lfo.frequency.value=0.13;lg.gain.value=0.02;lfo.connect(lg);lg.connect(crowdGain.gain);lfo.start();
+  }catch(e){}
+}
+function crowdLevel(v){if(AC&&crowdGain)crowdGain.gain.setTargetAtTime(v,AC.currentTime,0.4);}
+function whistleSound(dur){
+  if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),
+    l=AC.createOscillator(),lg=AC.createGain();
+  o.type='square';o.frequency.value=2350;l.frequency.value=38;lg.gain.value=180;
+  l.connect(lg);lg.connect(o.frequency);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.04,t+0.02);
+  g.gain.setValueAtTime(0.04,t+Math.max(0.03,dur-0.04));g.gain.linearRampToValueAtTime(0,t+dur);
+  o.connect(g);g.connect(masterGain);o.start(t);l.start(t);o.stop(t+dur);l.stop(t+dur);
+}
+function kickSound(){
+  if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+  o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(55,t+0.13);
+  g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.16);
+  o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+0.18);
+}
+function roarSound(){crowdLevel(0.55);setTimeout(()=>crowdLevel(0.3),1000);setTimeout(()=>crowdLevel(0.16),2800);}
+
+/* ============ wiring ============ */
+function init(){
+  const sel=$('countrySel');
+  Object.keys(COUNTRIES).forEach(c=>{
+    const o=document.createElement('option');o.value=c;o.textContent=c;sel.appendChild(o);
+  });
+  sel.value='Indonesia';
+  $('rollBtn').onclick=()=>{rerollsLeft=3;rollCharacter();};
+  $('rerollBtn').onclick=()=>{if(rerollsLeft>0){rerollsLeft--;rollCharacter();}};
+  $('startBtn').onclick=startCareer;
+  const existing=loadSave();
+  if(existing&&existing.char){
+    $('resumeBox').classList.remove('hidden');
+    $('resumeBtn').textContent='▶ Lanjutkan: '+existing.char.name+' ('+existing.char.country+', lahir '+existing.char.birthYear+')';
+    $('resumeBtn').onclick=()=>{G=existing;enterGame();};
+  }
+  $('exportBtn').onclick=exportSave;
+  $('importBtn').onclick=importSave;
+  $('wipeBtn').onclick=()=>{localStorage.removeItem(SAVE_KEY);alert('Simpanan dihapus.');location.reload();};
+  $('btnSound').onclick=function(){
+    initAudio();
+    if(M&&!M.soundOn){M.soundOn=true;whistleSound(0.35);this.textContent='🔇 Mute';}
+    else{muted=!muted;if(masterGain)masterGain.gain.value=muted?0:0.85;
+      this.textContent=muted?'🔊 Suara':'🔇 Mute';}
+  };
+  $('btnPause').onclick=function(){if(!M)return;M.paused=!M.paused;this.textContent=M.paused?'Lanjut':'Pause';};
+  $('btnSpeed').onclick=function(){if(!M)return;M.speed=M.speed===1?2:M.speed===2?0.5:1;this.textContent=M.speed+'×';};
+  $('btnSkip').onclick=()=>{if(M&&!M.decision&&!M.choice)M.t=M.moments[M.moment].dur;};
+  $('btnOrient').onclick=function(){
+    if(!M)return;M.orient=M.orient==='vert'?'horiz':'vert';
+    $('pitchwrap').classList.toggle('vert',M.orient==='vert');
+    $('pitchwrap').style.maxWidth=M.orient==='vert'?'330px':'100%';
+    this.textContent=M.orient==='vert'?'Melebar':'Memanjang';
+    drawMatch(M.t);
+  };
+  $('pitch').onclick=function(e){
+    if(!M)return;const r=this.getBoundingClientRect();
+    let x=(e.clientX-r.left)*this.width/r.width,y=(e.clientY-r.top)*this.height/r.height;
+    if(M.orient==='horiz'){const tmp=x;x=y;y=tmp;}
+    let best=null,bd=1e9;
+    M.current.forEach(o=>{const d=(o.q[0]-x)**2+(o.q[1]-y)**2;if(d<bd){bd=d;best=o;}});
+    if(best&&bd<1600){
+      const p=best.p;
+      $('playerInfo').innerHTML='<b>'+p.name+'</b> · '+(best.team==='blue'?C().club[0]:C().rival[0])
+        +' · '+p.pos+'<br>Stamina '+p.stamina+'% · Rating '+p.rating
+        +(p.you?' · Ini kamu. Posisi dijaga sesuai peran.':'');
+    }
+  };
+  document.querySelectorAll('#bottomNav button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#bottomNav button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    const n=b.dataset.nav;
+    if(n==='home')window.scrollTo({top:0,behavior:'smooth'});
+    else if(n==='story'){const el=$('screen-life');if(!el.classList.contains('hidden'))el.scrollIntoView({behavior:'smooth'});}
+    else if(n==='match'){const el=$('screen-match');if(!el.classList.contains('hidden'))el.scrollIntoView({behavior:'smooth'});else alert('Pertandingan berikutnya: debutmu melawan '+C().rival[0]+'. Selesaikan tahap akademi dulu.');}
+    else if(n==='save'){save();alert('Karier tersimpan otomatis di perangkat ini.');}
+  });
+  /* mode QA/screenshot: ?qa=create|life|match|decision|gk */
+  const qa=new URLSearchParams(location.search).get('qa');
+  if(qa){
+    $('nameInp').value='Gunawan';rerollsLeft=3;rollCharacter();
+    if(qa!=='create'){
+      if(qa==='gk'){rolled.position='GK';rolled.positionLabel='Kiper';rolled.slot=0;}
+      startCareer();
+      if(qa==='life'){G.stage=3;G.event=0;renderLife();}
+      if(qa==='match'||qa==='decision'||qa==='gk'){
+        G.stage=STAGES.length;startDebut();M.t=4;drawMatch(4);
+        if(qa==='decision'){M.t=M.moments[0].dur;openDecision(performance.now());drawMatch(M.t);}
+      }
+    }
+  }
+}
+document.addEventListener('DOMContentLoaded',init);
+
+/* hook QA untuk pengujian otomatis */
+window.QA={
+  genNames(country,n){
+    const out=[];
+    for(let i=0;i<n;i++){
+      const f=genParent(country,'m'),m=genParent(country,'f');
+      out.push({father:f.name+'/'+f.origin,mother:m.name+'/'+m.origin,
+        child:childName(country,f,m,'m').full});
+    }return out;
+  },
+  timeoutChoice(personality,options){
+    const pers=PERSONALITIES.find(x=>x.code===personality);
+    return weighted(options.map(o=>({o,w:pers.weights[o.id]||2}))).o.id;
+  },
+  stages:()=>STAGES.map(s=>s.title+':'+s.events.length),
+  state:()=>({screen:G&&G.screen,stage:G&&G.stage,stats:G&&G.stats}),
+  match:()=>M?{labels:M.labelRects||[],dots:(M.current||[]).map(o=>o.q),moment:M.moment,decision:!!M.decision,choice:M.choice,finished:M.finished}:null
+};
+</script>
+</body>
+</html>

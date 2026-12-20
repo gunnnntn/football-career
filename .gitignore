@@ -1,0 +1,14 @@
+# Secrets — never commit
+.env
+.env.*
+*.key
+*.pem
+*keypair*.json
+*secret*
+*token*
+
+# Local/generated exploration files not part of the clean prototype package
+media-generation-*
+mockup-simpel.html
+node_modules/
+.DS_Store
