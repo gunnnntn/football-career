@@ -209,10 +209,10 @@
     var countryRows = toArray(db.countries || db.nations);
     var nationalRows = toArray(db.nationalTeams);
     if (!countryRows.length) countryRows = nationalRows;
+    var ntByCode = {}, ntBySlug = {};
+    nationalRows.forEach(function (n) { if (n.code) ntByCode[n.code] = n; ntBySlug[slug(n.name)] = n; });
     var countries = countryRows.map(function (c, i) {
-      var nt = nationalRows.filter(function (n) {
-        return (c.code && n.code === c.code) || slug(n.name) === slug(c.name);
-      })[0];
+      var nt = (c.code && ntByCode[c.code]) || ntBySlug[slug(c.name)];
       return {
         id: String(c.code != null ? c.code : (c.id != null ? c.id : slug(c.name || ('country-' + i)))),
         code: c.code || null,
@@ -247,11 +247,27 @@
     return { leagues: leagues, clubs: clubs, countries: countries };
   }
 
+  /* Lookup indexes live in a WeakMap so the 1,600-club v3 database does not
+     turn every findClub/findLeague into a slug-scan, and saves stay clean. */
+  var INDEX_CACHE = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  function dbIndexes(db) {
+    if (!INDEX_CACHE) return null;
+    var idx = INDEX_CACHE.get(db);
+    if (idx && idx.clubCount === db.clubs.length && idx.leagueCount === db.leagues.length) return idx;
+    idx = { clubCount: db.clubs.length, leagueCount: db.leagues.length,
+      clubById: {}, clubBySlug: {}, leagueById: {}, leagueBySlug: {} };
+    db.clubs.forEach(function (c) { idx.clubById[c.id] = c; if (!idx.clubBySlug[slug(c.name)]) idx.clubBySlug[slug(c.name)] = c; });
+    db.leagues.forEach(function (l) { idx.leagueById[l.id] = l; idx.leagueBySlug[slug(l.name)] = l; });
+    INDEX_CACHE.set(db, idx);
+    return idx;
+  }
   function findClub(career, ref) {
     if (ref == null) return null;
-    var clubs = career.db.clubs;
     if (Array.isArray(ref)) ref = ref[0];
     if (typeof ref === 'object') ref = ref.id != null ? ref.id : ref.name;
+    var idx = dbIndexes(career.db);
+    if (idx) return idx.clubById[String(ref)] || idx.clubBySlug[slug(ref)] || null;
+    var clubs = career.db.clubs;
     for (var i = 0; i < clubs.length; i++) {
       if (clubs[i].id === String(ref) || slug(clubs[i].name) === slug(ref)) return clubs[i];
     }
@@ -259,8 +275,10 @@
   }
   function findLeague(career, ref) {
     if (ref == null) return null;
-    var leagues = career.db.leagues;
     if (typeof ref === 'object') ref = ref.id != null ? ref.id : ref.name;
+    var idx = dbIndexes(career.db);
+    if (idx) return idx.leagueById[String(ref)] || idx.leagueBySlug[slug(ref)] || null;
+    var leagues = career.db.leagues;
     for (var i = 0; i < leagues.length; i++) {
       if (leagues[i].id === String(ref) || slug(leagues[i].name) === slug(ref)) return leagues[i];
     }
@@ -811,7 +829,7 @@
         + (career.lastSeason && career.lastSeason.avgRating >= 7
             ? Math.max(0, club.strength - currentLeagueStrength) * 0.9 : 0) /* step-up pull */
         + (hashSeed(club.id + ':' + career.seasonYear + ':' + p.id) % 21) - 10;
-      scored.push({ club: club, interest: interest });
+      scored.push({ club: club, interest: interest, leagueStrength: ls });
     });
     scored.sort(function (a, b) { return b.interest - a.interest; });
     var offers = [];
@@ -826,10 +844,7 @@
     }
     scored.slice(0, Math.max(1, count - 2)).forEach(pick);
     pick(scored.slice().sort(function (a, b) { return b.club.strength - a.club.strength; })[0]);
-    pick(scored.slice().sort(function (a, b) {
-      var la = findLeague(career, a.club.leagueId), lb = findLeague(career, b.club.leagueId);
-      return (lb ? lb.strength : 0) - (la ? la.strength : 0);
-    })[0]);
+    pick(scored.slice().sort(function (a, b) { return b.leagueStrength - a.leagueStrength; })[0]);
     scored.forEach(pick);
     picked.forEach(function (entry, idx) {
       var type = freeAgent ? 'free' : (wantsLoan && idx === scored.length - 1 ? 'loan' : 'permanent');

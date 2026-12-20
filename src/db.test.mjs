@@ -7,18 +7,19 @@ let passed = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); passed++; console.log("ok -", msg); };
 
 // counts
-ok(FCDB.countries.length >= 24, `countries ${FCDB.countries.length} >= 24`);
-ok(FCDB.leagues.length >= 30, `leagues ${FCDB.leagues.length} >= 30`);
-ok(FCDB.clubs.length >= 120, `clubs ${FCDB.clubs.length} >= 120`);
-ok(FCDB.players.length >= 300, `players ${FCDB.players.length} >= 300`);
+ok(FCDB.countries.length >= 100, `countries ${FCDB.countries.length} >= 100`);
+ok(FCDB.leagues.length >= 120, `leagues ${FCDB.leagues.length} >= 120`);
+ok(FCDB.clubs.length >= 800, `clubs ${FCDB.clubs.length} >= 800`);
+ok(FCDB.players.length >= 10000, `players ${FCDB.players.length} >= 10000`);
 ok(FCDB.competitions.length >= 15, `competitions ${FCDB.competitions.length}`);
-ok(FCDB.nationalTeams.length >= 24, `national teams ${FCDB.nationalTeams.length}`);
+ok(FCDB.nationalTeams.length >= 100, `national teams ${FCDB.nationalTeams.length}`);
 ok(FCDB.academyProspects.length >= 30, `academy prospects ${FCDB.academyProspects.length}`);
 ok(FCDB.starChildren.length >= 10, `star children seeds ${FCDB.starChildren.length}`);
 
 // uniqueness + referential integrity
-const clubNames = FCDB.clubs.map(c => c.name);
-ok(new Set(clubNames).size === clubNames.length, "no duplicate club names");
+const clubKeys = FCDB.clubs.map(c => c.name.toLowerCase() + "|" + c.league);
+ok(new Set(clubKeys).size === clubKeys.length, "no duplicate club name within a league");
+ok(new Set(FCDB.clubs.map(c => c.id)).size === FCDB.clubs.length, "unique club ids");
 const playerNames = FCDB.players.map(p => p.name);
 ok(new Set(playerNames).size === playerNames.length, "no duplicate player names");
 const leagueIds = new Set(FCDB.leagues.map(l => l.id));
@@ -37,10 +38,18 @@ const idn = FCDB.getCountry("ID");
 ok(idn.heightMean === 166 && idn.skin[3] > idn.skin[2], "Indonesia centred 166cm, Fitzpatrick IV most common");
 
 // players sane + eras spread
-ok(FCDB.players.every(p => p.peak >= 65 && p.peak <= 99 && p.birthYear >= 1920 && p.birthYear <= 2015 && p.pos && p.foot && p.club), "player ratings/years sane");
+ok(FCDB.players.filter(p => !p.generated).every(p => p.peak >= 65 && p.peak <= 99 && p.birthYear >= 1920 && p.birthYear <= 2015 && p.pos && p.foot && p.club), "real-seed player ratings/years sane");
+ok(FCDB.players.filter(p => p.generated).every(p => p.source === "generated-filler" && p.peak >= 38 && p.peak <= 97 && p.rating >= 38 && p.clubId && p.league && p.ancestry), "generated fillers labelled + sane");
+ok(FCDB.counts.realSeedPlayers >= 300 && FCDB.counts.generatedPlayers >= 9000, `real vs generated ${FCDB.counts.realSeedPlayers}/${FCDB.counts.generatedPlayers}`);
+ok(FCDB.counts.nationalPoolPlayers >= 2000 && FCDB.counts.youthPlayers >= 1000, "national pools + youth/academy populated");
+const clubIds = new Set(FCDB.clubs.map(c => c.id));
+ok(FCDB.players.filter(p => p.generated).every(p => clubIds.has(p.clubId)), "generated players reference real catalog clubs");
+ok(FCDB.searchPlayers("Haaland", 5).some(p => p.name.includes("Haaland")), "search finds real seed player");
+ok(FCDB.searchClubs("Persija", 5).some(c => c.name.includes("Persija")), "search finds club");
+ok(FCDB.playersByClub(FCDB.clubs[0].id).length >= 20, "major club has full generated squad");
 ok(FCDB.players.some(p => p.birthYear < 1970) && FCDB.players.some(p => p.birthYear > 2005), "players span eras");
 ok(Math.max(...FCDB.players.map(p => p.peak)) >= 96, "global scale anchored at elite peak");
-ok(FCDB.playersByNationality("ID").length >= 15, "Indonesia player seed present");
+ok(FCDB.playersByNationality("ID").length >= 100, `Indonesia player pool ${FCDB.playersByNationality("ID").length}`);
 
 // eras monotonic inflation
 const eraYears = [2000, 2005, 2010, 2015, 2020, 2026];

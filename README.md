@@ -1,10 +1,12 @@
-# Karier Bola — Prototype v1
+# Karier Bola — v3 database
 
-Private offline football-career prototype for Gun. Open `index.html` in a browser; no build step, server, CDN, or external assets are required.
+Private offline football-career game for Gun. Open `index.html` in a browser; no build step, server, CDN, or external assets are required.
 
 ## Included
 
-- `index.html` — playable vertical slice from baby to professional debut.
+- `index.html` — playable offline game from baby through professional career, retirement, and legacy.
+- Database v3 — 185 countries/football nations, 208 leagues, 1,682 clubs, 24,311 player records (365 real-seed players + 23,365 labelled generated squad fillers), national pools, and youth/academy players.
+- `src/db-v3-catalog.json` + `tools/build-db-v3.mjs` — curated real country/league/club catalog and reproducible database build.
 - `BLUEPRINT-NOTES.md` — full design/blueprint notes and locked rules.
 - `football-v1-preview-1.jpg` … `football-v1-preview-4.jpg` — QA previews.
 
@@ -20,4 +22,4 @@ Private offline football-career prototype for Gun. Open `index.html` in a browse
 
 ## Honest scope
 
-This is a playable prototype/vertical slice ending at debut, not yet the full six-hour career/database game. Full seasons, transfers, national team, peak years, retirement, and legacy are next development layers in the blueprint.
+Generated filler players are not real people and are labelled in data and UI. Catalog club stadium/capacity/strength metadata is approximate; exact real squads for every club are not claimed.

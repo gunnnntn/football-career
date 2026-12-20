@@ -1,0 +1,11340 @@
+{
+ "_note": "Curated real country/league/club names for Football Career v3. Strength/city metadata approximate. Generated player fillers are created in db.js and labelled generated-filler.",
+ "countries": [
+  {
+   "code": "AF",
+   "name": "Afghanistan",
+   "confed": "AFC",
+   "strength": 55,
+   "heightMean": 168,
+   "cities": [
+    "Kabul",
+    "Herat",
+    "Kandahar",
+    "Mazar-i-Sharif"
+   ],
+   "ancestry": "centralAsian"
+  },
+  {
+   "code": "AL",
+   "name": "Albania",
+   "confed": "UEFA",
+   "strength": 66,
+   "heightMean": 174,
+   "cities": [
+    "Tirana",
+    "Durres",
+    "Vlore",
+    "Shkoder"
+   ],
+   "ancestry": "balkan"
+  },
+  {
+   "code": "DZ",
+   "name": "Algeria",
+   "confed": "CAF",
+   "strength": 74,
+   "heightMean": 174,
+   "cities": [
+    "Algiers",
+    "Oran",
+    "Constantine",
+    "Sétif"
+   ],
+   "ancestry": "northAfrican"
+  },
+  {
+   "code": "AD",
+   "name": "Andorra",
+   "confed": "UEFA",
+   "strength": 52,
+   "heightMean": 174,
+   "cities": [
+    "Andorra la Vella",
+    "Escaldes-Engordany",
+    "Encamp",
+    "Sant Julia de Loria"
+   ],
+   "ancestry": "spanish"
+  },
+  {
+   "code": "AO",
+   "name": "Angola",
+   "confed": "CAF",
+   "strength": 70,
+   "heightMean": 168,
+   "cities": [
+    "Luanda",
+    "Lubango",
+    "Benguela",
+    "Huambo"
+   ],
+   "ancestry": "centralAfrican"
+  },
+  {
+   "code": "AG",
+   "name": "Antigua and Barbuda",
+   "confed": "CONCACAF",
+   "strength": 50,
+   "heightMean": 175,
+   "cities": [
+    "St. John's",
+    "All Saints",
+    "Liberta"
+   ],
+   "ancestry": "caribbean"
+  },
+  {
+   "code": "AM",
+   "name": "Armenia",
+   "confed": "UEFA",
+   "strength": 64,
+   "heightMean": 172,
+   "cities": [
+    "Yerevan",
+    "Gyumri",
+    "Vanadzor",
+    "Vagharshapat"
+   ],
+   "ancestry": "caucasus"
+  },
+  {
+   "code": "AW",
+   "name": "Aruba",
+   "confed": "CONCACAF",
+   "strength": 50,
+   "heightMean": 174,
+   "cities": [
+    "Oranjestad",
+    "San Nicolas",
+    "Santa Cruz"
+   ],
+   "ancestry": "caribbean"
+  },
+  {
+   "code": "AU",
+   "name": "Australia",
+   "confed": "AFC",
+   "strength": 78,
+   "heightMean": 178,
+   "cities": [
+    "Sydney",
+    "Melbourne",
+    "Brisbane",
+    "Perth"
+   ],
+   "ancestry": "oceania"
+  },
+  {
+   "code": "AT",
+   "name": "Austria",
+   "confed": "UEFA",
+   "strength": 74,
+   "heightMean": 178,
+   "cities": [
+    "Vienna",
+    "Graz",
+    "Salzburg",
+    "Linz"
+   ],
+   "ancestry": "german"
+  },
+  {
+   "code": "AZ",
+   "name": "Azerbaijan",
+   "confed": "UEFA",
+   "strength": 68,
+   "heightMean": 172,
+   "cities": [
+    "Baku",
+    "Ganja",
+    "Sumgayit",
+    "Mingachevir"
+   ],
+   "ancestry": "caucasus"
+  },
+  {
+   "code": "BS",
+   "name": "Bahamas",
+   "confed": "CONCACAF",
+   "strength": 48,
+   "heightMean": 175,
+   "cities": [
+    "Nassau",
+    "Freeport",
+    "Marsh Harbour"
+   ],
+   "ancestry": "caribbean"
+  },
+  {
+   "code": "BH",
+   "name": "Bahrain",
+   "confed": "AFC",
+   "strength": 65,
+   "heightMean": 170,
+   "cities": [
+    "Manama",
+    "Muharraq",
+    "Riffa"
+   ],
+   "ancestry": "arab"
+  },
+  {
+   "code": "BD",
+   "name": "Bangladesh",
+   "confed": "AFC",
+   "strength": 54,
+   "heightMean": 165,
+   "cities": [
+    "Dhaka",
+    "Chittagong",
+    "Khulna",
+    "Sylhet"
+   ],
+   "ancestry": "southAsian"
+  },
+  {
+   "code": "BB",
+   "name": "Barbados",
+   "confed": "CONCACAF",
+   "strength": 52,
+   "heightMean": 175,
+   "cities": [
+    "Bridgetown",
+    "Speightstown",
+    "Oistins"
+   ],
+   "ancestry": "caribbean"
+  },
+  {
+   "code": "BY",
+   "name": "Belarus",
+   "confed": "UEFA",
+   "strength": 66,
+   "heightMean": 178,
+   "cities": [
+    "Minsk",
+    "Gomel",
+    "Mogilev",
+    "Vitebsk"
+   ],
+   "ancestry": "eastEuropean"
+  },
+  {
+   "code": "BZ",
+   "name": "Belize",
+   "confed": "CONCACAF",
+   "strength": 52,
+   "heightMean": 168,
+   "cities": [
+    "Belize City",
+    "Belmopan",
+    "San Ignacio",
+    "Orange Walk"
+   ],
+   "ancestry": "centralAmerican"
+  },
+  {
+   "code": "BJ",
+   "name": "Benin",
+   "confed": "CAF",
+   "strength": 67,
+   "heightMean": 169,
+   "cities": [
+    "Cotonou",
+    "Porto-Novo",
+    "Parakou",
+    "Abomey-Calavi"
+   ],
+   "ancestry": "westAfrican"
+  },
+  {
+   "code": "BM",
+   "name": "Bermuda",
+   "confed": "CONCACAF",
+   "strength": 52,
+   "heightMean": 176,
+   "cities": [
+    "Hamilton",
+    "St. George's",
+    "Somerset"
+   ],
+   "ancestry": "caribbean"
+  },
+  {
+   "code": "BT",
+   "name": "Bhutan",
+   "confed": "AFC",
+   "strength": 46,
+   "heightMean": 165,
+   "cities": [
+    "Thimphu",
+    "Paro",
+    "Phuntsholing"
+   ],
+   "ancestry": "southAsian"
+  },
+  {
+   "code": "BO",
+   "name": "Bolivia",
+   "confed": "CONMEBOL",
+   "strength": 65,
+   "heightMean": 163,
+   "cities": [
+    "La Paz",
+    "Santa Cruz de la Sierra",
+    "Cochabamba",
+    "Sucre"
+   ],
+   "ancestry": "andean"
+  },
+  {
+   "code": "BA",
+   "name": "Bosnia and Herzegovina",
+   "confed": "UEFA",
+   "strength": 68,
+   "heightMean": 180,
+   "cities": [
+    "Sarajevo",
+    "Banja Luka",
+    "Tuzla",
+    "Mostar"
+   ],
+   "ancestry": "balkan"
+  },
+  {
+   "code": "BW",
+   "name": "Botswana",
+   "confed": "CAF",
+   "strength": 62,
+   "heightMean": 170,
+   "cities": [
+    "Gaborone",
+    "Francistown",
+    "Molepolole",
+    "Maun"
+   ],
+   "ancestry": "southernAfrican"
+  },
+  {
+   "code": "BN",
+   "name": "Brunei",
+   "confed": "AFC",
+   "strength": 48,
+   "heightMean": 165,
+   "cities": [
+    "Bandar Seri Begawan",
+    "Kuala Belait"
+   ],
+   "ancestry": "malay"
+  },
+  {
+   "code": "BG",
+   "name": "Bulgaria",
+   "confed": "UEFA",
+   "strength": 70,
+   "heightMean": 175,
+   "cities": [
+    "Sofia",
+    "Plovdiv",
+    "Varna",
+    "Burgas"
+   ],
+   "ancestry": "balkan"
+  },
+  {
+   "code": "BF",
+   "name": "Burkina Faso",
+   "confed": "CAF",
+   "strength": 72,
+   "heightMean": 170,
+   "cities": [
+    "Ouagadougou",
+    "Bobo-Dioulasso",
+    "Koudougou"
+   ],
+   "ancestry": "westAfrican"
+  },
+  {
+   "code": "KH",
+   "name": "Cambodia",
+   "confed": "AFC",
+   "strength": 53,
+   "heightMean": 166,
+   "cities": [
+    "Phnom Penh",
+    "Siem Reap",
+    "Battambang",
+    "Sihanoukville"
+   ],
+   "ancestry": "southeastAsian"
+  },
+  {
+   "code": "CM",
+   "name": "Cameroon",
+   "confed": "CAF",
+   "strength": 76,
+   "heightMean": 170,
+   "cities": [
+    "Yaoundé",
+    "Douala",
+    "Garoua",
+    "Bamenda"
+   ],
+   "ancestry": "centralAfrican"
+  },
+  {
+   "code": "CV",
+   "name": "Cape Verde",
+   "confed": "CAF",
+   "strength": 71,
+   "heightMean": 172,
+   "cities": [
+    "Praia",
+    "Mindelo",
+    "Espargos",
+    "Santa Maria"
+   ],
+   "ancestry": "westAfrican"
+  },
+  {
+   "code": "CN",
+   "name": "China",
+   "confed": "AFC",
+   "strength": 68,
+   "heightMean": 172,
+   "cities": [
+    "Beijing",
+    "Shanghai",
+    "Guangzhou",
+    "Chengdu"
+   ],
+   "ancestry": "chinese"
+  },
+  {
+   "code": "CK",
+   "name": "Cook Islands",
+   "confed": "OFC",
+   "strength": 40,
+   "heightMean": 174,
+   "cities": [
+    "Avarua",
+    "Arorangi"
+   ],
+   "ancestry": "oceania"
+  },
+  {
+   "code": "CR",
+   "name": "Costa Rica",
+   "confed": "CONCACAF",
+   "strength": 69,
+   "heightMean": 170,
+   "cities": [
+    "San José",
+    "Alajuela",
+    "Heredia",
+    "Cartago"
+   ],
+   "ancestry": "centralAmerican"
+  },
+  {
+   "code": "CU",
+   "name": "Cuba",
+   "confed": "CONCACAF",
+   "strength": 58,
+   "heightMean": 174,
+   "cities": [
+    "Havana",
+    "Santiago de Cuba",
+    "Camagüey",
+    "Holguín"
+   ],
+   "ancestry": "caribbean"
+  },
+  {
+   "code": "CW",
+   "name": "Curaçao",
+   "confed": "CONCACAF",
+   "strength": 60,
+   "heightMean": 176,
+   "cities": [
+    "Willemstad",
+    "Barber",
+    "Soto"
+   ],
+   "ancestry": "caribbean"
+  },
+  {
+   "code": "CY",
+   "name": "Cyprus",
+   "confed": "UEFA",
+   "strength": 70,
+   "heightMean": 175,
+   "cities": [
+    "Nicosia",
+    "Limassol",
+    "Larnaca",
+    "Paphos"
+   ],
+   "ancestry": "greek"
+  },
+  {
+   "code": "CZ",
+   "name": "Czechia",
+   "confed": "UEFA",
+   "strength": 75,
+   "heightMean": 178,
+   "cities": [
+    "Prague",
+    "Brno",
+    "Ostrava",
+    "Plzen"
+   ],
+   "ancestry": "centralEuropean"
+  },
+  {
+   "code": "CD",
+   "name": "DR Congo",
+   "confed": "CAF",
+   "strength": 74,
+   "heightMean": 169,
+   "cities": [
+    "Kinshasa",
+    "Lubumbashi",
+    "Goma",
+    "Kisangani"
+   ],
+   "ancestry": "centralAfrican"
+  },
+  {
+   "code": "DK",
+   "name": "Denmark",
+   "confed": "UEFA",
+   "strength": 76,
+   "heightMean": 181,
+   "cities": [
+    "Copenhagen",
+    "Aarhus",
+    "Odense",
+    "Aalborg"
+   ],
+   "ancestry": "scandinavian"
+  },
+  {
+   "code": "DM",
+   "name": "Dominica",
+   "confed": "CONCACAF",
+   "strength": 48,
+   "heightMean": 173,
+   "cities": [
+    "Roseau",
+    "Portsmouth",
+    "Marigot"
+   ],
+   "ancestry": "caribbean"
+  },
+  {
+   "code": "DO",
+   "name": "Dominican Republic",
+   "confed": "CONCACAF",
+   "strength": 62,
+   "heightMean": 172,
+   "cities": [
+    "Santo Domingo",
+    "Santiago de los Caballeros",
+    "La Romana",
+    "San Cristóbal"
+   ],
+   "ancestry": "caribbean"
+  },
+  {
+   "code": "EC",
+   "name": "Ecuador",
+   "confed": "CONMEBOL",
+   "strength": 73,
+   "heightMean": 167,
+   "cities": [
+    "Quito",
+    "Guayaquil",
+    "Cuenca",
+    "Ambato"
+   ],
+   "ancestry": "andean"
+  },
+  {
+   "code": "SV",
+   "name": "El Salvador",
+   "confed": "CONCACAF",
+   "strength": 63,
+   "heightMean": 166,
+   "cities": [
+    "San Salvador",
+    "Santa Ana",
+    "San Miguel",
+    "Soyapango"
+   ],
+   "ancestry": "centralAmerican"
+  },
+  {
+   "code": "EE",
+   "name": "Estonia",
+   "confed": "UEFA",
+   "strength": 62,
+   "heightMean": 179,
+   "cities": [
+    "Tallinn",
+    "Tartu",
+    "Narva",
+    "Parnu"
+   ],
+   "ancestry": "baltic"
+  },
+  {
+   "code": "SZ",
+   "name": "Eswatini",
+   "confed": "CAF",
+   "strength": 61,
+   "heightMean": 169,
+   "cities": [
+    "Mbabane",
+    "Manzini",
+    "Matsapha",
+    "Simunye"
+   ],
+   "ancestry": "southernAfrican"
+  },
+  {
+   "code": "ET",
+   "name": "Ethiopia",
+   "confed": "CAF",
+   "strength": 62,
+   "heightMean": 168,
+   "cities": [
+    "Addis Ababa",
+    "Dire Dawa",
+    "Mekelle",
+    "Gondar"
+   ],
+   "ancestry": "eastAfrican"
+  },
+  {
+   "code": "FO",
+   "name": "Faroe Islands",
+   "confed": "UEFA",
+   "strength": 58,
+   "heightMean": 180,
+   "cities": [
+    "Torshavn",
+    "Klaksvik",
+    "Runavik",
+    "Tvoyri"
+   ],
+   "ancestry": "scandinavian"
+  },
+  {
+   "code": "FJ",
+   "name": "Fiji",
+   "confed": "OFC",
+   "strength": 52,
+   "heightMean": 174,
+   "cities": [
+    "Suva",
+    "Lautoka",
+    "Nadi",
+    "Labasa"
+   ],
+   "ancestry": "oceania"
+  },
+  {
+   "code": "FI",
+   "name": "Finland",
+   "confed": "UEFA",
+   "strength": 66,
+   "heightMean": 179,
+   "cities": [
+    "Helsinki",
+    "Espoo",
+    "Tampere",
+    "Vantaa"
+   ],
+   "ancestry": "scandinavian"
+  },
+  {
+   "code": "GM",
+   "name": "Gambia",
+   "confed": "CAF",
+   "strength": 65,
+   "heightMean": 170,
+   "cities": [
+    "Banjul",
+    "Serekunda",
+    "Brikama",
+    "Bakau"
+   ],
+   "ancestry": "westAfrican"
+  },
+  {
+   "code": "GE",
+   "name": "Georgia",
+   "confed": "UEFA",
+   "strength": 66,
+   "heightMean": 174,
+   "cities": [
+    "Tbilisi",
+    "Batumi",
+    "Kutaisi",
+    "Rustavi"
+   ],
+   "ancestry": "caucasus"
+  },
+  {
+   "code": "GI",
+   "name": "Gibraltar",
+   "confed": "UEFA",
+   "strength": 55,
+   "heightMean": 173,
+   "cities": [
+    "Gibraltar"
+   ],
+   "ancestry": "spanish"
+  },
+  {
+   "code": "GR",
+   "name": "Greece",
+   "confed": "UEFA",
+   "strength": 76,
+   "heightMean": 176,
+   "cities": [
+    "Athens",
+    "Thessaloniki",
+    "Patras",
+    "Heraklion"
+   ],
+   "ancestry": "greek"
+  },
+  {
+   "code": "GD",
+   "name": "Grenada",
+   "confed": "CONCACAF",
+   "strength": 52,
+   "heightMean": 173,
+   "cities": [
+    "St. George's",
+    "Grenville",
+    "Gouyave"
+   ],
+   "ancestry": "caribbean"
+  },
+  {
+   "code": "GU",
+   "name": "Guam",
+   "confed": "AFC",
+   "strength": 46,
+   "heightMean": 170,
+   "cities": [
+    "Hagatna",
+    "Dededo",
+    "Tamuning"
+   ],
+   "ancestry": "oceania"
+  },
+  {
+   "code": "GT",
+   "name": "Guatemala",
+   "confed": "CONCACAF",
+   "strength": 65,
+   "heightMean": 162,
+   "cities": [
+    "Guatemala City",
+    "Quetzaltenango",
+    "Escuintla",
+    "Mixco"
+   ],
+   "ancestry": "centralAmerican"
+  },
+  {
+   "code": "GN",
+   "name": "Guinea",
+   "confed": "CAF",
+   "strength": 71,
+   "heightMean": 170,
+   "cities": [
+    "Conakry",
+    "Kankan",
+    "Kindia",
+    "Labé"
+   ],
+   "ancestry": "westAfrican"
+  },
+  {
+   "code": "GY",
+   "name": "Guyana",
+   "confed": "CONCACAF",
+   "strength": 55,
+   "heightMean": 170,
+   "cities": [
+    "Georgetown",
+    "Linden",
+    "New Amsterdam",
+    "Anna Regina"
+   ],
+   "ancestry": "caribbean"
+  },
+  {
+   "code": "HT",
+   "name": "Haiti",
+   "confed": "CONCACAF",
+   "strength": 63,
+   "heightMean": 167,
+   "cities": [
+    "Port-au-Prince",
+    "Cap-Haïtien",
+    "Les Cayes",
+    "Gonaïves"
+   ],
+   "ancestry": "caribbean"
+  },
+  {
+   "code": "HN",
+   "name": "Honduras",
+   "confed": "CONCACAF",
+   "strength": 66,
+   "heightMean": 166,
+   "cities": [
+    "Tegucigalpa",
+    "San Pedro Sula",
+    "La Ceiba",
+    "Comayagua"
+   ],
+   "ancestry": "centralAmerican"
+  },
+  {
+   "code": "HK",
+   "name": "Hong Kong",
+   "confed": "AFC",
+   "strength": 57,
+   "heightMean": 172,
+   "cities": [
+    "Hong Kong",
+    "Kowloon",
+    "Sha Tin"
+   ],
+   "ancestry": "chinese"
+  },
+  {
+   "code": "HU",
+   "name": "Hungary",
+   "confed": "UEFA",
+   "strength": 72,
+   "heightMean": 176,
+   "cities": [
+    "Budapest",
+    "Debrecen",
+    "Szeged",
+    "Miskolc"
+   ],
+   "ancestry": "centralEuropean"
+  },
+  {
+   "code": "IS",
+   "name": "Iceland",
+   "confed": "UEFA",
+   "strength": 66,
+   "heightMean": 180,
+   "cities": [
+    "Reykjavik",
+    "Kopavogur",
+    "Hafnarfjordur",
+    "Akureyri"
+   ],
+   "ancestry": "scandinavian"
+  },
+  {
+   "code": "IN",
+   "name": "India",
+   "confed": "AFC",
+   "strength": 64,
+   "heightMean": 168,
+   "cities": [
+    "Mumbai",
+    "Delhi",
+    "Kolkata",
+    "Bengaluru"
+   ],
+   "ancestry": "southAsian"
+  },
+  {
+   "code": "ID",
+   "name": "Indonesia",
+   "confed": "AFC",
+   "strength": 62,
+   "heightMean": 166,
+   "cities": [
+    "Jakarta",
+    "Surabaya",
+    "Bandung",
+    "Medan"
+   ],
+   "ancestry": "javanese"
+  },
+  {
+   "code": "IR",
+   "name": "Iran",
+   "confed": "AFC",
+   "strength": 77,
+   "heightMean": 174,
+   "cities": [
+    "Tehran",
+    "Mashhad",
+    "Isfahan",
+    "Tabriz"
+   ],
+   "ancestry": "persian"
+  },
+  {
+   "code": "IQ",
+   "name": "Iraq",
+   "confed": "AFC",
+   "strength": 70,
+   "heightMean": 171,
+   "cities": [
+    "Baghdad",
+    "Basra",
+    "Erbil",
+    "Mosul"
+   ],
+   "ancestry": "arab"
+  },
+  {
+   "code": "IE",
+   "name": "Ireland",
+   "confed": "UEFA",
+   "strength": 68,
+   "heightMean": 177,
+   "cities": [
+    "Dublin",
+    "Cork",
+    "Limerick",
+    "Galway"
+   ],
+   "ancestry": "irish"
+  },
+  {
+   "code": "CI",
+   "name": "Ivory Coast",
+   "confed": "CAF",
+   "strength": 76,
+   "heightMean": 171,
+   "cities": [
+    "Abidjan",
+    "Bouaké",
+    "San-Pédro",
+    "Yamoussoukro"
+   ],
+   "ancestry": "westAfrican"
+  },
+  {
+   "code": "JM",
+   "name": "Jamaica",
+   "confed": "CONCACAF",
+   "strength": 66,
+   "heightMean": 174,
+   "cities": [
+    "Kingston",
+    "Montego Bay",
+    "Spanish Town",
+    "Portmore"
+   ],
+   "ancestry": "caribbean"
+  },
+  {
+   "code": "JP",
+   "name": "Japan",
+   "confed": "AFC",
+   "strength": 82,
+   "heightMean": 172,
+   "cities": [
+    "Tokyo",
+    "Osaka",
+    "Yokohama",
+    "Nagoya"
+   ],
+   "ancestry": "japanese"
+  },
+  {
+   "code": "JO",
+   "name": "Jordan",
+   "confed": "AFC",
+   "strength": 68,
+   "heightMean": 171,
+   "cities": [
+    "Amman",
+    "Irbid",
+    "Zarqa",
+    "Aqaba"
+   ],
+   "ancestry": "arab"
+  },
+  {
+   "code": "KZ",
+   "name": "Kazakhstan",
+   "confed": "UEFA",
+   "strength": 68,
+   "heightMean": 172,
+   "cities": [
+    "Almaty",
+    "Astana",
+    "Shymkent",
+    "Aktobe"
+   ],
+   "ancestry": "eastEuropean"
+  },
+  {
+   "code": "KE",
+   "name": "Kenya",
+   "confed": "CAF",
+   "strength": 65,
+   "heightMean": 170,
+   "cities": [
+    "Nairobi",
+    "Mombasa",
+    "Kisumu",
+    "Nakuru"
+   ],
+   "ancestry": "eastAfrican"
+  },
+  {
+   "code": "XK",
+   "name": "Kosovo",
+   "confed": "UEFA",
+   "strength": 64,
+   "heightMean": 177,
+   "cities": [
+    "Pristina",
+    "Prizren",
+    "Peja",
+    "Gjilan"
+   ],
+   "ancestry": "balkan"
+  },
+  {
+   "code": "KW",
+   "name": "Kuwait",
+   "confed": "AFC",
+   "strength": 64,
+   "heightMean": 172,
+   "cities": [
+    "Kuwait City",
+    "Al Ahmadi",
+    "Hawalli"
+   ],
+   "ancestry": "arab"
+  },
+  {
+   "code": "KG",
+   "name": "Kyrgyzstan",
+   "confed": "AFC",
+   "strength": 60,
+   "heightMean": 170,
+   "cities": [
+    "Bishkek",
+    "Osh",
+    "Jalal-Abad",
+    "Kant"
+   ],
+   "ancestry": "centralAsian"
+  },
+  {
+   "code": "LA",
+   "name": "Laos",
+   "confed": "AFC",
+   "strength": 50,
+   "heightMean": 163,
+   "cities": [
+    "Vientiane",
+    "Luang Prabang",
+    "Savannakhet"
+   ],
+   "ancestry": "southeastAsian"
+  },
+  {
+   "code": "LV",
+   "name": "Latvia",
+   "confed": "UEFA",
+   "strength": 62,
+   "heightMean": 179,
+   "cities": [
+    "Riga",
+    "Daugavpils",
+    "Liepaja",
+    "Jelgava"
+   ],
+   "ancestry": "baltic"
+  },
+  {
+   "code": "LB",
+   "name": "Lebanon",
+   "confed": "AFC",
+   "strength": 60,
+   "heightMean": 172,
+   "cities": [
+    "Beirut",
+    "Tripoli",
+    "Sidon",
+    "Tyre"
+   ],
+   "ancestry": "arab"
+  },
+  {
+   "code": "LS",
+   "name": "Lesotho",
+   "confed": "CAF",
+   "strength": 60,
+   "heightMean": 168,
+   "cities": [
+    "Maseru",
+    "Teyateyaneng",
+    "Mafeteng",
+    "Hlotse"
+   ],
+   "ancestry": "southernAfrican"
+  },
+  {
+   "code": "LR",
+   "name": "Liberia",
+   "confed": "CAF",
+   "strength": 62,
+   "heightMean": 168,
+   "cities": [
+    "Monrovia",
+    "Gbarnga",
+    "Buchanan"
+   ],
+   "ancestry": "westAfrican"
+  },
+  {
+   "code": "LY",
+   "name": "Libya",
+   "confed": "CAF",
+   "strength": 66,
+   "heightMean": 174,
+   "cities": [
+    "Tripoli",
+    "Benghazi",
+    "Misrata",
+    "Bayda"
+   ],
+   "ancestry": "northAfrican"
+  },
+  {
+   "code": "LT",
+   "name": "Lithuania",
+   "confed": "UEFA",
+   "strength": 63,
+   "heightMean": 179,
+   "cities": [
+    "Vilnius",
+    "Kaunas",
+    "Klaipeda",
+    "Siauliai"
+   ],
+   "ancestry": "baltic"
+  },
+  {
+   "code": "LU",
+   "name": "Luxembourg",
+   "confed": "UEFA",
+   "strength": 62,
+   "heightMean": 177,
+   "cities": [
+    "Luxembourg City",
+    "Esch-sur-Alzette",
+    "Differdange",
+    "Dudelange"
+   ],
+   "ancestry": "french"
+  },
+  {
+   "code": "MO",
+   "name": "Macau",
+   "confed": "AFC",
+   "strength": 44,
+   "heightMean": 169,
+   "cities": [
+    "Macau",
+    "Taipa"
+   ],
+   "ancestry": "chinese"
+  },
+  {
+   "code": "MW",
+   "name": "Malawi",
+   "confed": "CAF",
+   "strength": 62,
+   "heightMean": 166,
+   "cities": [
+    "Lilongwe",
+    "Blantyre",
+    "Mzuzu",
+    "Zomba"
+   ],
+   "ancestry": "southernAfrican"
+  },
+  {
+   "code": "MY",
+   "name": "Malaysia",
+   "confed": "AFC",
+   "strength": 63,
+   "heightMean": 167,
+   "cities": [
+    "Kuala Lumpur",
+    "George Town",
+    "Johor Bahru",
+    "Ipoh"
+   ],
+   "ancestry": "malay"
+  },
+  {
+   "code": "MV",
+   "name": "Maldives",
+   "confed": "AFC",
+   "strength": 50,
+   "heightMean": 165,
+   "cities": [
+    "Male",
+    "Addu City"
+   ],
+   "ancestry": "southAsian"
+  },
+  {
+   "code": "ML",
+   "name": "Mali",
+   "confed": "CAF",
+   "strength": 74,
+   "heightMean": 171,
+   "cities": [
+    "Bamako",
+    "Sikasso",
+    "Ségou"
+   ],
+   "ancestry": "westAfrican"
+  },
+  {
+   "code": "MT",
+   "name": "Malta",
+   "confed": "UEFA",
+   "strength": 60,
+   "heightMean": 171,
+   "cities": [
+    "Valletta",
+    "Birkirkara",
+    "Mosta",
+    "Qormi"
+   ],
+   "ancestry": "italian"
+  },
+  {
+   "code": "MR",
+   "name": "Mauritania",
+   "confed": "CAF",
+   "strength": 66,
+   "heightMean": 173,
+   "cities": [
+    "Nouakchott",
+    "Nouadhibou",
+    "Kaédi"
+   ],
+   "ancestry": "arab"
+  },
+  {
+   "code": "MD",
+   "name": "Moldova",
+   "confed": "UEFA",
+   "strength": 63,
+   "heightMean": 174,
+   "cities": [
+    "Chisinau",
+    "Balti",
+    "Tiraspol",
+    "Cahul"
+   ],
+   "ancestry": "eastEuropean"
+  },
+  {
+   "code": "MN",
+   "name": "Mongolia",
+   "confed": "AFC",
+   "strength": 50,
+   "heightMean": 170,
+   "cities": [
+    "Ulaanbaatar",
+    "Erdenet",
+    "Darkhan"
+   ],
+   "ancestry": "eastAsian"
+  },
+  {
+   "code": "ME",
+   "name": "Montenegro",
+   "confed": "UEFA",
+   "strength": 63,
+   "heightMean": 183,
+   "cities": [
+    "Podgorica",
+    "Niksic",
+    "Herceg Novi",
+    "Bar"
+   ],
+   "ancestry": "balkan"
+  },
+  {
+   "code": "MZ",
+   "name": "Mozambique",
+   "confed": "CAF",
+   "strength": 65,
+   "heightMean": 168,
+   "cities": [
+    "Maputo",
+    "Beira",
+    "Nampula",
+    "Matola"
+   ],
+   "ancestry": "southernAfrican"
+  },
+  {
+   "code": "MM",
+   "name": "Myanmar",
+   "confed": "AFC",
+   "strength": 54,
+   "heightMean": 165,
+   "cities": [
+    "Yangon",
+    "Mandalay",
+    "Naypyidaw",
+    "Taunggyi"
+   ],
+   "ancestry": "southeastAsian"
+  },
+  {
+   "code": "NA",
+   "name": "Namibia",
+   "confed": "CAF",
+   "strength": 65,
+   "heightMean": 169,
+   "cities": [
+    "Windhoek",
+    "Walvis Bay",
+    "Swakopmund",
+    "Oshakati"
+   ],
+   "ancestry": "southernAfrican"
+  },
+  {
+   "code": "NP",
+   "name": "Nepal",
+   "confed": "AFC",
+   "strength": 52,
+   "heightMean": 164,
+   "cities": [
+    "Kathmandu",
+    "Pokhara",
+    "Lalitpur",
+    "Biratnagar"
+   ],
+   "ancestry": "southAsian"
+  },
+  {
+   "code": "NC",
+   "name": "New Caledonia",
+   "confed": "OFC",
+   "strength": 52,
+   "heightMean": 174,
+   "cities": [
+    "Noumea",
+    "Hienghene"
+   ],
+   "ancestry": "oceania"
+  },
+  {
+   "code": "NZ",
+   "name": "New Zealand",
+   "confed": "OFC",
+   "strength": 66,
+   "heightMean": 177,
+   "cities": [
+    "Auckland",
+    "Wellington",
+    "Christchurch",
+    "Hamilton"
+   ],
+   "ancestry": "oceania"
+  },
+  {
+   "code": "NE",
+   "name": "Niger",
+   "confed": "CAF",
+   "strength": 63,
+   "heightMean": 171,
+   "cities": [
+    "Niamey",
+    "Zinder",
+    "Maradi",
+    "Agadez"
+   ],
+   "ancestry": "westAfrican"
+  },
+  {
+   "code": "KP",
+   "name": "North Korea",
+   "confed": "AFC",
+   "strength": 60,
+   "heightMean": 168,
+   "cities": [
+    "Pyongyang",
+    "Hamhung",
+    "Sinuiju"
+   ],
+   "ancestry": "korean"
+  },
+  {
+   "code": "MK",
+   "name": "North Macedonia",
+   "confed": "UEFA",
+   "strength": 64,
+   "heightMean": 175,
+   "cities": [
+    "Skopje",
+    "Bitola",
+    "Kumanovo",
+    "Tetovo"
+   ],
+   "ancestry": "balkan"
+  },
+  {
+   "code": "NI",
+   "name": "Northern Ireland",
+   "confed": "UEFA",
+   "strength": 64,
+   "heightMean": 176,
+   "cities": [
+    "Belfast",
+    "Derry",
+    "Lisburn",
+    "Bangor"
+   ],
+   "ancestry": "irish"
+  },
+  {
+   "code": "NO",
+   "name": "Norway",
+   "confed": "UEFA",
+   "strength": 74,
+   "heightMean": 180,
+   "cities": [
+    "Oslo",
+    "Bergen",
+    "Trondheim",
+    "Stavanger"
+   ],
+   "ancestry": "scandinavian"
+  },
+  {
+   "code": "OM",
+   "name": "Oman",
+   "confed": "AFC",
+   "strength": 66,
+   "heightMean": 170,
+   "cities": [
+    "Muscat",
+    "Salalah",
+    "Sohar",
+    "Nizwa"
+   ],
+   "ancestry": "arab"
+  },
+  {
+   "code": "PK",
+   "name": "Pakistan",
+   "confed": "AFC",
+   "strength": 52,
+   "heightMean": 169,
+   "cities": [
+    "Karachi",
+    "Lahore",
+    "Islamabad",
+    "Faisalabad"
+   ],
+   "ancestry": "southAsian"
+  },
+  {
+   "code": "PS",
+   "name": "Palestine",
+   "confed": "AFC",
+   "strength": 59,
+   "heightMean": 172,
+   "cities": [
+    "Jerusalem",
+    "Hebron",
+    "Nablus",
+    "Gaza"
+   ],
+   "ancestry": "arab"
+  },
+  {
+   "code": "PA",
+   "name": "Panama",
+   "confed": "CONCACAF",
+   "strength": 68,
+   "heightMean": 170,
+   "cities": [
+    "Panama City",
+    "Colón",
+    "David",
+    "La Chorrera"
+   ],
+   "ancestry": "centralAmerican"
+  },
+  {
+   "code": "PG",
+   "name": "Papua New Guinea",
+   "confed": "OFC",
+   "strength": 48,
+   "heightMean": 163,
+   "cities": [
+    "Port Moresby",
+    "Lae",
+    "Madang"
+   ],
+   "ancestry": "oceania"
+  },
+  {
+   "code": "PY",
+   "name": "Paraguay",
+   "confed": "CONMEBOL",
+   "strength": 71,
+   "heightMean": 172,
+   "cities": [
+    "Asunción",
+    "Ciudad del Este",
+    "San Lorenzo",
+    "Luque"
+   ],
+   "ancestry": "southAmerican"
+  },
+  {
+   "code": "PE",
+   "name": "Peru",
+   "confed": "CONMEBOL",
+   "strength": 70,
+   "heightMean": 166,
+   "cities": [
+    "Lima",
+    "Arequipa",
+    "Trujillo",
+    "Cusco"
+   ],
+   "ancestry": "andean"
+  },
+  {
+   "code": "PH",
+   "name": "Philippines",
+   "confed": "AFC",
+   "strength": 60,
+   "heightMean": 164,
+   "cities": [
+    "Manila",
+    "Quezon City",
+    "Cebu City",
+    "Davao City"
+   ],
+   "ancestry": "southeastAsian"
+  },
+  {
+   "code": "PL",
+   "name": "Poland",
+   "confed": "UEFA",
+   "strength": 74,
+   "heightMean": 178,
+   "cities": [
+    "Warsaw",
+    "Krakow",
+    "Gdansk",
+    "Poznan"
+   ],
+   "ancestry": "eastEuropean"
+  },
+  {
+   "code": "PR",
+   "name": "Puerto Rico",
+   "confed": "CONCACAF",
+   "strength": 58,
+   "heightMean": 173,
+   "cities": [
+    "San Juan",
+    "Bayamón",
+    "Ponce",
+    "Mayagüez"
+   ],
+   "ancestry": "caribbean"
+  },
+  {
+   "code": "QA",
+   "name": "Qatar",
+   "confed": "AFC",
+   "strength": 72,
+   "heightMean": 172,
+   "cities": [
+    "Doha",
+    "Al Rayyan",
+    "Al Wakrah"
+   ],
+   "ancestry": "arab"
+  },
+  {
+   "code": "RO",
+   "name": "Romania",
+   "confed": "UEFA",
+   "strength": 72,
+   "heightMean": 175,
+   "cities": [
+    "Bucharest",
+    "Cluj-Napoca",
+    "Timisoara",
+    "Iasi"
+   ],
+   "ancestry": "balkan"
+  },
+  {
+   "code": "RU",
+   "name": "Russia",
+   "confed": "UEFA",
+   "strength": 76,
+   "heightMean": 177,
+   "cities": [
+    "Moscow",
+    "Saint Petersburg",
+    "Novosibirsk",
+    "Kazan"
+   ],
+   "ancestry": "eastEuropean"
+  },
+  {
+   "code": "RW",
+   "name": "Rwanda",
+   "confed": "CAF",
+   "strength": 63,
+   "heightMean": 166,
+   "cities": [
+    "Kigali",
+    "Huye",
+    "Musanze",
+    "Rubavu"
+   ],
+   "ancestry": "eastAfrican"
+  },
+  {
+   "code": "KN",
+   "name": "Saint Kitts and Nevis",
+   "confed": "CONCACAF",
+   "strength": 50,
+   "heightMean": 175,
+   "cities": [
+    "Basseterre",
+    "Charlestown",
+    "Sandy Point"
+   ],
+   "ancestry": "caribbean"
+  },
+  {
+   "code": "LC",
+   "name": "Saint Lucia",
+   "confed": "CONCACAF",
+   "strength": 52,
+   "heightMean": 173,
+   "cities": [
+    "Castries",
+    "Vieux Fort",
+    "Soufrière"
+   ],
+   "ancestry": "caribbean"
+  },
+  {
+   "code": "VC",
+   "name": "Saint Vincent and the Grenadines",
+   "confed": "CONCACAF",
+   "strength": 50,
+   "heightMean": 173,
+   "cities": [
+    "Kingstown",
+    "Georgetown",
+    "Layou"
+   ],
+   "ancestry": "caribbean"
+  },
+  {
+   "code": "WS",
+   "name": "Samoa",
+   "confed": "OFC",
+   "strength": 44,
+   "heightMean": 174,
+   "cities": [
+    "Apia",
+    "Vaitele"
+   ],
+   "ancestry": "oceania"
+  },
+  {
+   "code": "SM",
+   "name": "San Marino",
+   "confed": "UEFA",
+   "strength": 50,
+   "heightMean": 176,
+   "cities": [
+    "San Marino",
+    "Serravalle",
+    "Borgo Maggiore",
+    "Domagnano"
+   ],
+   "ancestry": "italian"
+  },
+  {
+   "code": "SA",
+   "name": "Saudi Arabia",
+   "confed": "AFC",
+   "strength": 76,
+   "heightMean": 170,
+   "cities": [
+    "Riyadh",
+    "Jeddah",
+    "Dammam",
+    "Mecca"
+   ],
+   "ancestry": "saudi"
+  },
+  {
+   "code": "RS",
+   "name": "Serbia",
+   "confed": "UEFA",
+   "strength": 72,
+   "heightMean": 180,
+   "cities": [
+    "Belgrade",
+    "Novi Sad",
+    "Nis",
+    "Kragujevac"
+   ],
+   "ancestry": "balkan"
+  },
+  {
+   "code": "SL",
+   "name": "Sierra Leone",
+   "confed": "CAF",
+   "strength": 63,
+   "heightMean": 168,
+   "cities": [
+    "Freetown",
+    "Bo",
+    "Kenema",
+    "Makeni"
+   ],
+   "ancestry": "westAfrican"
+  },
+  {
+   "code": "SG",
+   "name": "Singapore",
+   "confed": "AFC",
+   "strength": 58,
+   "heightMean": 172,
+   "cities": [
+    "Singapore",
+    "Tampines",
+    "Jurong East"
+   ],
+   "ancestry": "southeastAsian"
+  },
+  {
+   "code": "SK",
+   "name": "Slovakia",
+   "confed": "UEFA",
+   "strength": 70,
+   "heightMean": 178,
+   "cities": [
+    "Bratislava",
+    "Kosice",
+    "Presov",
+    "Zilina"
+   ],
+   "ancestry": "centralEuropean"
+  },
+  {
+   "code": "SI",
+   "name": "Slovenia",
+   "confed": "UEFA",
+   "strength": 69,
+   "heightMean": 178,
+   "cities": [
+    "Ljubljana",
+    "Maribor",
+    "Celje",
+    "Koper"
+   ],
+   "ancestry": "centralEuropean"
+  },
+  {
+   "code": "SB",
+   "name": "Solomon Islands",
+   "confed": "OFC",
+   "strength": 50,
+   "heightMean": 166,
+   "cities": [
+    "Honiara",
+    "Gizo"
+   ],
+   "ancestry": "oceania"
+  },
+  {
+   "code": "KR",
+   "name": "South Korea",
+   "confed": "AFC",
+   "strength": 80,
+   "heightMean": 175,
+   "cities": [
+    "Seoul",
+    "Busan",
+    "Incheon",
+    "Daegu"
+   ],
+   "ancestry": "korean"
+  },
+  {
+   "code": "LK",
+   "name": "Sri Lanka",
+   "confed": "AFC",
+   "strength": 50,
+   "heightMean": 167,
+   "cities": [
+    "Colombo",
+    "Kandy",
+    "Galle",
+    "Jaffna"
+   ],
+   "ancestry": "southAsian"
+  },
+  {
+   "code": "SD",
+   "name": "Sudan",
+   "confed": "CAF",
+   "strength": 64,
+   "heightMean": 173,
+   "cities": [
+    "Khartoum",
+    "Omdurman",
+    "Port Sudan",
+    "Nyala"
+   ],
+   "ancestry": "arab"
+  },
+  {
+   "code": "SR",
+   "name": "Suriname",
+   "confed": "CONCACAF",
+   "strength": 56,
+   "heightMean": 171,
+   "cities": [
+    "Paramaribo",
+    "Wanica",
+    "Nieuw Nickerie",
+    "Moengo"
+   ],
+   "ancestry": "caribbean"
+  },
+  {
+   "code": "SE",
+   "name": "Sweden",
+   "confed": "UEFA",
+   "strength": 74,
+   "heightMean": 180,
+   "cities": [
+    "Stockholm",
+    "Gothenburg",
+    "Malmo",
+    "Uppsala"
+   ],
+   "ancestry": "scandinavian"
+  },
+  {
+   "code": "CH",
+   "name": "Switzerland",
+   "confed": "UEFA",
+   "strength": 76,
+   "heightMean": 177,
+   "cities": [
+    "Zurich",
+    "Geneva",
+    "Bern",
+    "Basel"
+   ],
+   "ancestry": "german"
+  },
+  {
+   "code": "SY",
+   "name": "Syria",
+   "confed": "AFC",
+   "strength": 63,
+   "heightMean": 172,
+   "cities": [
+    "Damascus",
+    "Aleppo",
+    "Homs",
+    "Latakia"
+   ],
+   "ancestry": "arab"
+  },
+  {
+   "code": "PF",
+   "name": "Tahiti",
+   "confed": "OFC",
+   "strength": 52,
+   "heightMean": 176,
+   "cities": [
+    "Papeete",
+    "Faa'a",
+    "Pirae"
+   ],
+   "ancestry": "oceania"
+  },
+  {
+   "code": "TW",
+   "name": "Taiwan",
+   "confed": "AFC",
+   "strength": 56,
+   "heightMean": 173,
+   "cities": [
+    "Taipei",
+    "Taichung",
+    "Kaohsiung",
+    "Tainan"
+   ],
+   "ancestry": "chinese"
+  },
+  {
+   "code": "TJ",
+   "name": "Tajikistan",
+   "confed": "AFC",
+   "strength": 59,
+   "heightMean": 169,
+   "cities": [
+    "Dushanbe",
+    "Khujand",
+    "Kulob"
+   ],
+   "ancestry": "centralAsian"
+  },
+  {
+   "code": "TZ",
+   "name": "Tanzania",
+   "confed": "CAF",
+   "strength": 66,
+   "heightMean": 168,
+   "cities": [
+    "Dar es Salaam",
+    "Mwanza",
+    "Arusha",
+    "Dodoma"
+   ],
+   "ancestry": "eastAfrican"
+  },
+  {
+   "code": "TH",
+   "name": "Thailand",
+   "confed": "AFC",
+   "strength": 66,
+   "heightMean": 169,
+   "cities": [
+    "Bangkok",
+    "Chiang Mai",
+    "Khon Kaen",
+    "Hat Yai"
+   ],
+   "ancestry": "thai"
+  },
+  {
+   "code": "TL",
+   "name": "Timor-Leste",
+   "confed": "AFC",
+   "strength": 46,
+   "heightMean": 160,
+   "cities": [
+    "Dili",
+    "Baucau"
+   ],
+   "ancestry": "southeastAsian"
+  },
+  {
+   "code": "TG",
+   "name": "Togo",
+   "confed": "CAF",
+   "strength": 65,
+   "heightMean": 170,
+   "cities": [
+    "Lomé",
+    "Sokodé",
+    "Kara",
+    "Kpalimé"
+   ],
+   "ancestry": "westAfrican"
+  },
+  {
+   "code": "TO",
+   "name": "Tonga",
+   "confed": "OFC",
+   "strength": 42,
+   "heightMean": 176,
+   "cities": [
+    "Nuku'alofa",
+    "Mu'a"
+   ],
+   "ancestry": "oceania"
+  },
+  {
+   "code": "TT",
+   "name": "Trinidad and Tobago",
+   "confed": "CONCACAF",
+   "strength": 62,
+   "heightMean": 174,
+   "cities": [
+    "Port of Spain",
+    "San Fernando",
+    "Arima",
+    "Chaguanas"
+   ],
+   "ancestry": "caribbean"
+  },
+  {
+   "code": "TN",
+   "name": "Tunisia",
+   "confed": "CAF",
+   "strength": 73,
+   "heightMean": 175,
+   "cities": [
+    "Tunis",
+    "Sfax",
+    "Sousse",
+    "Bizerte"
+   ],
+   "ancestry": "northAfrican"
+  },
+  {
+   "code": "TM",
+   "name": "Turkmenistan",
+   "confed": "AFC",
+   "strength": 58,
+   "heightMean": 171,
+   "cities": [
+    "Ashgabat",
+    "Turkmenabat",
+    "Balkanabat",
+    "Arkadag"
+   ],
+   "ancestry": "centralAsian"
+  },
+  {
+   "code": "UG",
+   "name": "Uganda",
+   "confed": "CAF",
+   "strength": 67,
+   "heightMean": 168,
+   "cities": [
+    "Kampala",
+    "Jinja",
+    "Mbarara",
+    "Gulu"
+   ],
+   "ancestry": "eastAfrican"
+  },
+  {
+   "code": "UA",
+   "name": "Ukraine",
+   "confed": "UEFA",
+   "strength": 74,
+   "heightMean": 178,
+   "cities": [
+    "Kyiv",
+    "Lviv",
+    "Odesa",
+    "Dnipro"
+   ],
+   "ancestry": "eastEuropean"
+  },
+  {
+   "code": "AE",
+   "name": "United Arab Emirates",
+   "confed": "AFC",
+   "strength": 71,
+   "heightMean": 172,
+   "cities": [
+    "Dubai",
+    "Abu Dhabi",
+    "Sharjah",
+    "Al Ain"
+   ],
+   "ancestry": "arab"
+  },
+  {
+   "code": "UZ",
+   "name": "Uzbekistan",
+   "confed": "AFC",
+   "strength": 71,
+   "heightMean": 171,
+   "cities": [
+    "Tashkent",
+    "Samarkand",
+    "Namangan",
+    "Andijan"
+   ],
+   "ancestry": "centralAsian"
+  },
+  {
+   "code": "VU",
+   "name": "Vanuatu",
+   "confed": "OFC",
+   "strength": 48,
+   "heightMean": 167,
+   "cities": [
+    "Port Vila",
+    "Luganville"
+   ],
+   "ancestry": "oceania"
+  },
+  {
+   "code": "VE",
+   "name": "Venezuela",
+   "confed": "CONMEBOL",
+   "strength": 68,
+   "heightMean": 171,
+   "cities": [
+    "Caracas",
+    "Maracaibo",
+    "Valencia",
+    "Barquisimeto"
+   ],
+   "ancestry": "southAmerican"
+  },
+  {
+   "code": "VN",
+   "name": "Vietnam",
+   "confed": "AFC",
+   "strength": 66,
+   "heightMean": 168,
+   "cities": [
+    "Hanoi",
+    "Ho Chi Minh City",
+    "Da Nang",
+    "Hai Phong"
+   ],
+   "ancestry": "vietnamese"
+  },
+  {
+   "code": "WL",
+   "name": "Wales",
+   "confed": "UEFA",
+   "strength": 62,
+   "heightMean": 176,
+   "cities": [
+    "Cardiff",
+    "Swansea",
+    "Newport",
+    "Wrexham"
+   ],
+   "ancestry": "english"
+  },
+  {
+   "code": "YE",
+   "name": "Yemen",
+   "confed": "AFC",
+   "strength": 54,
+   "heightMean": 164,
+   "cities": [
+    "Sana'a",
+    "Aden",
+    "Taiz",
+    "Mukalla"
+   ],
+   "ancestry": "arab"
+  },
+  {
+   "code": "ZM",
+   "name": "Zambia",
+   "confed": "CAF",
+   "strength": 69,
+   "heightMean": 169,
+   "cities": [
+    "Lusaka",
+    "Kitwe",
+    "Ndola",
+    "Kabwe"
+   ],
+   "ancestry": "southernAfrican"
+  },
+  {
+   "code": "ZW",
+   "name": "Zimbabwe",
+   "confed": "CAF",
+   "strength": 67,
+   "heightMean": 170,
+   "cities": [
+    "Harare",
+    "Bulawayo",
+    "Mutare",
+    "Gweru"
+   ],
+   "ancestry": "southernAfrican"
+  }
+ ],
+ "leagues": [
+  {
+   "id": "and1",
+   "name": "Primera Divisio",
+   "country": "AD",
+   "tier": 1,
+   "strength": 52,
+   "teams": 10
+  },
+  {
+   "id": "uae1",
+   "name": "UAE Pro League",
+   "country": "AE",
+   "tier": 1,
+   "strength": 68,
+   "teams": 14
+  },
+  {
+   "id": "afg1",
+   "name": "Afghanistan Champions League",
+   "country": "AF",
+   "tier": 1,
+   "strength": 44,
+   "teams": 12
+  },
+  {
+   "id": "alb1",
+   "name": "Kategoria Superiore",
+   "country": "AL",
+   "tier": 1,
+   "strength": 66,
+   "teams": 10
+  },
+  {
+   "id": "arm1",
+   "name": "Armenian Premier League",
+   "country": "AM",
+   "tier": 1,
+   "strength": 64,
+   "teams": 11
+  },
+  {
+   "id": "ago1",
+   "name": "Girabola",
+   "country": "AO",
+   "tier": 1,
+   "strength": 62,
+   "teams": 16
+  },
+  {
+   "id": "arg2",
+   "name": "Primera Nacional Argentina",
+   "country": "AR",
+   "tier": 2,
+   "strength": 70,
+   "teams": 36
+  },
+  {
+   "id": "aut1",
+   "name": "Austrian Bundesliga",
+   "country": "AT",
+   "tier": 1,
+   "strength": 74,
+   "teams": 12
+  },
+  {
+   "id": "aut2",
+   "name": "Austrian 2. Liga",
+   "country": "AT",
+   "tier": 2,
+   "strength": 64,
+   "teams": 16
+  },
+  {
+   "id": "aus1",
+   "name": "A-League Men",
+   "country": "AU",
+   "tier": 1,
+   "strength": 68,
+   "teams": 13
+  },
+  {
+   "id": "aze1",
+   "name": "Azerbaijan Premier League",
+   "country": "AZ",
+   "tier": 1,
+   "strength": 68,
+   "teams": 10
+  },
+  {
+   "id": "bih1",
+   "name": "Premier League of Bosnia and Herzegovina",
+   "country": "BA",
+   "tier": 1,
+   "strength": 68,
+   "teams": 12
+  },
+  {
+   "id": "bgd1",
+   "name": "Bangladesh Premier League",
+   "country": "BD",
+   "tier": 1,
+   "strength": 46,
+   "teams": 10
+  },
+  {
+   "id": "bfa1",
+   "name": "Burkinabé Premier League",
+   "country": "BF",
+   "tier": 1,
+   "strength": 59,
+   "teams": 16
+  },
+  {
+   "id": "bul1",
+   "name": "Bulgarian First League",
+   "country": "BG",
+   "tier": 1,
+   "strength": 70,
+   "teams": 14
+  },
+  {
+   "id": "bhr1",
+   "name": "Bahraini Premier League",
+   "country": "BH",
+   "tier": 1,
+   "strength": 55,
+   "teams": 12
+  },
+  {
+   "id": "ben1",
+   "name": "Benin Premier League",
+   "country": "BJ",
+   "tier": 1,
+   "strength": 56,
+   "teams": 18
+  },
+  {
+   "id": "brn1",
+   "name": "Brunei Super League",
+   "country": "BN",
+   "tier": 1,
+   "strength": 38,
+   "teams": 16
+  },
+  {
+   "id": "bol1",
+   "name": "División Profesional Bolivia",
+   "country": "BO",
+   "tier": 1,
+   "strength": 64,
+   "teams": 16
+  },
+  {
+   "id": "bra2",
+   "name": "Série B Brazil",
+   "country": "BR",
+   "tier": 2,
+   "strength": 74,
+   "teams": 20
+  },
+  {
+   "id": "btn1",
+   "name": "Bhutan Premier League",
+   "country": "BT",
+   "tier": 1,
+   "strength": 38,
+   "teams": 10
+  },
+  {
+   "id": "bwa1",
+   "name": "Botswana Premier League",
+   "country": "BW",
+   "tier": 1,
+   "strength": 56,
+   "teams": 16
+  },
+  {
+   "id": "blr1",
+   "name": "Belarusian Premier League",
+   "country": "BY",
+   "tier": 1,
+   "strength": 66,
+   "teams": 16
+  },
+  {
+   "id": "cod1",
+   "name": "Linafoot",
+   "country": "CD",
+   "tier": 1,
+   "strength": 64,
+   "teams": 20
+  },
+  {
+   "id": "sui1",
+   "name": "Swiss Super League",
+   "country": "CH",
+   "tier": 1,
+   "strength": 76,
+   "teams": 12
+  },
+  {
+   "id": "civ1",
+   "name": "Ivorian Ligue 1",
+   "country": "CI",
+   "tier": 1,
+   "strength": 63,
+   "teams": 16
+  },
+  {
+   "id": "cok1",
+   "name": "Cook Islands Round Cup",
+   "country": "CK",
+   "tier": 1,
+   "strength": 30,
+   "teams": 6
+  },
+  {
+   "id": "chi2",
+   "name": "Primera B Chile",
+   "country": "CL",
+   "tier": 2,
+   "strength": 62,
+   "teams": 16
+  },
+  {
+   "id": "cmr1",
+   "name": "Cameroon Elite One",
+   "country": "CM",
+   "tier": 1,
+   "strength": 62,
+   "teams": 16
+  },
+  {
+   "id": "chn1",
+   "name": "Chinese Super League",
+   "country": "CN",
+   "tier": 1,
+   "strength": 70,
+   "teams": 16
+  },
+  {
+   "id": "chn2",
+   "name": "China League One",
+   "country": "CN",
+   "tier": 2,
+   "strength": 58,
+   "teams": 16
+  },
+  {
+   "id": "col2",
+   "name": "Torneo BetPlay Colombia",
+   "country": "CO",
+   "tier": 2,
+   "strength": 64,
+   "teams": 16
+  },
+  {
+   "id": "crc1",
+   "name": "Primera División Costa Rica",
+   "country": "CR",
+   "tier": 1,
+   "strength": 68,
+   "teams": 12
+  },
+  {
+   "id": "cub1",
+   "name": "Campeonato Nacional Cuba",
+   "country": "CU",
+   "tier": 1,
+   "strength": 54,
+   "teams": 16
+  },
+  {
+   "id": "cpv1",
+   "name": "Cape Verdean Football Championship",
+   "country": "CV",
+   "tier": 1,
+   "strength": 55,
+   "teams": 12
+  },
+  {
+   "id": "cur1",
+   "name": "Curaçao Promé Divishon",
+   "country": "CW",
+   "tier": 1,
+   "strength": 54,
+   "teams": 10
+  },
+  {
+   "id": "cyp1",
+   "name": "Cypriot First Division",
+   "country": "CY",
+   "tier": 1,
+   "strength": 70,
+   "teams": 14
+  },
+  {
+   "id": "cze1",
+   "name": "Czech First League",
+   "country": "CZ",
+   "tier": 1,
+   "strength": 75,
+   "teams": 16
+  },
+  {
+   "id": "cze2",
+   "name": "Czech National Football League",
+   "country": "CZ",
+   "tier": 2,
+   "strength": 65,
+   "teams": 16
+  },
+  {
+   "id": "den1",
+   "name": "Danish Superliga",
+   "country": "DK",
+   "tier": 1,
+   "strength": 76,
+   "teams": 12
+  },
+  {
+   "id": "den2",
+   "name": "Danish 1st Division",
+   "country": "DK",
+   "tier": 2,
+   "strength": 68,
+   "teams": 12
+  },
+  {
+   "id": "dom1",
+   "name": "Liga Dominicana de Fútbol",
+   "country": "DO",
+   "tier": 1,
+   "strength": 59,
+   "teams": 8
+  },
+  {
+   "id": "dza1",
+   "name": "Algerian Ligue 1",
+   "country": "DZ",
+   "tier": 1,
+   "strength": 68,
+   "teams": 16
+  },
+  {
+   "id": "ecu1",
+   "name": "LigaPro Ecuador",
+   "country": "EC",
+   "tier": 1,
+   "strength": 72,
+   "teams": 16
+  },
+  {
+   "id": "est1",
+   "name": "Meistriliiga",
+   "country": "EE",
+   "tier": 1,
+   "strength": 62,
+   "teams": 10
+  },
+  {
+   "id": "eth1",
+   "name": "Ethiopian Premier League",
+   "country": "ET",
+   "tier": 1,
+   "strength": 57,
+   "teams": 16
+  },
+  {
+   "id": "fin1",
+   "name": "Veikkausliiga",
+   "country": "FI",
+   "tier": 1,
+   "strength": 66,
+   "teams": 12
+  },
+  {
+   "id": "fji1",
+   "name": "Fiji Premier League",
+   "country": "FJ",
+   "tier": 1,
+   "strength": 42,
+   "teams": 10
+  },
+  {
+   "id": "fro1",
+   "name": "Faroe Islands Premier League",
+   "country": "FO",
+   "tier": 1,
+   "strength": 58,
+   "teams": 10
+  },
+  {
+   "id": "geo1",
+   "name": "Erovnuli Liga",
+   "country": "GE",
+   "tier": 1,
+   "strength": 66,
+   "teams": 10
+  },
+  {
+   "id": "gib1",
+   "name": "Gibraltar Football League",
+   "country": "GI",
+   "tier": 1,
+   "strength": 55,
+   "teams": 11
+  },
+  {
+   "id": "gmb1",
+   "name": "Gambia First Division",
+   "country": "GM",
+   "tier": 1,
+   "strength": 54,
+   "teams": 16
+  },
+  {
+   "id": "gin1",
+   "name": "Guinée Championnat National",
+   "country": "GN",
+   "tier": 1,
+   "strength": 60,
+   "teams": 14
+  },
+  {
+   "id": "gre1",
+   "name": "Super League Greece",
+   "country": "GR",
+   "tier": 1,
+   "strength": 76,
+   "teams": 14
+  },
+  {
+   "id": "gre2",
+   "name": "Super League Greece 2",
+   "country": "GR",
+   "tier": 2,
+   "strength": 64,
+   "teams": 20
+  },
+  {
+   "id": "gua1",
+   "name": "Liga Nacional Guatemala",
+   "country": "GT",
+   "tier": 1,
+   "strength": 63,
+   "teams": 12
+  },
+  {
+   "id": "gum1",
+   "name": "Guam Soccer League",
+   "country": "GU",
+   "tier": 1,
+   "strength": 36,
+   "teams": 10
+  },
+  {
+   "id": "guy1",
+   "name": "GFF Elite League",
+   "country": "GY",
+   "tier": 1,
+   "strength": 52,
+   "teams": 10
+  },
+  {
+   "id": "hkg1",
+   "name": "Hong Kong Premier League",
+   "country": "HK",
+   "tier": 1,
+   "strength": 50,
+   "teams": 9
+  },
+  {
+   "id": "hon1",
+   "name": "Liga Nacional Honduras",
+   "country": "HN",
+   "tier": 1,
+   "strength": 64,
+   "teams": 10
+  },
+  {
+   "id": "hai1",
+   "name": "Championnat National Haiti",
+   "country": "HT",
+   "tier": 1,
+   "strength": 58,
+   "teams": 16
+  },
+  {
+   "id": "hun1",
+   "name": "Nemzeti Bajnoksag I",
+   "country": "HU",
+   "tier": 1,
+   "strength": 72,
+   "teams": 12
+  },
+  {
+   "id": "idn1",
+   "name": "BRI Super League",
+   "country": "ID",
+   "tier": 1,
+   "strength": 62,
+   "teams": 18
+  },
+  {
+   "id": "idn2",
+   "name": "Pegadaian Championship",
+   "country": "ID",
+   "tier": 2,
+   "strength": 52,
+   "teams": 20
+  },
+  {
+   "id": "irl1",
+   "name": "League of Ireland Premier Division",
+   "country": "IE",
+   "tier": 1,
+   "strength": 68,
+   "teams": 10
+  },
+  {
+   "id": "ind1",
+   "name": "Indian Super League",
+   "country": "IN",
+   "tier": 1,
+   "strength": 60,
+   "teams": 13
+  },
+  {
+   "id": "ind2",
+   "name": "I-League",
+   "country": "IN",
+   "tier": 2,
+   "strength": 52,
+   "teams": 12
+  },
+  {
+   "id": "irq1",
+   "name": "Iraq Stars League",
+   "country": "IQ",
+   "tier": 1,
+   "strength": 62,
+   "teams": 20
+  },
+  {
+   "id": "irn1",
+   "name": "Persian Gulf Pro League",
+   "country": "IR",
+   "tier": 1,
+   "strength": 68,
+   "teams": 16
+  },
+  {
+   "id": "irn2",
+   "name": "Azadegan League",
+   "country": "IR",
+   "tier": 2,
+   "strength": 57,
+   "teams": 18
+  },
+  {
+   "id": "isl1",
+   "name": "Besta deild karla",
+   "country": "IS",
+   "tier": 1,
+   "strength": 66,
+   "teams": 12
+  },
+  {
+   "id": "jam1",
+   "name": "Jamaica Premier League",
+   "country": "JM",
+   "tier": 1,
+   "strength": 62,
+   "teams": 14
+  },
+  {
+   "id": "jor1",
+   "name": "Jordanian Pro League",
+   "country": "JO",
+   "tier": 1,
+   "strength": 58,
+   "teams": 10
+  },
+  {
+   "id": "jpn1",
+   "name": "J1 League",
+   "country": "JP",
+   "tier": 1,
+   "strength": 76,
+   "teams": 20
+  },
+  {
+   "id": "jpn2",
+   "name": "J2 League",
+   "country": "JP",
+   "tier": 2,
+   "strength": 66,
+   "teams": 20
+  },
+  {
+   "id": "jpn3",
+   "name": "J3 League",
+   "country": "JP",
+   "tier": 3,
+   "strength": 58,
+   "teams": 20
+  },
+  {
+   "id": "ken1",
+   "name": "Kenyan Premier League",
+   "country": "KE",
+   "tier": 1,
+   "strength": 58,
+   "teams": 18
+  },
+  {
+   "id": "kgz1",
+   "name": "Kyrgyz Premier League",
+   "country": "KG",
+   "tier": 1,
+   "strength": 52,
+   "teams": 14
+  },
+  {
+   "id": "khm1",
+   "name": "Cambodian Premier League",
+   "country": "KH",
+   "tier": 1,
+   "strength": 48,
+   "teams": 11
+  },
+  {
+   "id": "prk1",
+   "name": "DPR Korea Premier League",
+   "country": "KP",
+   "tier": 1,
+   "strength": 52,
+   "teams": 12
+  },
+  {
+   "id": "kor1",
+   "name": "K League 1",
+   "country": "KR",
+   "tier": 1,
+   "strength": 74,
+   "teams": 12
+  },
+  {
+   "id": "kor2",
+   "name": "K League 2",
+   "country": "KR",
+   "tier": 2,
+   "strength": 63,
+   "teams": 14
+  },
+  {
+   "id": "kwt1",
+   "name": "Kuwait Premier League",
+   "country": "KW",
+   "tier": 1,
+   "strength": 56,
+   "teams": 10
+  },
+  {
+   "id": "kaz1",
+   "name": "Kazakhstan Premier League",
+   "country": "KZ",
+   "tier": 1,
+   "strength": 68,
+   "teams": 14
+  },
+  {
+   "id": "lao1",
+   "name": "Lao League 1",
+   "country": "LA",
+   "tier": 1,
+   "strength": 40,
+   "teams": 8
+  },
+  {
+   "id": "lbn1",
+   "name": "Lebanese Premier League",
+   "country": "LB",
+   "tier": 1,
+   "strength": 50,
+   "teams": 12
+  },
+  {
+   "id": "lka1",
+   "name": "Sri Lanka Champions League",
+   "country": "LK",
+   "tier": 1,
+   "strength": 40,
+   "teams": 10
+  },
+  {
+   "id": "lbr1",
+   "name": "Liberian First Division",
+   "country": "LR",
+   "tier": 1,
+   "strength": 54,
+   "teams": 14
+  },
+  {
+   "id": "les1",
+   "name": "Lesotho Premier League",
+   "country": "LS",
+   "tier": 1,
+   "strength": 52,
+   "teams": 16
+  },
+  {
+   "id": "ltu1",
+   "name": "A Lyga",
+   "country": "LT",
+   "tier": 1,
+   "strength": 63,
+   "teams": 10
+  },
+  {
+   "id": "lux1",
+   "name": "Luxembourg National Division",
+   "country": "LU",
+   "tier": 1,
+   "strength": 62,
+   "teams": 16
+  },
+  {
+   "id": "lva1",
+   "name": "Latvian Higher League",
+   "country": "LV",
+   "tier": 1,
+   "strength": 62,
+   "teams": 10
+  },
+  {
+   "id": "lby1",
+   "name": "Libyan Premier League",
+   "country": "LY",
+   "tier": 1,
+   "strength": 61,
+   "teams": 20
+  },
+  {
+   "id": "mda1",
+   "name": "Moldovan Super Liga",
+   "country": "MD",
+   "tier": 1,
+   "strength": 63,
+   "teams": 8
+  },
+  {
+   "id": "mne1",
+   "name": "Montenegrin First League",
+   "country": "ME",
+   "tier": 1,
+   "strength": 63,
+   "teams": 10
+  },
+  {
+   "id": "mkd1",
+   "name": "Macedonian First Football League",
+   "country": "MK",
+   "tier": 1,
+   "strength": 64,
+   "teams": 12
+  },
+  {
+   "id": "mli1",
+   "name": "Malian Première Division",
+   "country": "ML",
+   "tier": 1,
+   "strength": 60,
+   "teams": 18
+  },
+  {
+   "id": "mmr1",
+   "name": "Myanmar National League",
+   "country": "MM",
+   "tier": 1,
+   "strength": 46,
+   "teams": 12
+  },
+  {
+   "id": "mng1",
+   "name": "Mongolian Premier League",
+   "country": "MN",
+   "tier": 1,
+   "strength": 40,
+   "teams": 10
+  },
+  {
+   "id": "mac1",
+   "name": "Liga de Elite",
+   "country": "MO",
+   "tier": 1,
+   "strength": 36,
+   "teams": 10
+  },
+  {
+   "id": "mrt1",
+   "name": "Mauritanian Premier League",
+   "country": "MR",
+   "tier": 1,
+   "strength": 58,
+   "teams": 16
+  },
+  {
+   "id": "mlt1",
+   "name": "Maltese Premier League",
+   "country": "MT",
+   "tier": 1,
+   "strength": 60,
+   "teams": 12
+  },
+  {
+   "id": "mdv1",
+   "name": "Dhivehi Premier League",
+   "country": "MV",
+   "tier": 1,
+   "strength": 42,
+   "teams": 10
+  },
+  {
+   "id": "mwi1",
+   "name": "Malawi Super League",
+   "country": "MW",
+   "tier": 1,
+   "strength": 55,
+   "teams": 16
+  },
+  {
+   "id": "mex2",
+   "name": "Liga de Expansión MX",
+   "country": "MX",
+   "tier": 2,
+   "strength": 66,
+   "teams": 15
+  },
+  {
+   "id": "mas1",
+   "name": "Malaysia Super League",
+   "country": "MY",
+   "tier": 1,
+   "strength": 60,
+   "teams": 13
+  },
+  {
+   "id": "moz1",
+   "name": "Moçambola",
+   "country": "MZ",
+   "tier": 1,
+   "strength": 57,
+   "teams": 12
+  },
+  {
+   "id": "nam1",
+   "name": "Namibia Premier Football League",
+   "country": "NA",
+   "tier": 1,
+   "strength": 55,
+   "teams": 16
+  },
+  {
+   "id": "ncl1",
+   "name": "New Caledonia Super Ligue",
+   "country": "NC",
+   "tier": 1,
+   "strength": 42,
+   "teams": 10
+  },
+  {
+   "id": "ner1",
+   "name": "Niger Premier League",
+   "country": "NE",
+   "tier": 1,
+   "strength": 54,
+   "teams": 14
+  },
+  {
+   "id": "nic1",
+   "name": "Liga Primera Nicaragua",
+   "country": "NI",
+   "tier": 1,
+   "strength": 57,
+   "teams": 10
+  },
+  {
+   "id": "nir1",
+   "name": "NIFL Premiership",
+   "country": "NI",
+   "tier": 1,
+   "strength": 64,
+   "teams": 12
+  },
+  {
+   "id": "nor1",
+   "name": "Eliteserien",
+   "country": "NO",
+   "tier": 1,
+   "strength": 74,
+   "teams": 16
+  },
+  {
+   "id": "nor2",
+   "name": "Norwegian First Division",
+   "country": "NO",
+   "tier": 2,
+   "strength": 66,
+   "teams": 16
+  },
+  {
+   "id": "npl1",
+   "name": "Martyr's Memorial A-Division League",
+   "country": "NP",
+   "tier": 1,
+   "strength": 42,
+   "teams": 14
+  },
+  {
+   "id": "nzl1",
+   "name": "New Zealand National League",
+   "country": "NZ",
+   "tier": 1,
+   "strength": 56,
+   "teams": 10
+  },
+  {
+   "id": "omn1",
+   "name": "Oman Professional League",
+   "country": "OM",
+   "tier": 1,
+   "strength": 56,
+   "teams": 12
+  },
+  {
+   "id": "pan1",
+   "name": "Liga Panameña de Fútbol",
+   "country": "PA",
+   "tier": 1,
+   "strength": 65,
+   "teams": 12
+  },
+  {
+   "id": "per1",
+   "name": "Liga 1 Peru",
+   "country": "PE",
+   "tier": 1,
+   "strength": 68,
+   "teams": 19
+  },
+  {
+   "id": "per2",
+   "name": "Liga 2 Peru",
+   "country": "PE",
+   "tier": 2,
+   "strength": 58,
+   "teams": 18
+  },
+  {
+   "id": "pyf1",
+   "name": "Tahiti Ligue 1",
+   "country": "PF",
+   "tier": 1,
+   "strength": 42,
+   "teams": 10
+  },
+  {
+   "id": "png1",
+   "name": "Papua New Guinea National Soccer League",
+   "country": "PG",
+   "tier": 1,
+   "strength": 38,
+   "teams": 10
+  },
+  {
+   "id": "phl1",
+   "name": "Philippines Football League",
+   "country": "PH",
+   "tier": 1,
+   "strength": 50,
+   "teams": 10
+  },
+  {
+   "id": "pak1",
+   "name": "Pakistan Premier League",
+   "country": "PK",
+   "tier": 1,
+   "strength": 42,
+   "teams": 12
+  },
+  {
+   "id": "pol1",
+   "name": "Ekstraklasa",
+   "country": "PL",
+   "tier": 1,
+   "strength": 74,
+   "teams": 18
+  },
+  {
+   "id": "pol2",
+   "name": "I liga",
+   "country": "PL",
+   "tier": 2,
+   "strength": 66,
+   "teams": 18
+  },
+  {
+   "id": "pur1",
+   "name": "Liga Puerto Rico",
+   "country": "PR",
+   "tier": 1,
+   "strength": 54,
+   "teams": 10
+  },
+  {
+   "id": "pse1",
+   "name": "West Bank Premier League",
+   "country": "PS",
+   "tier": 1,
+   "strength": 48,
+   "teams": 12
+  },
+  {
+   "id": "par1",
+   "name": "Primera División Paraguay",
+   "country": "PY",
+   "tier": 1,
+   "strength": 70,
+   "teams": 12
+  },
+  {
+   "id": "qat1",
+   "name": "Qatar Stars League",
+   "country": "QA",
+   "tier": 1,
+   "strength": 70,
+   "teams": 12
+  },
+  {
+   "id": "rou1",
+   "name": "Liga I",
+   "country": "RO",
+   "tier": 1,
+   "strength": 72,
+   "teams": 16
+  },
+  {
+   "id": "rou2",
+   "name": "Liga II",
+   "country": "RO",
+   "tier": 2,
+   "strength": 64,
+   "teams": 20
+  },
+  {
+   "id": "srb1",
+   "name": "Serbian SuperLiga",
+   "country": "RS",
+   "tier": 1,
+   "strength": 72,
+   "teams": 16
+  },
+  {
+   "id": "rus1",
+   "name": "Russian Premier League",
+   "country": "RU",
+   "tier": 1,
+   "strength": 76,
+   "teams": 16
+  },
+  {
+   "id": "rwa1",
+   "name": "Rwanda Premier League",
+   "country": "RW",
+   "tier": 1,
+   "strength": 58,
+   "teams": 16
+  },
+  {
+   "id": "sau1",
+   "name": "Saudi Pro League",
+   "country": "SA",
+   "tier": 1,
+   "strength": 80,
+   "teams": 18
+  },
+  {
+   "id": "sau2",
+   "name": "Saudi First Division League",
+   "country": "SA",
+   "tier": 2,
+   "strength": 62,
+   "teams": 18
+  },
+  {
+   "id": "slb1",
+   "name": "Solomon Islands S-League",
+   "country": "SB",
+   "tier": 1,
+   "strength": 40,
+   "teams": 12
+  },
+  {
+   "id": "sdn1",
+   "name": "Sudan Premier League",
+   "country": "SD",
+   "tier": 1,
+   "strength": 60,
+   "teams": 18
+  },
+  {
+   "id": "swe1",
+   "name": "Allsvenskan",
+   "country": "SE",
+   "tier": 1,
+   "strength": 74,
+   "teams": 16
+  },
+  {
+   "id": "swe2",
+   "name": "Superettan",
+   "country": "SE",
+   "tier": 2,
+   "strength": 66,
+   "teams": 16
+  },
+  {
+   "id": "sgp1",
+   "name": "Singapore Premier League",
+   "country": "SG",
+   "tier": 1,
+   "strength": 52,
+   "teams": 9
+  },
+  {
+   "id": "svn1",
+   "name": "Slovenian PrvaLiga",
+   "country": "SI",
+   "tier": 1,
+   "strength": 69,
+   "teams": 10
+  },
+  {
+   "id": "svk1",
+   "name": "Slovak First Football League",
+   "country": "SK",
+   "tier": 1,
+   "strength": 70,
+   "teams": 12
+  },
+  {
+   "id": "sle1",
+   "name": "Sierra Leone National Premier League",
+   "country": "SL",
+   "tier": 1,
+   "strength": 54,
+   "teams": 18
+  },
+  {
+   "id": "smr1",
+   "name": "Campionato Sammarinese",
+   "country": "SM",
+   "tier": 1,
+   "strength": 50,
+   "teams": 16
+  },
+  {
+   "id": "sur1",
+   "name": "Suriname Major League",
+   "country": "SR",
+   "tier": 1,
+   "strength": 53,
+   "teams": 10
+  },
+  {
+   "id": "slv1",
+   "name": "Primera División El Salvador",
+   "country": "SV",
+   "tier": 1,
+   "strength": 60,
+   "teams": 12
+  },
+  {
+   "id": "syr1",
+   "name": "Syrian Premier League",
+   "country": "SY",
+   "tier": 1,
+   "strength": 52,
+   "teams": 12
+  },
+  {
+   "id": "swz1",
+   "name": "Eswatini Premier League",
+   "country": "SZ",
+   "tier": 1,
+   "strength": 53,
+   "teams": 14
+  },
+  {
+   "id": "tgo1",
+   "name": "Togolese Championnat National",
+   "country": "TG",
+   "tier": 1,
+   "strength": 55,
+   "teams": 16
+  },
+  {
+   "id": "tha1",
+   "name": "Thai League 1",
+   "country": "TH",
+   "tier": 1,
+   "strength": 66,
+   "teams": 16
+  },
+  {
+   "id": "tha2",
+   "name": "Thai League 2",
+   "country": "TH",
+   "tier": 2,
+   "strength": 55,
+   "teams": 18
+  },
+  {
+   "id": "tjk1",
+   "name": "Tajikistan Higher League",
+   "country": "TJ",
+   "tier": 1,
+   "strength": 50,
+   "teams": 12
+  },
+  {
+   "id": "tls1",
+   "name": "Liga Futebol Timor-Leste Primeira Divisao",
+   "country": "TL",
+   "tier": 1,
+   "strength": 36,
+   "teams": 10
+  },
+  {
+   "id": "tkm1",
+   "name": "Turkmenistan Higher League",
+   "country": "TM",
+   "tier": 1,
+   "strength": 50,
+   "teams": 8
+  },
+  {
+   "id": "tun1",
+   "name": "Tunisian Ligue Professionnelle 1",
+   "country": "TN",
+   "tier": 1,
+   "strength": 67,
+   "teams": 16
+  },
+  {
+   "id": "ton1",
+   "name": "Tonga Major League",
+   "country": "TO",
+   "tier": 1,
+   "strength": 32,
+   "teams": 8
+  },
+  {
+   "id": "tri1",
+   "name": "TT Premier Football League",
+   "country": "TT",
+   "tier": 1,
+   "strength": 58,
+   "teams": 11
+  },
+  {
+   "id": "tpe1",
+   "name": "Taiwan Football Premier League",
+   "country": "TW",
+   "tier": 1,
+   "strength": 46,
+   "teams": 8
+  },
+  {
+   "id": "tza1",
+   "name": "Tanzanian Premier League",
+   "country": "TZ",
+   "tier": 1,
+   "strength": 64,
+   "teams": 16
+  },
+  {
+   "id": "ukr1",
+   "name": "Ukrainian Premier League",
+   "country": "UA",
+   "tier": 1,
+   "strength": 74,
+   "teams": 16
+  },
+  {
+   "id": "uga1",
+   "name": "Uganda Premier League",
+   "country": "UG",
+   "tier": 1,
+   "strength": 60,
+   "teams": 16
+  },
+  {
+   "id": "usa2",
+   "name": "USL Championship",
+   "country": "US",
+   "tier": 2,
+   "strength": 66,
+   "teams": 24
+  },
+  {
+   "id": "uru2",
+   "name": "Segunda División Uruguay",
+   "country": "UY",
+   "tier": 2,
+   "strength": 60,
+   "teams": 14
+  },
+  {
+   "id": "uzb1",
+   "name": "Uzbekistan Super League",
+   "country": "UZ",
+   "tier": 1,
+   "strength": 64,
+   "teams": 16
+  },
+  {
+   "id": "ven1",
+   "name": "Liga FUTVE",
+   "country": "VE",
+   "tier": 1,
+   "strength": 67,
+   "teams": 14
+  },
+  {
+   "id": "vie1",
+   "name": "V.League 1",
+   "country": "VN",
+   "tier": 1,
+   "strength": 62,
+   "teams": 14
+  },
+  {
+   "id": "vie2",
+   "name": "V.League 2",
+   "country": "VN",
+   "tier": 2,
+   "strength": 52,
+   "teams": 12
+  },
+  {
+   "id": "vut1",
+   "name": "Port Vila Premier League",
+   "country": "VU",
+   "tier": 1,
+   "strength": 38,
+   "teams": 8
+  },
+  {
+   "id": "wal1",
+   "name": "Cymru Premier",
+   "country": "WL",
+   "tier": 1,
+   "strength": 62,
+   "teams": 12
+  },
+  {
+   "id": "wsm1",
+   "name": "Samoa National League",
+   "country": "WS",
+   "tier": 1,
+   "strength": 34,
+   "teams": 12
+  },
+  {
+   "id": "kos1",
+   "name": "Kosovo Superleague",
+   "country": "XK",
+   "tier": 1,
+   "strength": 64,
+   "teams": 10
+  },
+  {
+   "id": "yem1",
+   "name": "Yemeni League",
+   "country": "YE",
+   "tier": 1,
+   "strength": 44,
+   "teams": 14
+  },
+  {
+   "id": "zmb1",
+   "name": "Zambia Super League",
+   "country": "ZM",
+   "tier": 1,
+   "strength": 61,
+   "teams": 18
+  },
+  {
+   "id": "zwe1",
+   "name": "Zimbabwe Premier Soccer League",
+   "country": "ZW",
+   "tier": 1,
+   "strength": 59,
+   "teams": 18
+  },
+  {
+   "id": "eng3",
+   "name": "EFL League One",
+   "country": "EN",
+   "tier": 3,
+   "strength": 62,
+   "teams": 24
+  },
+  {
+   "id": "ita3",
+   "name": "Serie C",
+   "country": "IT",
+   "tier": 3,
+   "strength": 58,
+   "teams": 60
+  },
+  {
+   "id": "bra3",
+   "name": "Brasileirao Serie C",
+   "country": "BR",
+   "tier": 3,
+   "strength": 60,
+   "teams": 20
+  }
+ ],
+ "clubs": [
+  {
+   "name": "Abu Muslim FC",
+   "city": "Farah",
+   "league": "afg1"
+  },
+  {
+   "name": "Attack Energy SC",
+   "city": "Herat",
+   "league": "afg1"
+  },
+  {
+   "name": "Istiqlal FC",
+   "city": "Kabul",
+   "league": "afg1"
+  },
+  {
+   "name": "Sorkh Poshan FC",
+   "city": "Herat",
+   "league": "afg1"
+  },
+  {
+   "name": "Bravos do Maquis",
+   "city": "Luena",
+   "league": "ago1"
+  },
+  {
+   "name": "Cuando Cubango FC",
+   "city": "Menongue",
+   "league": "ago1"
+  },
+  {
+   "name": "Desportivo da Huíla",
+   "city": "Lubango",
+   "league": "ago1"
+  },
+  {
+   "name": "Interclube",
+   "city": "Luanda",
+   "league": "ago1"
+  },
+  {
+   "name": "Kabuscorp",
+   "city": "Luanda",
+   "league": "ago1"
+  },
+  {
+   "name": "Luanda City",
+   "city": "Luanda",
+   "league": "ago1"
+  },
+  {
+   "name": "Petro de Luanda",
+   "city": "Luanda",
+   "league": "ago1"
+  },
+  {
+   "name": "Primeiro de Agosto",
+   "city": "Luanda",
+   "league": "ago1"
+  },
+  {
+   "name": "Recreativo do Libolo",
+   "city": "Calulo",
+   "league": "ago1"
+  },
+  {
+   "name": "Sagrada Esperança",
+   "city": "Dundo",
+   "league": "ago1"
+  },
+  {
+   "name": "Santa Rita de Cássia",
+   "city": "Uíge",
+   "league": "ago1"
+  },
+  {
+   "name": "Wiliete SC",
+   "city": "Benguela",
+   "league": "ago1"
+  },
+  {
+   "name": "AF Elbasani",
+   "city": "Elbasan",
+   "league": "alb1"
+  },
+  {
+   "name": "Dinamo City",
+   "city": "Tirana",
+   "league": "alb1"
+  },
+  {
+   "name": "FK Partizani Tirana",
+   "city": "Tirana",
+   "league": "alb1"
+  },
+  {
+   "name": "KF Bylis",
+   "city": "Ballsh",
+   "league": "alb1"
+  },
+  {
+   "name": "KF Egnatia",
+   "city": "Rrogozhine",
+   "league": "alb1"
+  },
+  {
+   "name": "KF Teuta",
+   "city": "Durres",
+   "league": "alb1"
+  },
+  {
+   "name": "KF Tirana",
+   "city": "Tirana",
+   "league": "alb1"
+  },
+  {
+   "name": "KF Vllaznia",
+   "city": "Shkoder",
+   "league": "alb1"
+  },
+  {
+   "name": "Atletic Club d'Escaldes",
+   "city": "Escaldes-Engordany",
+   "league": "and1"
+  },
+  {
+   "name": "FC Pas de la Casa",
+   "city": "Pas de la Casa",
+   "league": "and1"
+  },
+  {
+   "name": "FC Santa Coloma",
+   "city": "Santa Coloma",
+   "league": "and1"
+  },
+  {
+   "name": "Inter Club d'Escaldes",
+   "city": "Escaldes-Engordany",
+   "league": "and1"
+  },
+  {
+   "name": "Penya Encarnada",
+   "city": "Andorra la Vella",
+   "league": "and1"
+  },
+  {
+   "name": "UE Santa Coloma",
+   "city": "Santa Coloma",
+   "league": "and1"
+  },
+  {
+   "name": "All Boys",
+   "city": "Buenos Aires",
+   "league": "arg2"
+  },
+  {
+   "name": "Almirante Brown",
+   "city": "Isidro Casanova",
+   "league": "arg2"
+  },
+  {
+   "name": "Atlanta",
+   "city": "Buenos Aires",
+   "league": "arg2"
+  },
+  {
+   "name": "Chacarita Juniors",
+   "city": "San Martín",
+   "league": "arg2"
+  },
+  {
+   "name": "Colón",
+   "city": "Santa Fe",
+   "league": "arg2"
+  },
+  {
+   "name": "Defensores de Belgrano",
+   "city": "Buenos Aires",
+   "league": "arg2"
+  },
+  {
+   "name": "Deportivo Maipú",
+   "city": "Maipú",
+   "league": "arg2"
+  },
+  {
+   "name": "Estudiantes de Caseros",
+   "city": "Caseros",
+   "league": "arg2"
+  },
+  {
+   "name": "Estudiantes de Río Cuarto",
+   "city": "Río Cuarto",
+   "league": "arg2"
+  },
+  {
+   "name": "Ferro Carril Oeste",
+   "city": "Buenos Aires",
+   "league": "arg2"
+  },
+  {
+   "name": "Gimnasia de Mendoza",
+   "city": "Mendoza",
+   "league": "arg2"
+  },
+  {
+   "name": "Nueva Chicago",
+   "city": "Buenos Aires",
+   "league": "arg2"
+  },
+  {
+   "name": "Quilmes",
+   "city": "Quilmes",
+   "league": "arg2"
+  },
+  {
+   "name": "Racing de Córdoba",
+   "city": "Córdoba",
+   "league": "arg2"
+  },
+  {
+   "name": "San Martín de Tucumán",
+   "city": "San Miguel de Tucumán",
+   "league": "arg2"
+  },
+  {
+   "name": "Temperley",
+   "city": "Temperley",
+   "league": "arg2"
+  },
+  {
+   "name": "Alashkert FC",
+   "city": "Yerevan",
+   "league": "arm1"
+  },
+  {
+   "name": "Ararat-Armenia",
+   "city": "Yerevan",
+   "league": "arm1"
+  },
+  {
+   "name": "FC Noah",
+   "city": "Yerevan",
+   "league": "arm1"
+  },
+  {
+   "name": "FC Van",
+   "city": "Charentsavan",
+   "league": "arm1"
+  },
+  {
+   "name": "Gandzasar Kapan",
+   "city": "Kapan",
+   "league": "arm1"
+  },
+  {
+   "name": "Pyunik Yerevan",
+   "city": "Yerevan",
+   "league": "arm1"
+  },
+  {
+   "name": "Shirak SC",
+   "city": "Gyumri",
+   "league": "arm1"
+  },
+  {
+   "name": "Urartu Yerevan",
+   "city": "Yerevan",
+   "league": "arm1"
+  },
+  {
+   "name": "Adelaide United",
+   "city": "Adelaide",
+   "league": "aus1"
+  },
+  {
+   "name": "Auckland FC",
+   "city": "Auckland",
+   "league": "aus1"
+  },
+  {
+   "name": "Brisbane Roar FC",
+   "city": "Brisbane",
+   "league": "aus1"
+  },
+  {
+   "name": "Central Coast Mariners",
+   "city": "Gosford",
+   "league": "aus1"
+  },
+  {
+   "name": "Macarthur FC",
+   "city": "Sydney",
+   "league": "aus1"
+  },
+  {
+   "name": "Melbourne City FC",
+   "city": "Melbourne",
+   "league": "aus1"
+  },
+  {
+   "name": "Melbourne Victory",
+   "city": "Melbourne",
+   "league": "aus1"
+  },
+  {
+   "name": "Newcastle Jets",
+   "city": "Newcastle",
+   "league": "aus1"
+  },
+  {
+   "name": "Perth Glory",
+   "city": "Perth",
+   "league": "aus1"
+  },
+  {
+   "name": "Sydney FC",
+   "city": "Sydney",
+   "league": "aus1"
+  },
+  {
+   "name": "Wellington Phoenix",
+   "city": "Wellington",
+   "league": "aus1"
+  },
+  {
+   "name": "Western Sydney Wanderers",
+   "city": "Sydney",
+   "league": "aus1"
+  },
+  {
+   "name": "Western United FC",
+   "city": "Melbourne",
+   "league": "aus1"
+  },
+  {
+   "name": "Austria Klagenfurt",
+   "city": "Klagenfurt",
+   "league": "aut1"
+  },
+  {
+   "name": "Austria Vienna",
+   "city": "Vienna",
+   "league": "aut1"
+  },
+  {
+   "name": "Blau-Weiss Linz",
+   "city": "Linz",
+   "league": "aut1"
+  },
+  {
+   "name": "Grazer AK",
+   "city": "Graz",
+   "league": "aut1"
+  },
+  {
+   "name": "LASK",
+   "city": "Linz",
+   "league": "aut1"
+  },
+  {
+   "name": "Rapid Vienna",
+   "city": "Vienna",
+   "league": "aut1"
+  },
+  {
+   "name": "Red Bull Salzburg",
+   "city": "Salzburg",
+   "league": "aut1"
+  },
+  {
+   "name": "SCR Altach",
+   "city": "Altach",
+   "league": "aut1"
+  },
+  {
+   "name": "Sturm Graz",
+   "city": "Graz",
+   "league": "aut1"
+  },
+  {
+   "name": "TSV Hartberg",
+   "city": "Hartberg",
+   "league": "aut1"
+  },
+  {
+   "name": "WSG Tirol",
+   "city": "Innsbruck",
+   "league": "aut1"
+  },
+  {
+   "name": "Wolfsberger AC",
+   "city": "Wolfsberg",
+   "league": "aut1"
+  },
+  {
+   "name": "Admira Wacker",
+   "city": "Modling",
+   "league": "aut2"
+  },
+  {
+   "name": "Austria Lustenau",
+   "city": "Lustenau",
+   "league": "aut2"
+  },
+  {
+   "name": "SV Ried",
+   "city": "Ried im Innkreis",
+   "league": "aut2"
+  },
+  {
+   "name": "St Polten",
+   "city": "St Polten",
+   "league": "aut2"
+  },
+  {
+   "name": "Araz-Naxcivan",
+   "city": "Nakhchivan",
+   "league": "aze1"
+  },
+  {
+   "name": "Kapaz PFK",
+   "city": "Ganja",
+   "league": "aze1"
+  },
+  {
+   "name": "Neftchi Baku",
+   "city": "Baku",
+   "league": "aze1"
+  },
+  {
+   "name": "Qarabag FK",
+   "city": "Agdam",
+   "league": "aze1"
+  },
+  {
+   "name": "Sabah FK",
+   "city": "Baku",
+   "league": "aze1"
+  },
+  {
+   "name": "Sumgayit FK",
+   "city": "Sumgayit",
+   "league": "aze1"
+  },
+  {
+   "name": "Turan Tovuz",
+   "city": "Tovuz",
+   "league": "aze1"
+  },
+  {
+   "name": "Zira FK",
+   "city": "Zira",
+   "league": "aze1"
+  },
+  {
+   "name": "ASPAC",
+   "city": "Cotonou",
+   "league": "ben1"
+  },
+  {
+   "name": "ASVO",
+   "city": "Porto-Novo",
+   "league": "ben1"
+  },
+  {
+   "name": "Ayéma",
+   "city": "Adjarra",
+   "league": "ben1"
+  },
+  {
+   "name": "Buffles du Borgou",
+   "city": "Parakou",
+   "league": "ben1"
+  },
+  {
+   "name": "Béké",
+   "city": "Bembèrèkè",
+   "league": "ben1"
+  },
+  {
+   "name": "Coton FC",
+   "city": "Ouidah",
+   "league": "ben1"
+  },
+  {
+   "name": "Damissa",
+   "city": "N'Dali",
+   "league": "ben1"
+  },
+  {
+   "name": "Dragons",
+   "city": "Porto-Novo",
+   "league": "ben1"
+  },
+  {
+   "name": "JSP",
+   "city": "Pobè",
+   "league": "ben1"
+  },
+  {
+   "name": "Requins",
+   "city": "Cotonou",
+   "league": "ben1"
+  },
+  {
+   "name": "AS Douanes",
+   "city": "Ouagadougou",
+   "league": "bfa1"
+  },
+  {
+   "name": "AS SONABEL",
+   "city": "Ouagadougou",
+   "league": "bfa1"
+  },
+  {
+   "name": "ASFA Yennenga",
+   "city": "Ouagadougou",
+   "league": "bfa1"
+  },
+  {
+   "name": "Majestic SC",
+   "city": "Saponé",
+   "league": "bfa1"
+  },
+  {
+   "name": "RC Bobo-Dioulasso",
+   "city": "Bobo-Dioulasso",
+   "league": "bfa1"
+  },
+  {
+   "name": "Rahimo FC",
+   "city": "Bobo-Dioulasso",
+   "league": "bfa1"
+  },
+  {
+   "name": "Salitas FC",
+   "city": "Ouagadougou",
+   "league": "bfa1"
+  },
+  {
+   "name": "USFA",
+   "city": "Ouagadougou",
+   "league": "bfa1"
+  },
+  {
+   "name": "Vitesse FC",
+   "city": "Bobo-Dioulasso",
+   "league": "bfa1"
+  },
+  {
+   "name": "Étoile Filante",
+   "city": "Ouagadougou",
+   "league": "bfa1"
+  },
+  {
+   "name": "Abahani Limited Dhaka",
+   "city": "Dhaka",
+   "league": "bgd1"
+  },
+  {
+   "name": "Bashundhara Kings",
+   "city": "Dhaka",
+   "league": "bgd1"
+  },
+  {
+   "name": "Brothers Union",
+   "city": "Dhaka",
+   "league": "bgd1"
+  },
+  {
+   "name": "Mohammedan SC Dhaka",
+   "city": "Dhaka",
+   "league": "bgd1"
+  },
+  {
+   "name": "Rahmatganj MFS",
+   "city": "Dhaka",
+   "league": "bgd1"
+  },
+  {
+   "name": "Sheikh Jamal DC",
+   "city": "Dhaka",
+   "league": "bgd1"
+  },
+  {
+   "name": "Al-Ahli Club",
+   "city": "Manama",
+   "league": "bhr1"
+  },
+  {
+   "name": "Al-Khaldiya SC",
+   "city": "Hamad Town",
+   "league": "bhr1"
+  },
+  {
+   "name": "Al-Muharraq SC",
+   "city": "Muharraq",
+   "league": "bhr1"
+  },
+  {
+   "name": "Al-Riffa SC",
+   "city": "Riffa",
+   "league": "bhr1"
+  },
+  {
+   "name": "East Riffa Club",
+   "city": "Riffa",
+   "league": "bhr1"
+  },
+  {
+   "name": "Manama Club",
+   "city": "Manama",
+   "league": "bhr1"
+  },
+  {
+   "name": "Borac Banja Luka",
+   "city": "Banja Luka",
+   "league": "bih1"
+  },
+  {
+   "name": "FK Sarajevo",
+   "city": "Sarajevo",
+   "league": "bih1"
+  },
+  {
+   "name": "HNK Posusje",
+   "city": "Posusje",
+   "league": "bih1"
+  },
+  {
+   "name": "Siroki Brijeg",
+   "city": "Siroki Brijeg",
+   "league": "bih1"
+  },
+  {
+   "name": "Tuzla City",
+   "city": "Tuzla",
+   "league": "bih1"
+  },
+  {
+   "name": "Velez Mostar",
+   "city": "Mostar",
+   "league": "bih1"
+  },
+  {
+   "name": "Zeljeznicar Sarajevo",
+   "city": "Sarajevo",
+   "league": "bih1"
+  },
+  {
+   "name": "Zrinjski Mostar",
+   "city": "Mostar",
+   "league": "bih1"
+  },
+  {
+   "name": "BATE Borisov",
+   "city": "Barysaw",
+   "league": "blr1"
+  },
+  {
+   "name": "Dinamo Minsk",
+   "city": "Minsk",
+   "league": "blr1"
+  },
+  {
+   "name": "FC Gomel",
+   "city": "Gomel",
+   "league": "blr1"
+  },
+  {
+   "name": "FC Isloch",
+   "city": "Minsk",
+   "league": "blr1"
+  },
+  {
+   "name": "FC Slutsk",
+   "city": "Slutsk",
+   "league": "blr1"
+  },
+  {
+   "name": "FC Vitebsk",
+   "city": "Vitebsk",
+   "league": "blr1"
+  },
+  {
+   "name": "Neman Grodno",
+   "city": "Grodno",
+   "league": "blr1"
+  },
+  {
+   "name": "Torpedo-BelAZ Zhodino",
+   "city": "Zhodino",
+   "league": "blr1"
+  },
+  {
+   "name": "Always Ready",
+   "city": "El Alto",
+   "league": "bol1"
+  },
+  {
+   "name": "Aurora",
+   "city": "Cochabamba",
+   "league": "bol1"
+  },
+  {
+   "name": "Blooming",
+   "city": "Santa Cruz de la Sierra",
+   "league": "bol1"
+  },
+  {
+   "name": "Bolívar",
+   "city": "La Paz",
+   "league": "bol1"
+  },
+  {
+   "name": "GV San José",
+   "city": "Oruro",
+   "league": "bol1"
+  },
+  {
+   "name": "Jorge Wilstermann",
+   "city": "Cochabamba",
+   "league": "bol1"
+  },
+  {
+   "name": "Nacional Potosí",
+   "city": "Potosí",
+   "league": "bol1"
+  },
+  {
+   "name": "Oriente Petrolero",
+   "city": "Santa Cruz de la Sierra",
+   "league": "bol1"
+  },
+  {
+   "name": "Real Tomayapo",
+   "city": "Tarija",
+   "league": "bol1"
+  },
+  {
+   "name": "San Antonio Bulo Bulo",
+   "city": "Entre Ríos",
+   "league": "bol1"
+  },
+  {
+   "name": "The Strongest",
+   "city": "La Paz",
+   "league": "bol1"
+  },
+  {
+   "name": "Universitario de Vinto",
+   "city": "Vinto",
+   "league": "bol1"
+  },
+  {
+   "name": "América Mineiro",
+   "city": "Belo Horizonte",
+   "league": "bra2"
+  },
+  {
+   "name": "Athletico Paranaense",
+   "city": "Curitiba",
+   "league": "bra2"
+  },
+  {
+   "name": "Atlético Goianiense",
+   "city": "Goiânia",
+   "league": "bra2"
+  },
+  {
+   "name": "Avaí",
+   "city": "Florianópolis",
+   "league": "bra2"
+  },
+  {
+   "name": "Botafogo-SP",
+   "city": "Ribeirão Preto",
+   "league": "bra2"
+  },
+  {
+   "name": "CRB",
+   "city": "Maceió",
+   "league": "bra2"
+  },
+  {
+   "name": "Chapecoense",
+   "city": "Chapecó",
+   "league": "bra2"
+  },
+  {
+   "name": "Coritiba",
+   "city": "Curitiba",
+   "league": "bra2"
+  },
+  {
+   "name": "Criciúma",
+   "city": "Criciúma",
+   "league": "bra2"
+  },
+  {
+   "name": "Cuiabá",
+   "city": "Cuiabá",
+   "league": "bra2"
+  },
+  {
+   "name": "Ferroviária",
+   "city": "Araraquara",
+   "league": "bra2"
+  },
+  {
+   "name": "Goiás",
+   "city": "Goiânia",
+   "league": "bra2"
+  },
+  {
+   "name": "Novorizontino",
+   "city": "Novo Horizonte",
+   "league": "bra2"
+  },
+  {
+   "name": "Operário Ferroviário",
+   "city": "Ponta Grossa",
+   "league": "bra2"
+  },
+  {
+   "name": "Paysandu",
+   "city": "Belém",
+   "league": "bra2"
+  },
+  {
+   "name": "Remo",
+   "city": "Belém",
+   "league": "bra2"
+  },
+  {
+   "name": "DPMM FC",
+   "city": "Bandar Seri Begawan",
+   "league": "brn1"
+  },
+  {
+   "name": "Indera SC",
+   "city": "Bandar Seri Begawan",
+   "league": "brn1"
+  },
+  {
+   "name": "Kasuka FC",
+   "city": "Bandar Seri Begawan",
+   "league": "brn1"
+  },
+  {
+   "name": "Wijaya FC",
+   "city": "Bandar Seri Begawan",
+   "league": "brn1"
+  },
+  {
+   "name": "Druk Lhayul FC",
+   "city": "Thimphu",
+   "league": "btn1"
+  },
+  {
+   "name": "Paro FC",
+   "city": "Paro",
+   "league": "btn1"
+  },
+  {
+   "name": "Thimphu City FC",
+   "city": "Thimphu",
+   "league": "btn1"
+  },
+  {
+   "name": "Transport United FC",
+   "city": "Thimphu",
+   "league": "btn1"
+  },
+  {
+   "name": "Arda Kardzhali",
+   "city": "Kardzhali",
+   "league": "bul1"
+  },
+  {
+   "name": "Beroe Stara Zagora",
+   "city": "Stara Zagora",
+   "league": "bul1"
+  },
+  {
+   "name": "Botev Plovdiv",
+   "city": "Plovdiv",
+   "league": "bul1"
+  },
+  {
+   "name": "CSKA Sofia",
+   "city": "Sofia",
+   "league": "bul1"
+  },
+  {
+   "name": "Cherno More Varna",
+   "city": "Varna",
+   "league": "bul1"
+  },
+  {
+   "name": "Levski Sofia",
+   "city": "Sofia",
+   "league": "bul1"
+  },
+  {
+   "name": "Lokomotiv Plovdiv",
+   "city": "Plovdiv",
+   "league": "bul1"
+  },
+  {
+   "name": "Ludogorets Razgrad",
+   "city": "Razgrad",
+   "league": "bul1"
+  },
+  {
+   "name": "Slavia Sofia",
+   "city": "Sofia",
+   "league": "bul1"
+  },
+  {
+   "name": "Spartak Varna",
+   "city": "Varna",
+   "league": "bul1"
+  },
+  {
+   "name": "BDF XI",
+   "city": "Gaborone",
+   "league": "bwa1"
+  },
+  {
+   "name": "Extension Gunners",
+   "city": "Lobatse",
+   "league": "bwa1"
+  },
+  {
+   "name": "Gaborone United",
+   "city": "Gaborone",
+   "league": "bwa1"
+  },
+  {
+   "name": "Jwaneng Galaxy",
+   "city": "Jwaneng",
+   "league": "bwa1"
+  },
+  {
+   "name": "Morupule Wanderers",
+   "city": "Palapye",
+   "league": "bwa1"
+  },
+  {
+   "name": "Orapa United",
+   "city": "Orapa",
+   "league": "bwa1"
+  },
+  {
+   "name": "Police XI",
+   "city": "Otse",
+   "league": "bwa1"
+  },
+  {
+   "name": "Security Systems",
+   "city": "Gaborone",
+   "league": "bwa1"
+  },
+  {
+   "name": "Sua Flamingoes",
+   "city": "Sowa Town",
+   "league": "bwa1"
+  },
+  {
+   "name": "Township Rollers",
+   "city": "Gaborone",
+   "league": "bwa1"
+  },
+  {
+   "name": "Cobreloa",
+   "city": "Calama",
+   "league": "chi2"
+  },
+  {
+   "name": "Deportes Antofagasta",
+   "city": "Antofagasta",
+   "league": "chi2"
+  },
+  {
+   "name": "Deportes Copiapó",
+   "city": "Copiapó",
+   "league": "chi2"
+  },
+  {
+   "name": "Deportes Temuco",
+   "city": "Temuco",
+   "league": "chi2"
+  },
+  {
+   "name": "Rangers",
+   "city": "Talca",
+   "league": "chi2"
+  },
+  {
+   "name": "San Luis",
+   "city": "Quillota",
+   "league": "chi2"
+  },
+  {
+   "name": "Santiago Wanderers",
+   "city": "Valparaíso",
+   "league": "chi2"
+  },
+  {
+   "name": "Unión San Felipe",
+   "city": "San Felipe",
+   "league": "chi2"
+  },
+  {
+   "name": "Beijing Guoan",
+   "city": "Beijing",
+   "league": "chn1"
+  },
+  {
+   "name": "Cangzhou Mighty Lions",
+   "city": "Cangzhou",
+   "league": "chn1"
+  },
+  {
+   "name": "Changchun Yatai",
+   "city": "Changchun",
+   "league": "chn1"
+  },
+  {
+   "name": "Chengdu Rongcheng",
+   "city": "Chengdu",
+   "league": "chn1"
+  },
+  {
+   "name": "Henan FC",
+   "city": "Zhengzhou",
+   "league": "chn1"
+  },
+  {
+   "name": "Meizhou Hakka FC",
+   "city": "Meizhou",
+   "league": "chn1"
+  },
+  {
+   "name": "Nantong Zhiyun",
+   "city": "Nantong",
+   "league": "chn1"
+  },
+  {
+   "name": "Qingdao Hainiu",
+   "city": "Qingdao",
+   "league": "chn1"
+  },
+  {
+   "name": "Shandong Taishan",
+   "city": "Jinan",
+   "league": "chn1"
+  },
+  {
+   "name": "Shanghai Port",
+   "city": "Shanghai",
+   "league": "chn1"
+  },
+  {
+   "name": "Shanghai Shenhua",
+   "city": "Shanghai",
+   "league": "chn1"
+  },
+  {
+   "name": "Shenzhen Peng City",
+   "city": "Shenzhen",
+   "league": "chn1"
+  },
+  {
+   "name": "Tianjin Jinmen Tiger",
+   "city": "Tianjin",
+   "league": "chn1"
+  },
+  {
+   "name": "Wuhan Three Towns",
+   "city": "Wuhan",
+   "league": "chn1"
+  },
+  {
+   "name": "Yunnan Yukun",
+   "city": "Yuxi",
+   "league": "chn1"
+  },
+  {
+   "name": "Zhejiang FC",
+   "city": "Hangzhou",
+   "league": "chn1"
+  },
+  {
+   "name": "Chongqing Tonglianglong",
+   "city": "Chongqing",
+   "league": "chn2"
+  },
+  {
+   "name": "Dalian Yingbo",
+   "city": "Dalian",
+   "league": "chn2"
+  },
+  {
+   "name": "Guangxi Pingguo",
+   "city": "Pingguo",
+   "league": "chn2"
+  },
+  {
+   "name": "Heilongjiang Ice City",
+   "city": "Harbin",
+   "league": "chn2"
+  },
+  {
+   "name": "Liaoning Tieren",
+   "city": "Shenyang",
+   "league": "chn2"
+  },
+  {
+   "name": "Nanjing City FC",
+   "city": "Nanjing",
+   "league": "chn2"
+  },
+  {
+   "name": "Qingdao Red Lions",
+   "city": "Qingdao",
+   "league": "chn2"
+  },
+  {
+   "name": "Shaanxi Union",
+   "city": "Xi'an",
+   "league": "chn2"
+  },
+  {
+   "name": "Shanghai Jiading Huilong",
+   "city": "Shanghai",
+   "league": "chn2"
+  },
+  {
+   "name": "Suzhou Dongwu",
+   "city": "Suzhou",
+   "league": "chn2"
+  },
+  {
+   "name": "Yanbian Longding",
+   "city": "Yanji",
+   "league": "chn2"
+  },
+  {
+   "name": "AFAD Djékanou",
+   "city": "Djékanou",
+   "league": "civ1"
+  },
+  {
+   "name": "ASEC Mimosas",
+   "city": "Abidjan",
+   "league": "civ1"
+  },
+  {
+   "name": "Africa Sports",
+   "city": "Abidjan",
+   "league": "civ1"
+  },
+  {
+   "name": "Bouaké FC",
+   "city": "Bouaké",
+   "league": "civ1"
+  },
+  {
+   "name": "Denguélé",
+   "city": "Odienné",
+   "league": "civ1"
+  },
+  {
+   "name": "FC San Pedro",
+   "city": "San-Pédro",
+   "league": "civ1"
+  },
+  {
+   "name": "LYS Sassandra",
+   "city": "Sassandra",
+   "league": "civ1"
+  },
+  {
+   "name": "Racing Club Abidjan",
+   "city": "Abidjan",
+   "league": "civ1"
+  },
+  {
+   "name": "SO Armée",
+   "city": "Yamoussoukro",
+   "league": "civ1"
+  },
+  {
+   "name": "SOL FC",
+   "city": "Abidjan",
+   "league": "civ1"
+  },
+  {
+   "name": "Stade d'Abidjan",
+   "city": "Abidjan",
+   "league": "civ1"
+  },
+  {
+   "name": "Stella Club",
+   "city": "Abidjan",
+   "league": "civ1"
+  },
+  {
+   "name": "Aigle Royal Menoua",
+   "city": "Dschang",
+   "league": "cmr1"
+  },
+  {
+   "name": "Bamboutos",
+   "city": "Mbouda",
+   "league": "cmr1"
+  },
+  {
+   "name": "Canon Yaoundé",
+   "city": "Yaoundé",
+   "league": "cmr1"
+  },
+  {
+   "name": "Colombe Sportive",
+   "city": "Sangmélima",
+   "league": "cmr1"
+  },
+  {
+   "name": "Coton Sport",
+   "city": "Garoua",
+   "league": "cmr1"
+  },
+  {
+   "name": "Dynamo Douala",
+   "city": "Douala",
+   "league": "cmr1"
+  },
+  {
+   "name": "PWD Bamenda",
+   "city": "Bamenda",
+   "league": "cmr1"
+  },
+  {
+   "name": "Stade Renard",
+   "city": "Melong",
+   "league": "cmr1"
+  },
+  {
+   "name": "Tonnerre Yaoundé",
+   "city": "Yaoundé",
+   "league": "cmr1"
+  },
+  {
+   "name": "Union Douala",
+   "city": "Douala",
+   "league": "cmr1"
+  },
+  {
+   "name": "Victoria United",
+   "city": "Limbe",
+   "league": "cmr1"
+  },
+  {
+   "name": "Yong Sports Academy",
+   "city": "Bamenda",
+   "league": "cmr1"
+  },
+  {
+   "name": "AS Dauphins Noirs",
+   "city": "Goma",
+   "league": "cod1"
+  },
+  {
+   "name": "AS Maniema Union",
+   "city": "Kindu",
+   "league": "cod1"
+  },
+  {
+   "name": "AS Vita Club",
+   "city": "Kinshasa",
+   "league": "cod1"
+  },
+  {
+   "name": "CS Don Bosco",
+   "city": "Lubumbashi",
+   "league": "cod1"
+  },
+  {
+   "name": "DC Motema Pembe",
+   "city": "Kinshasa",
+   "league": "cod1"
+  },
+  {
+   "name": "FC Les Aigles du Congo",
+   "city": "Kinshasa",
+   "league": "cod1"
+  },
+  {
+   "name": "FC Lubumbashi Sport",
+   "city": "Lubumbashi",
+   "league": "cod1"
+  },
+  {
+   "name": "FC Saint-Éloi Lupopo",
+   "city": "Lubumbashi",
+   "league": "cod1"
+  },
+  {
+   "name": "OC Renaissance",
+   "city": "Kinshasa",
+   "league": "cod1"
+  },
+  {
+   "name": "TP Mazembe",
+   "city": "Lubumbashi",
+   "league": "cod1"
+  },
+  {
+   "name": "Nikao Sokattak FC",
+   "city": "Avarua",
+   "league": "cok1"
+  },
+  {
+   "name": "Puaikura FC",
+   "city": "Arorangi",
+   "league": "cok1"
+  },
+  {
+   "name": "Tupapa Maraerenga FC",
+   "city": "Avarua",
+   "league": "cok1"
+  },
+  {
+   "name": "Atlético Huila",
+   "city": "Neiva",
+   "league": "col2"
+  },
+  {
+   "name": "Cúcuta Deportivo",
+   "city": "Cúcuta",
+   "league": "col2"
+  },
+  {
+   "name": "Deportes Quindío",
+   "city": "Armenia",
+   "league": "col2"
+  },
+  {
+   "name": "Jaguares de Córdoba",
+   "city": "Montería",
+   "league": "col2"
+  },
+  {
+   "name": "Orsomarso",
+   "city": "Palmira",
+   "league": "col2"
+  },
+  {
+   "name": "Patriotas Boyacá",
+   "city": "Tunja",
+   "league": "col2"
+  },
+  {
+   "name": "Real Cartagena",
+   "city": "Cartagena",
+   "league": "col2"
+  },
+  {
+   "name": "Real Santander",
+   "city": "Floridablanca",
+   "league": "col2"
+  },
+  {
+   "name": "Académica do Mindelo",
+   "city": "Mindelo",
+   "league": "cpv1"
+  },
+  {
+   "name": "Académico do Aeroporto",
+   "city": "Espargos",
+   "league": "cpv1"
+  },
+  {
+   "name": "Boavista",
+   "city": "Praia",
+   "league": "cpv1"
+  },
+  {
+   "name": "CD Travadores",
+   "city": "Praia",
+   "league": "cpv1"
+  },
+  {
+   "name": "CS Mindelense",
+   "city": "Mindelo",
+   "league": "cpv1"
+  },
+  {
+   "name": "FC Derby",
+   "city": "Mindelo",
+   "league": "cpv1"
+  },
+  {
+   "name": "Morabeza",
+   "city": "Nova Sintra",
+   "league": "cpv1"
+  },
+  {
+   "name": "Palmeira",
+   "city": "Santa Maria",
+   "league": "cpv1"
+  },
+  {
+   "name": "SC Atlético",
+   "city": "Ribeira Brava",
+   "league": "cpv1"
+  },
+  {
+   "name": "Sporting Clube da Praia",
+   "city": "Praia",
+   "league": "cpv1"
+  },
+  {
+   "name": "Alajuelense",
+   "city": "Alajuela",
+   "league": "crc1"
+  },
+  {
+   "name": "Cartaginés",
+   "city": "Cartago",
+   "league": "crc1"
+  },
+  {
+   "name": "Guadalupe FC",
+   "city": "San José",
+   "league": "crc1"
+  },
+  {
+   "name": "Herediano",
+   "city": "Heredia",
+   "league": "crc1"
+  },
+  {
+   "name": "Liberia",
+   "city": "Liberia",
+   "league": "crc1"
+  },
+  {
+   "name": "Puntarenas FC",
+   "city": "Puntarenas",
+   "league": "crc1"
+  },
+  {
+   "name": "Pérez Zeledón",
+   "city": "San Isidro de El General",
+   "league": "crc1"
+  },
+  {
+   "name": "San Carlos",
+   "city": "Ciudad Quesada",
+   "league": "crc1"
+  },
+  {
+   "name": "Saprissa",
+   "city": "San José",
+   "league": "crc1"
+  },
+  {
+   "name": "Sporting FC",
+   "city": "San José",
+   "league": "crc1"
+  },
+  {
+   "name": "FC Artemisa",
+   "city": "Artemisa",
+   "league": "cub1"
+  },
+  {
+   "name": "FC Camagüey",
+   "city": "Camagüey",
+   "league": "cub1"
+  },
+  {
+   "name": "FC Cienfuegos",
+   "city": "Cienfuegos",
+   "league": "cub1"
+  },
+  {
+   "name": "FC La Habana",
+   "city": "Havana",
+   "league": "cub1"
+  },
+  {
+   "name": "FC Santiago de Cuba",
+   "city": "Santiago de Cuba",
+   "league": "cub1"
+  },
+  {
+   "name": "FC Villa Clara",
+   "city": "Santa Clara",
+   "league": "cub1"
+  },
+  {
+   "name": "Centro Dominguito",
+   "city": "Willemstad",
+   "league": "cur1"
+  },
+  {
+   "name": "Jong Holland",
+   "city": "Willemstad",
+   "league": "cur1"
+  },
+  {
+   "name": "SUBT",
+   "city": "Willemstad",
+   "league": "cur1"
+  },
+  {
+   "name": "Scherpenheuvel",
+   "city": "Willemstad",
+   "league": "cur1"
+  },
+  {
+   "name": "Vesta",
+   "city": "Willemstad",
+   "league": "cur1"
+  },
+  {
+   "name": "Victory Boys",
+   "city": "Willemstad",
+   "league": "cur1"
+  },
+  {
+   "name": "AEK Larnaca",
+   "city": "Larnaca",
+   "league": "cyp1"
+  },
+  {
+   "name": "AEL Limassol",
+   "city": "Limassol",
+   "league": "cyp1"
+  },
+  {
+   "name": "APOEL FC",
+   "city": "Nicosia",
+   "league": "cyp1"
+  },
+  {
+   "name": "Anorthosis Famagusta",
+   "city": "Famagusta",
+   "league": "cyp1"
+  },
+  {
+   "name": "Apollon Limassol",
+   "city": "Limassol",
+   "league": "cyp1"
+  },
+  {
+   "name": "Aris Limassol",
+   "city": "Limassol",
+   "league": "cyp1"
+  },
+  {
+   "name": "Omonia Nicosia",
+   "city": "Nicosia",
+   "league": "cyp1"
+  },
+  {
+   "name": "Pafos FC",
+   "city": "Paphos",
+   "league": "cyp1"
+  },
+  {
+   "name": "Banik Ostrava",
+   "city": "Ostrava",
+   "league": "cze1"
+  },
+  {
+   "name": "Bohemians 1905",
+   "city": "Prague",
+   "league": "cze1"
+  },
+  {
+   "name": "FK Jablonec",
+   "city": "Jablonec nad Nisou",
+   "league": "cze1"
+  },
+  {
+   "name": "Hradec Kralove",
+   "city": "Hradec Kralove",
+   "league": "cze1"
+  },
+  {
+   "name": "Mlada Boleslav",
+   "city": "Mlada Boleslav",
+   "league": "cze1"
+  },
+  {
+   "name": "Sigma Olomouc",
+   "city": "Olomouc",
+   "league": "cze1"
+  },
+  {
+   "name": "Slavia Prague",
+   "city": "Prague",
+   "league": "cze1"
+  },
+  {
+   "name": "Slovan Liberec",
+   "city": "Liberec",
+   "league": "cze1"
+  },
+  {
+   "name": "Sparta Prague",
+   "city": "Prague",
+   "league": "cze1"
+  },
+  {
+   "name": "Viktoria Plzen",
+   "city": "Plzen",
+   "league": "cze1"
+  },
+  {
+   "name": "FC Zlin",
+   "city": "Zlin",
+   "league": "cze2"
+  },
+  {
+   "name": "MFK Chrudim",
+   "city": "Chrudim",
+   "league": "cze2"
+  },
+  {
+   "name": "MFK Vyskov",
+   "city": "Vyskov",
+   "league": "cze2"
+  },
+  {
+   "name": "Viktoria Zizkov",
+   "city": "Prague",
+   "league": "cze2"
+  },
+  {
+   "name": "Aalborg BK",
+   "city": "Aalborg",
+   "league": "den1"
+  },
+  {
+   "name": "Aarhus GF",
+   "city": "Aarhus",
+   "league": "den1"
+  },
+  {
+   "name": "Brondby IF",
+   "city": "Brondby",
+   "league": "den1"
+  },
+  {
+   "name": "FC Copenhagen",
+   "city": "Copenhagen",
+   "league": "den1"
+  },
+  {
+   "name": "FC Midtjylland",
+   "city": "Herning",
+   "league": "den1"
+  },
+  {
+   "name": "FC Nordsjaelland",
+   "city": "Farum",
+   "league": "den1"
+  },
+  {
+   "name": "Lyngby BK",
+   "city": "Lyngby",
+   "league": "den1"
+  },
+  {
+   "name": "Randers FC",
+   "city": "Randers",
+   "league": "den1"
+  },
+  {
+   "name": "Silkeborg IF",
+   "city": "Silkeborg",
+   "league": "den1"
+  },
+  {
+   "name": "Viborg FF",
+   "city": "Viborg",
+   "league": "den1"
+  },
+  {
+   "name": "AC Horsens",
+   "city": "Horsens",
+   "league": "den2"
+  },
+  {
+   "name": "Esbjerg fB",
+   "city": "Esbjerg",
+   "league": "den2"
+  },
+  {
+   "name": "Hvidovre IF",
+   "city": "Hvidovre",
+   "league": "den2"
+  },
+  {
+   "name": "Odense BK",
+   "city": "Odense",
+   "league": "den2"
+  },
+  {
+   "name": "Atlético Pantoja",
+   "city": "Santo Domingo",
+   "league": "dom1"
+  },
+  {
+   "name": "Atlético San Cristóbal",
+   "city": "San Cristóbal",
+   "league": "dom1"
+  },
+  {
+   "name": "Atlético Vega Real",
+   "city": "La Vega",
+   "league": "dom1"
+  },
+  {
+   "name": "Cibao",
+   "city": "Santiago de los Caballeros",
+   "league": "dom1"
+  },
+  {
+   "name": "Delfines del Este",
+   "city": "La Romana",
+   "league": "dom1"
+  },
+  {
+   "name": "Jarabacoa FC",
+   "city": "Jarabacoa",
+   "league": "dom1"
+  },
+  {
+   "name": "Moca FC",
+   "city": "Moca",
+   "league": "dom1"
+  },
+  {
+   "name": "Salcedo FC",
+   "city": "Salcedo",
+   "league": "dom1"
+  },
+  {
+   "name": "ASO Chlef",
+   "city": "Chlef",
+   "league": "dza1"
+  },
+  {
+   "name": "CR Belouizdad",
+   "city": "Algiers",
+   "league": "dza1"
+  },
+  {
+   "name": "CS Constantine",
+   "city": "Constantine",
+   "league": "dza1"
+  },
+  {
+   "name": "ES Sétif",
+   "city": "Sétif",
+   "league": "dza1"
+  },
+  {
+   "name": "JS Kabylie",
+   "city": "Tizi Ouzou",
+   "league": "dza1"
+  },
+  {
+   "name": "JS Saoura",
+   "city": "Béchar",
+   "league": "dza1"
+  },
+  {
+   "name": "MC Alger",
+   "city": "Algiers",
+   "league": "dza1"
+  },
+  {
+   "name": "MC Oran",
+   "city": "Oran",
+   "league": "dza1"
+  },
+  {
+   "name": "NC Magra",
+   "city": "Magra",
+   "league": "dza1"
+  },
+  {
+   "name": "Paradou AC",
+   "city": "Algiers",
+   "league": "dza1"
+  },
+  {
+   "name": "USM Alger",
+   "city": "Algiers",
+   "league": "dza1"
+  },
+  {
+   "name": "USM Khenchela",
+   "city": "Khenchela",
+   "league": "dza1"
+  },
+  {
+   "name": "Aucas",
+   "city": "Quito",
+   "league": "ecu1"
+  },
+  {
+   "name": "Barcelona SC",
+   "city": "Guayaquil",
+   "league": "ecu1"
+  },
+  {
+   "name": "Delfín",
+   "city": "Manta",
+   "league": "ecu1"
+  },
+  {
+   "name": "Deportivo Cuenca",
+   "city": "Cuenca",
+   "league": "ecu1"
+  },
+  {
+   "name": "El Nacional",
+   "city": "Quito",
+   "league": "ecu1"
+  },
+  {
+   "name": "Emelec",
+   "city": "Guayaquil",
+   "league": "ecu1"
+  },
+  {
+   "name": "Independiente del Valle",
+   "city": "Sangolquí",
+   "league": "ecu1"
+  },
+  {
+   "name": "LDU Quito",
+   "city": "Quito",
+   "league": "ecu1"
+  },
+  {
+   "name": "Macará",
+   "city": "Ambato",
+   "league": "ecu1"
+  },
+  {
+   "name": "Mushuc Runa",
+   "city": "Ambato",
+   "league": "ecu1"
+  },
+  {
+   "name": "Orense",
+   "city": "Machala",
+   "league": "ecu1"
+  },
+  {
+   "name": "Universidad Católica",
+   "city": "Quito",
+   "league": "ecu1"
+  },
+  {
+   "name": "FC Kuressaare",
+   "city": "Kuressaare",
+   "league": "est1"
+  },
+  {
+   "name": "Flora Tallinn",
+   "city": "Tallinn",
+   "league": "est1"
+  },
+  {
+   "name": "Levadia Tallinn",
+   "city": "Tallinn",
+   "league": "est1"
+  },
+  {
+   "name": "Nomme Kalju",
+   "city": "Tallinn",
+   "league": "est1"
+  },
+  {
+   "name": "Paide Linnameeskond",
+   "city": "Paide",
+   "league": "est1"
+  },
+  {
+   "name": "Tammeka Tartu",
+   "city": "Tartu",
+   "league": "est1"
+  },
+  {
+   "name": "Trans Narva",
+   "city": "Narva",
+   "league": "est1"
+  },
+  {
+   "name": "Vaprus Parnu",
+   "city": "Parnu",
+   "league": "est1"
+  },
+  {
+   "name": "Adama City",
+   "city": "Adama",
+   "league": "eth1"
+  },
+  {
+   "name": "Arbaminch City",
+   "city": "Arba Minch",
+   "league": "eth1"
+  },
+  {
+   "name": "Bahir Dar Kenema",
+   "city": "Bahir Dar",
+   "league": "eth1"
+  },
+  {
+   "name": "Dire Dawa City",
+   "city": "Dire Dawa",
+   "league": "eth1"
+  },
+  {
+   "name": "Ethiopian Coffee",
+   "city": "Addis Ababa",
+   "league": "eth1"
+  },
+  {
+   "name": "Ethiopian Insurance",
+   "city": "Addis Ababa",
+   "league": "eth1"
+  },
+  {
+   "name": "Fasil Kenema",
+   "city": "Gondar",
+   "league": "eth1"
+  },
+  {
+   "name": "Hawassa City",
+   "city": "Hawassa",
+   "league": "eth1"
+  },
+  {
+   "name": "Mekelle 70 Enderta",
+   "city": "Mekelle",
+   "league": "eth1"
+  },
+  {
+   "name": "Saint George",
+   "city": "Addis Ababa",
+   "league": "eth1"
+  },
+  {
+   "name": "Sidama Coffee",
+   "city": "Hawassa",
+   "league": "eth1"
+  },
+  {
+   "name": "Wolaitta Dicha",
+   "city": "Sodo",
+   "league": "eth1"
+  },
+  {
+   "name": "FC Haka",
+   "city": "Valkeakoski",
+   "league": "fin1"
+  },
+  {
+   "name": "HJK Helsinki",
+   "city": "Helsinki",
+   "league": "fin1"
+  },
+  {
+   "name": "IFK Mariehamn",
+   "city": "Mariehamn",
+   "league": "fin1"
+  },
+  {
+   "name": "Ilves",
+   "city": "Tampere",
+   "league": "fin1"
+  },
+  {
+   "name": "Inter Turku",
+   "city": "Turku",
+   "league": "fin1"
+  },
+  {
+   "name": "KuPS",
+   "city": "Kuopio",
+   "league": "fin1"
+  },
+  {
+   "name": "SJK",
+   "city": "Seinajoki",
+   "league": "fin1"
+  },
+  {
+   "name": "VPS",
+   "city": "Vaasa",
+   "league": "fin1"
+  },
+  {
+   "name": "Ba FC",
+   "city": "Ba",
+   "league": "fji1"
+  },
+  {
+   "name": "Labasa FC",
+   "city": "Labasa",
+   "league": "fji1"
+  },
+  {
+   "name": "Lautoka FC",
+   "city": "Lautoka",
+   "league": "fji1"
+  },
+  {
+   "name": "Nadi FC",
+   "city": "Nadi",
+   "league": "fji1"
+  },
+  {
+   "name": "Rewa FC",
+   "city": "Nausori",
+   "league": "fji1"
+  },
+  {
+   "name": "Suva FC",
+   "city": "Suva",
+   "league": "fji1"
+  },
+  {
+   "name": "07 Vestur",
+   "city": "Sorvagur",
+   "league": "fro1"
+  },
+  {
+   "name": "B36 Torshavn",
+   "city": "Torshavn",
+   "league": "fro1"
+  },
+  {
+   "name": "B68 Toftir",
+   "city": "Toftir",
+   "league": "fro1"
+  },
+  {
+   "name": "EB/Streymur",
+   "city": "Streymnes",
+   "league": "fro1"
+  },
+  {
+   "name": "HB Torshavn",
+   "city": "Torshavn",
+   "league": "fro1"
+  },
+  {
+   "name": "KI Klaksvik",
+   "city": "Klaksvik",
+   "league": "fro1"
+  },
+  {
+   "name": "NSI Runavik",
+   "city": "Runavik",
+   "league": "fro1"
+  },
+  {
+   "name": "Vikingur Gota",
+   "city": "Leirvik",
+   "league": "fro1"
+  },
+  {
+   "name": "Dila Gori",
+   "city": "Gori",
+   "league": "geo1"
+  },
+  {
+   "name": "Dinamo Batumi",
+   "city": "Batumi",
+   "league": "geo1"
+  },
+  {
+   "name": "Dinamo Tbilisi",
+   "city": "Tbilisi",
+   "league": "geo1"
+  },
+  {
+   "name": "FC Gagra",
+   "city": "Tbilisi",
+   "league": "geo1"
+  },
+  {
+   "name": "FC Telavi",
+   "city": "Telavi",
+   "league": "geo1"
+  },
+  {
+   "name": "Kolkheti Poti",
+   "city": "Poti",
+   "league": "geo1"
+  },
+  {
+   "name": "Samgurali Tskaltubo",
+   "city": "Tskaltubo",
+   "league": "geo1"
+  },
+  {
+   "name": "Torpedo Kutaisi",
+   "city": "Kutaisi",
+   "league": "geo1"
+  },
+  {
+   "name": "Europa FC",
+   "city": "Gibraltar",
+   "league": "gib1"
+  },
+  {
+   "name": "Lincoln Red Imps",
+   "city": "Gibraltar",
+   "league": "gib1"
+  },
+  {
+   "name": "Lynx FC",
+   "city": "Gibraltar",
+   "league": "gib1"
+  },
+  {
+   "name": "Manchester 62",
+   "city": "Gibraltar",
+   "league": "gib1"
+  },
+  {
+   "name": "Mons Calpe SC",
+   "city": "Gibraltar",
+   "league": "gib1"
+  },
+  {
+   "name": "St Joseph's FC",
+   "city": "Gibraltar",
+   "league": "gib1"
+  },
+  {
+   "name": "AS Kaloum",
+   "city": "Conakry",
+   "league": "gin1"
+  },
+  {
+   "name": "CI Kamsar",
+   "city": "Kamsar",
+   "league": "gin1"
+  },
+  {
+   "name": "Flamme Olympique",
+   "city": "Conakry",
+   "league": "gin1"
+  },
+  {
+   "name": "Hafia",
+   "city": "Conakry",
+   "league": "gin1"
+  },
+  {
+   "name": "Horoya",
+   "city": "Conakry",
+   "league": "gin1"
+  },
+  {
+   "name": "Loubha Telimele",
+   "city": "Télimélé",
+   "league": "gin1"
+  },
+  {
+   "name": "Milo FC",
+   "city": "Kankan",
+   "league": "gin1"
+  },
+  {
+   "name": "Renaissance",
+   "city": "Conakry",
+   "league": "gin1"
+  },
+  {
+   "name": "SOAR Academy",
+   "city": "Conakry",
+   "league": "gin1"
+  },
+  {
+   "name": "Wakriya",
+   "city": "Boké",
+   "league": "gin1"
+  },
+  {
+   "name": "BST Galaxy",
+   "city": "Banjul",
+   "league": "gmb1"
+  },
+  {
+   "name": "Banjul United",
+   "city": "Banjul",
+   "league": "gmb1"
+  },
+  {
+   "name": "Brikama United",
+   "city": "Brikama",
+   "league": "gmb1"
+  },
+  {
+   "name": "Fortune FC",
+   "city": "Farato",
+   "league": "gmb1"
+  },
+  {
+   "name": "Gambia Armed Forces",
+   "city": "Banjul",
+   "league": "gmb1"
+  },
+  {
+   "name": "Hawks",
+   "city": "Banjul",
+   "league": "gmb1"
+  },
+  {
+   "name": "Marimoo",
+   "city": "Bakau",
+   "league": "gmb1"
+  },
+  {
+   "name": "Real de Banjul",
+   "city": "Banjul",
+   "league": "gmb1"
+  },
+  {
+   "name": "Samger",
+   "city": "Bakau",
+   "league": "gmb1"
+  },
+  {
+   "name": "Wallidan",
+   "city": "Banjul",
+   "league": "gmb1"
+  },
+  {
+   "name": "AEK Athens",
+   "city": "Athens",
+   "league": "gre1"
+  },
+  {
+   "name": "Aris Thessaloniki",
+   "city": "Thessaloniki",
+   "league": "gre1"
+  },
+  {
+   "name": "Asteras Tripolis",
+   "city": "Tripoli",
+   "league": "gre1"
+  },
+  {
+   "name": "Atromitos",
+   "city": "Peristeri",
+   "league": "gre1"
+  },
+  {
+   "name": "OFI Crete",
+   "city": "Heraklion",
+   "league": "gre1"
+  },
+  {
+   "name": "Olympiacos",
+   "city": "Piraeus",
+   "league": "gre1"
+  },
+  {
+   "name": "PAOK",
+   "city": "Thessaloniki",
+   "league": "gre1"
+  },
+  {
+   "name": "Panathinaikos",
+   "city": "Athens",
+   "league": "gre1"
+  },
+  {
+   "name": "Panetolikos",
+   "city": "Agrinio",
+   "league": "gre1"
+  },
+  {
+   "name": "Volos NFC",
+   "city": "Volos",
+   "league": "gre1"
+  },
+  {
+   "name": "AEL Larissa",
+   "city": "Larissa",
+   "league": "gre2"
+  },
+  {
+   "name": "Kalamata FC",
+   "city": "Kalamata",
+   "league": "gre2"
+  },
+  {
+   "name": "Kifisia FC",
+   "city": "Kifisia",
+   "league": "gre2"
+  },
+  {
+   "name": "Panionios",
+   "city": "Athens",
+   "league": "gre2"
+  },
+  {
+   "name": "Achuapa",
+   "city": "El Progreso",
+   "league": "gua1"
+  },
+  {
+   "name": "Antigua",
+   "city": "Antigua Guatemala",
+   "league": "gua1"
+  },
+  {
+   "name": "Cobán Imperial",
+   "city": "Cobán",
+   "league": "gua1"
+  },
+  {
+   "name": "Comunicaciones",
+   "city": "Guatemala City",
+   "league": "gua1"
+  },
+  {
+   "name": "Guastatoya",
+   "city": "Guastatoya",
+   "league": "gua1"
+  },
+  {
+   "name": "Malacateco",
+   "city": "Malacatán",
+   "league": "gua1"
+  },
+  {
+   "name": "Mixco",
+   "city": "Mixco",
+   "league": "gua1"
+  },
+  {
+   "name": "Municipal",
+   "city": "Guatemala City",
+   "league": "gua1"
+  },
+  {
+   "name": "Xelajú",
+   "city": "Quetzaltenango",
+   "league": "gua1"
+  },
+  {
+   "name": "Xinabajul",
+   "city": "Huehuetenango",
+   "league": "gua1"
+  },
+  {
+   "name": "Rovers FC",
+   "city": "Hagatna",
+   "league": "gum1"
+  },
+  {
+   "name": "Strykers FC",
+   "city": "Hagatna",
+   "league": "gum1"
+  },
+  {
+   "name": "Wings FC",
+   "city": "Hagatna",
+   "league": "gum1"
+  },
+  {
+   "name": "Fruta Conquerors",
+   "city": "Georgetown",
+   "league": "guy1"
+  },
+  {
+   "name": "Guyana Defence Force",
+   "city": "Georgetown",
+   "league": "guy1"
+  },
+  {
+   "name": "Police FC",
+   "city": "Georgetown",
+   "league": "guy1"
+  },
+  {
+   "name": "Santos FC",
+   "city": "Georgetown",
+   "league": "guy1"
+  },
+  {
+   "name": "Slingerz",
+   "city": "Vergenoegen",
+   "league": "guy1"
+  },
+  {
+   "name": "Western Tigers",
+   "city": "Georgetown",
+   "league": "guy1"
+  },
+  {
+   "name": "AS Capoise",
+   "city": "Cap-Haïtien",
+   "league": "hai1"
+  },
+  {
+   "name": "América des Cayes",
+   "city": "Les Cayes",
+   "league": "hai1"
+  },
+  {
+   "name": "Baltimore",
+   "city": "Saint-Marc",
+   "league": "hai1"
+  },
+  {
+   "name": "Cavaly",
+   "city": "Léogâne",
+   "league": "hai1"
+  },
+  {
+   "name": "Don Bosco",
+   "city": "Pétion-Ville",
+   "league": "hai1"
+  },
+  {
+   "name": "FICA",
+   "city": "Cap-Haïtien",
+   "league": "hai1"
+  },
+  {
+   "name": "Racing Club Haïtien",
+   "city": "Port-au-Prince",
+   "league": "hai1"
+  },
+  {
+   "name": "Violette",
+   "city": "Port-au-Prince",
+   "league": "hai1"
+  },
+  {
+   "name": "Eastern SC",
+   "city": "Hong Kong",
+   "league": "hkg1"
+  },
+  {
+   "name": "Hong Kong Rangers FC",
+   "city": "Hong Kong",
+   "league": "hkg1"
+  },
+  {
+   "name": "Kitchee SC",
+   "city": "Hong Kong",
+   "league": "hkg1"
+  },
+  {
+   "name": "Lee Man FC",
+   "city": "Hong Kong",
+   "league": "hkg1"
+  },
+  {
+   "name": "Southern District FC",
+   "city": "Hong Kong",
+   "league": "hkg1"
+  },
+  {
+   "name": "Tai Po FC",
+   "city": "Tai Po",
+   "league": "hkg1"
+  },
+  {
+   "name": "Génesis",
+   "city": "Comayagua",
+   "league": "hon1"
+  },
+  {
+   "name": "Lobos UPNFM",
+   "city": "Tegucigalpa",
+   "league": "hon1"
+  },
+  {
+   "name": "Marathón",
+   "city": "San Pedro Sula",
+   "league": "hon1"
+  },
+  {
+   "name": "Motagua",
+   "city": "Tegucigalpa",
+   "league": "hon1"
+  },
+  {
+   "name": "Olancho FC",
+   "city": "Juticalpa",
+   "league": "hon1"
+  },
+  {
+   "name": "Olimpia",
+   "city": "Tegucigalpa",
+   "league": "hon1"
+  },
+  {
+   "name": "Real España",
+   "city": "San Pedro Sula",
+   "league": "hon1"
+  },
+  {
+   "name": "Real Sociedad",
+   "city": "Tocoa",
+   "league": "hon1"
+  },
+  {
+   "name": "Victoria",
+   "city": "La Ceiba",
+   "league": "hon1"
+  },
+  {
+   "name": "Vida",
+   "city": "La Ceiba",
+   "league": "hon1"
+  },
+  {
+   "name": "Debreceni VSC",
+   "city": "Debrecen",
+   "league": "hun1"
+  },
+  {
+   "name": "Diosgyori VTK",
+   "city": "Miskolc",
+   "league": "hun1"
+  },
+  {
+   "name": "Fehervar FC",
+   "city": "Szekesfehervar",
+   "league": "hun1"
+  },
+  {
+   "name": "Ferencvaros",
+   "city": "Budapest",
+   "league": "hun1"
+  },
+  {
+   "name": "Kecskemeti TE",
+   "city": "Kecskemet",
+   "league": "hun1"
+  },
+  {
+   "name": "MTK Budapest",
+   "city": "Budapest",
+   "league": "hun1"
+  },
+  {
+   "name": "Paksi FC",
+   "city": "Paks",
+   "league": "hun1"
+  },
+  {
+   "name": "Puskas Akademia",
+   "city": "Felcsut",
+   "league": "hun1"
+  },
+  {
+   "name": "Ujpest FC",
+   "city": "Budapest",
+   "league": "hun1"
+  },
+  {
+   "name": "Zalaegerszegi TE",
+   "city": "Zalaegerszeg",
+   "league": "hun1"
+  },
+  {
+   "name": "Arema FC",
+   "city": "Malang",
+   "league": "idn1"
+  },
+  {
+   "name": "Bali United",
+   "city": "Gianyar",
+   "league": "idn1"
+  },
+  {
+   "name": "Bhayangkara FC",
+   "city": "Bandar Lampung",
+   "league": "idn1"
+  },
+  {
+   "name": "Borneo FC Samarinda",
+   "city": "Samarinda",
+   "league": "idn1"
+  },
+  {
+   "name": "Dewa United",
+   "city": "Tangerang",
+   "league": "idn1"
+  },
+  {
+   "name": "Madura United",
+   "city": "Pamekasan",
+   "league": "idn1"
+  },
+  {
+   "name": "Malut United",
+   "city": "Ternate",
+   "league": "idn1"
+  },
+  {
+   "name": "PSBS Biak",
+   "city": "Biak",
+   "league": "idn1"
+  },
+  {
+   "name": "PSIM Yogyakarta",
+   "city": "Yogyakarta",
+   "league": "idn1"
+  },
+  {
+   "name": "PSM Makassar",
+   "city": "Makassar",
+   "league": "idn1"
+  },
+  {
+   "name": "Persebaya Surabaya",
+   "city": "Surabaya",
+   "league": "idn1"
+  },
+  {
+   "name": "Persib Bandung",
+   "city": "Bandung",
+   "league": "idn1"
+  },
+  {
+   "name": "Persija Jakarta",
+   "city": "Jakarta",
+   "league": "idn1"
+  },
+  {
+   "name": "Persijap Jepara",
+   "city": "Jepara",
+   "league": "idn1"
+  },
+  {
+   "name": "Persik Kediri",
+   "city": "Kediri",
+   "league": "idn1"
+  },
+  {
+   "name": "Persis Solo",
+   "city": "Solo",
+   "league": "idn1"
+  },
+  {
+   "name": "Persita Tangerang",
+   "city": "Tangerang",
+   "league": "idn1"
+  },
+  {
+   "name": "Semen Padang",
+   "city": "Padang",
+   "league": "idn1"
+  },
+  {
+   "name": "Adhyaksa FC",
+   "city": "Tangerang",
+   "league": "idn2"
+  },
+  {
+   "name": "Barito Putera",
+   "city": "Banjarmasin",
+   "league": "idn2"
+  },
+  {
+   "name": "Deltras FC",
+   "city": "Sidoarjo",
+   "league": "idn2"
+  },
+  {
+   "name": "FC Bekasi City",
+   "city": "Bekasi",
+   "league": "idn2"
+  },
+  {
+   "name": "Garudayaksa FC",
+   "city": "Bekasi",
+   "league": "idn2"
+  },
+  {
+   "name": "PSIS Semarang",
+   "city": "Semarang",
+   "league": "idn2"
+  },
+  {
+   "name": "PSMS Medan",
+   "city": "Medan",
+   "league": "idn2"
+  },
+  {
+   "name": "PSS Sleman",
+   "city": "Sleman",
+   "league": "idn2"
+  },
+  {
+   "name": "Persekat Tegal",
+   "city": "Tegal",
+   "league": "idn2"
+  },
+  {
+   "name": "Persela Lamongan",
+   "city": "Lamongan",
+   "league": "idn2"
+  },
+  {
+   "name": "Persiba Balikpapan",
+   "city": "Balikpapan",
+   "league": "idn2"
+  },
+  {
+   "name": "Persipura Jayapura",
+   "city": "Jayapura",
+   "league": "idn2"
+  },
+  {
+   "name": "Persiraja Banda Aceh",
+   "city": "Banda Aceh",
+   "league": "idn2"
+  },
+  {
+   "name": "Sriwijaya FC",
+   "city": "Palembang",
+   "league": "idn2"
+  },
+  {
+   "name": "Bengaluru FC",
+   "city": "Bengaluru",
+   "league": "ind1"
+  },
+  {
+   "name": "Chennaiyin FC",
+   "city": "Chennai",
+   "league": "ind1"
+  },
+  {
+   "name": "East Bengal FC",
+   "city": "Kolkata",
+   "league": "ind1"
+  },
+  {
+   "name": "FC Goa",
+   "city": "Margao",
+   "league": "ind1"
+  },
+  {
+   "name": "Hyderabad FC",
+   "city": "Hyderabad",
+   "league": "ind1"
+  },
+  {
+   "name": "Jamshedpur FC",
+   "city": "Jamshedpur",
+   "league": "ind1"
+  },
+  {
+   "name": "Kerala Blasters FC",
+   "city": "Kochi",
+   "league": "ind1"
+  },
+  {
+   "name": "Mohammedan SC",
+   "city": "Kolkata",
+   "league": "ind1"
+  },
+  {
+   "name": "Mohun Bagan Super Giant",
+   "city": "Kolkata",
+   "league": "ind1"
+  },
+  {
+   "name": "Mumbai City FC",
+   "city": "Mumbai",
+   "league": "ind1"
+  },
+  {
+   "name": "NorthEast United FC",
+   "city": "Guwahati",
+   "league": "ind1"
+  },
+  {
+   "name": "Odisha FC",
+   "city": "Bhubaneswar",
+   "league": "ind1"
+  },
+  {
+   "name": "Punjab FC",
+   "city": "Mohali",
+   "league": "ind1"
+  },
+  {
+   "name": "Aizawl FC",
+   "city": "Aizawl",
+   "league": "ind2"
+  },
+  {
+   "name": "Churchill Brothers FC",
+   "city": "Margao",
+   "league": "ind2"
+  },
+  {
+   "name": "Delhi FC",
+   "city": "Delhi",
+   "league": "ind2"
+  },
+  {
+   "name": "Gokulam Kerala FC",
+   "city": "Kozhikode",
+   "league": "ind2"
+  },
+  {
+   "name": "Namdhari FC",
+   "city": "Ludhiana",
+   "league": "ind2"
+  },
+  {
+   "name": "Rajasthan United FC",
+   "city": "Jaipur",
+   "league": "ind2"
+  },
+  {
+   "name": "Real Kashmir FC",
+   "city": "Srinagar",
+   "league": "ind2"
+  },
+  {
+   "name": "Shillong Lajong FC",
+   "city": "Shillong",
+   "league": "ind2"
+  },
+  {
+   "name": "Bohemians",
+   "city": "Dublin",
+   "league": "irl1"
+  },
+  {
+   "name": "Derry City",
+   "city": "Derry",
+   "league": "irl1"
+  },
+  {
+   "name": "Galway United",
+   "city": "Galway",
+   "league": "irl1"
+  },
+  {
+   "name": "Shamrock Rovers",
+   "city": "Dublin",
+   "league": "irl1"
+  },
+  {
+   "name": "Shelbourne",
+   "city": "Dublin",
+   "league": "irl1"
+  },
+  {
+   "name": "Sligo Rovers",
+   "city": "Sligo",
+   "league": "irl1"
+  },
+  {
+   "name": "St Patrick's Athletic",
+   "city": "Dublin",
+   "league": "irl1"
+  },
+  {
+   "name": "Waterford FC",
+   "city": "Waterford",
+   "league": "irl1"
+  },
+  {
+   "name": "Aluminium Arak FC",
+   "city": "Arak",
+   "league": "irn1"
+  },
+  {
+   "name": "Chadormalou Ardakan SC",
+   "city": "Yazd",
+   "league": "irn1"
+  },
+  {
+   "name": "Esteghlal FC",
+   "city": "Tehran",
+   "league": "irn1"
+  },
+  {
+   "name": "Esteghlal Khuzestan FC",
+   "city": "Ahvaz",
+   "league": "irn1"
+  },
+  {
+   "name": "Foolad FC",
+   "city": "Ahvaz",
+   "league": "irn1"
+  },
+  {
+   "name": "Gol Gohar Sirjan FC",
+   "city": "Sirjan",
+   "league": "irn1"
+  },
+  {
+   "name": "Havadar SC",
+   "city": "Tehran",
+   "league": "irn1"
+  },
+  {
+   "name": "Kheybar Khorramabad FC",
+   "city": "Khorramabad",
+   "league": "irn1"
+  },
+  {
+   "name": "Malavan FC",
+   "city": "Bandar Anzali",
+   "league": "irn1"
+  },
+  {
+   "name": "Mes Rafsanjan FC",
+   "city": "Rafsanjan",
+   "league": "irn1"
+  },
+  {
+   "name": "Nassaji Mazandaran FC",
+   "city": "Qaem Shahr",
+   "league": "irn1"
+  },
+  {
+   "name": "Persepolis FC",
+   "city": "Tehran",
+   "league": "irn1"
+  },
+  {
+   "name": "Sepahan SC",
+   "city": "Isfahan",
+   "league": "irn1"
+  },
+  {
+   "name": "Shams Azar Qazvin FC",
+   "city": "Qazvin",
+   "league": "irn1"
+  },
+  {
+   "name": "Tractor SC",
+   "city": "Tabriz",
+   "league": "irn1"
+  },
+  {
+   "name": "Zob Ahan FC",
+   "city": "Isfahan",
+   "league": "irn1"
+  },
+  {
+   "name": "Fajr Sepasi Shiraz FC",
+   "city": "Shiraz",
+   "league": "irn2"
+  },
+  {
+   "name": "Naft Masjed Soleyman FC",
+   "city": "Masjed Soleyman",
+   "league": "irn2"
+  },
+  {
+   "name": "Pars Jonoubi Jam FC",
+   "city": "Jam",
+   "league": "irn2"
+  },
+  {
+   "name": "Paykan FC",
+   "city": "Tehran",
+   "league": "irn2"
+  },
+  {
+   "name": "Saipa FC",
+   "city": "Tehran",
+   "league": "irn2"
+  },
+  {
+   "name": "Al-Minaa SC",
+   "city": "Basra",
+   "league": "irq1"
+  },
+  {
+   "name": "Al-Najaf FC",
+   "city": "Najaf",
+   "league": "irq1"
+  },
+  {
+   "name": "Al-Quwa Al-Jawiya",
+   "city": "Baghdad",
+   "league": "irq1"
+  },
+  {
+   "name": "Al-Shorta SC",
+   "city": "Baghdad",
+   "league": "irq1"
+  },
+  {
+   "name": "Al-Talaba SC",
+   "city": "Baghdad",
+   "league": "irq1"
+  },
+  {
+   "name": "Al-Zawraa SC",
+   "city": "Baghdad",
+   "league": "irq1"
+  },
+  {
+   "name": "Duhok SC",
+   "city": "Duhok",
+   "league": "irq1"
+  },
+  {
+   "name": "Erbil SC",
+   "city": "Erbil",
+   "league": "irq1"
+  },
+  {
+   "name": "Naft Al-Wasat SC",
+   "city": "Najaf",
+   "league": "irq1"
+  },
+  {
+   "name": "Zakho SC",
+   "city": "Zakho",
+   "league": "irq1"
+  },
+  {
+   "name": "Breidablik",
+   "city": "Kopavogur",
+   "league": "isl1"
+  },
+  {
+   "name": "FH Hafnarfjordur",
+   "city": "Hafnarfjordur",
+   "league": "isl1"
+  },
+  {
+   "name": "Fram Reykjavik",
+   "city": "Reykjavik",
+   "league": "isl1"
+  },
+  {
+   "name": "KA Akureyri",
+   "city": "Akureyri",
+   "league": "isl1"
+  },
+  {
+   "name": "KR Reykjavik",
+   "city": "Reykjavik",
+   "league": "isl1"
+  },
+  {
+   "name": "Stjarnan",
+   "city": "Gardabaer",
+   "league": "isl1"
+  },
+  {
+   "name": "Valur",
+   "city": "Reykjavik",
+   "league": "isl1"
+  },
+  {
+   "name": "Vikingur Reykjavik",
+   "city": "Reykjavik",
+   "league": "isl1"
+  },
+  {
+   "name": "Arnett Gardens",
+   "city": "Kingston",
+   "league": "jam1"
+  },
+  {
+   "name": "Cavalier",
+   "city": "Kingston",
+   "league": "jam1"
+  },
+  {
+   "name": "Dunbeholden",
+   "city": "Portmore",
+   "league": "jam1"
+  },
+  {
+   "name": "Harbour View",
+   "city": "Kingston",
+   "league": "jam1"
+  },
+  {
+   "name": "Humble Lions",
+   "city": "May Pen",
+   "league": "jam1"
+  },
+  {
+   "name": "Molynes United",
+   "city": "Kingston",
+   "league": "jam1"
+  },
+  {
+   "name": "Montego Bay United",
+   "city": "Montego Bay",
+   "league": "jam1"
+  },
+  {
+   "name": "Mount Pleasant",
+   "city": "Runaway Bay",
+   "league": "jam1"
+  },
+  {
+   "name": "Portmore United",
+   "city": "Portmore",
+   "league": "jam1"
+  },
+  {
+   "name": "Tivoli Gardens",
+   "city": "Kingston",
+   "league": "jam1"
+  },
+  {
+   "name": "Vere United",
+   "city": "Hayes",
+   "league": "jam1"
+  },
+  {
+   "name": "Waterhouse",
+   "city": "Kingston",
+   "league": "jam1"
+  },
+  {
+   "name": "Al-Faisaly SC",
+   "city": "Amman",
+   "league": "jor1"
+  },
+  {
+   "name": "Al-Hussein SC",
+   "city": "Irbid",
+   "league": "jor1"
+  },
+  {
+   "name": "Al-Ramtha SC",
+   "city": "Ramtha",
+   "league": "jor1"
+  },
+  {
+   "name": "Al-Salt SC",
+   "city": "As-Salt",
+   "league": "jor1"
+  },
+  {
+   "name": "Al-Wehdat SC",
+   "city": "Amman",
+   "league": "jor1"
+  },
+  {
+   "name": "Shabab Al-Ordon",
+   "city": "Amman",
+   "league": "jor1"
+  },
+  {
+   "name": "Albirex Niigata",
+   "city": "Niigata",
+   "league": "jpn1"
+  },
+  {
+   "name": "Avispa Fukuoka",
+   "city": "Fukuoka",
+   "league": "jpn1"
+  },
+  {
+   "name": "Cerezo Osaka",
+   "city": "Osaka",
+   "league": "jpn1"
+  },
+  {
+   "name": "FC Machida Zelvia",
+   "city": "Machida",
+   "league": "jpn1"
+  },
+  {
+   "name": "FC Tokyo",
+   "city": "Tokyo",
+   "league": "jpn1"
+  },
+  {
+   "name": "Fagiano Okayama",
+   "city": "Okayama",
+   "league": "jpn1"
+  },
+  {
+   "name": "Gamba Osaka",
+   "city": "Osaka",
+   "league": "jpn1"
+  },
+  {
+   "name": "Kashima Antlers",
+   "city": "Kashima",
+   "league": "jpn1"
+  },
+  {
+   "name": "Kashiwa Reysol",
+   "city": "Kashiwa",
+   "league": "jpn1"
+  },
+  {
+   "name": "Kawasaki Frontale",
+   "city": "Kawasaki",
+   "league": "jpn1"
+  },
+  {
+   "name": "Kyoto Sanga FC",
+   "city": "Kyoto",
+   "league": "jpn1"
+  },
+  {
+   "name": "Nagoya Grampus",
+   "city": "Nagoya",
+   "league": "jpn1"
+  },
+  {
+   "name": "Sanfrecce Hiroshima",
+   "city": "Hiroshima",
+   "league": "jpn1"
+  },
+  {
+   "name": "Shimizu S-Pulse",
+   "city": "Shizuoka",
+   "league": "jpn1"
+  },
+  {
+   "name": "Shonan Bellmare",
+   "city": "Hiratsuka",
+   "league": "jpn1"
+  },
+  {
+   "name": "Tokyo Verdy",
+   "city": "Tokyo",
+   "league": "jpn1"
+  },
+  {
+   "name": "Urawa Red Diamonds",
+   "city": "Saitama",
+   "league": "jpn1"
+  },
+  {
+   "name": "Vissel Kobe",
+   "city": "Kobe",
+   "league": "jpn1"
+  },
+  {
+   "name": "Yokohama F. Marinos",
+   "city": "Yokohama",
+   "league": "jpn1"
+  },
+  {
+   "name": "Yokohama FC",
+   "city": "Yokohama",
+   "league": "jpn1"
+  },
+  {
+   "name": "Blaublitz Akita",
+   "city": "Akita",
+   "league": "jpn2"
+  },
+  {
+   "name": "Hokkaido Consadole Sapporo",
+   "city": "Sapporo",
+   "league": "jpn2"
+  },
+  {
+   "name": "Iwaki FC",
+   "city": "Iwaki",
+   "league": "jpn2"
+  },
+  {
+   "name": "JEF United Chiba",
+   "city": "Chiba",
+   "league": "jpn2"
+  },
+  {
+   "name": "Jubilo Iwata",
+   "city": "Iwata",
+   "league": "jpn2"
+  },
+  {
+   "name": "Mito HollyHock",
+   "city": "Mito",
+   "league": "jpn2"
+  },
+  {
+   "name": "Montedio Yamagata",
+   "city": "Yamagata",
+   "league": "jpn2"
+  },
+  {
+   "name": "Oita Trinita",
+   "city": "Oita",
+   "league": "jpn2"
+  },
+  {
+   "name": "Sagan Tosu",
+   "city": "Tosu",
+   "league": "jpn2"
+  },
+  {
+   "name": "Tokushima Vortis",
+   "city": "Tokushima",
+   "league": "jpn2"
+  },
+  {
+   "name": "Vegalta Sendai",
+   "city": "Sendai",
+   "league": "jpn2"
+  },
+  {
+   "name": "Ventforet Kofu",
+   "city": "Kofu",
+   "league": "jpn2"
+  },
+  {
+   "name": "Azul Claro Numazu",
+   "city": "Numazu",
+   "league": "jpn3"
+  },
+  {
+   "name": "FC Gifu",
+   "city": "Gifu",
+   "league": "jpn3"
+  },
+  {
+   "name": "FC Imabari",
+   "city": "Imabari",
+   "league": "jpn3"
+  },
+  {
+   "name": "FC Ryukyu",
+   "city": "Okinawa",
+   "league": "jpn3"
+  },
+  {
+   "name": "Kataller Toyama",
+   "city": "Toyama",
+   "league": "jpn3"
+  },
+  {
+   "name": "Matsumoto Yamaga FC",
+   "city": "Matsumoto",
+   "league": "jpn3"
+  },
+  {
+   "name": "Elimai Semey",
+   "city": "Semey",
+   "league": "kaz1"
+  },
+  {
+   "name": "FC Aktobe",
+   "city": "Aktobe",
+   "league": "kaz1"
+  },
+  {
+   "name": "FC Astana",
+   "city": "Astana",
+   "league": "kaz1"
+  },
+  {
+   "name": "FC Atyrau",
+   "city": "Atyrau",
+   "league": "kaz1"
+  },
+  {
+   "name": "Kairat Almaty",
+   "city": "Almaty",
+   "league": "kaz1"
+  },
+  {
+   "name": "Ordabasy Shymkent",
+   "city": "Shymkent",
+   "league": "kaz1"
+  },
+  {
+   "name": "Tobol Kostanay",
+   "city": "Kostanay",
+   "league": "kaz1"
+  },
+  {
+   "name": "Zhetysu Taldykorgan",
+   "city": "Taldykorgan",
+   "league": "kaz1"
+  },
+  {
+   "name": "AFC Leopards",
+   "city": "Nairobi",
+   "league": "ken1"
+  },
+  {
+   "name": "Bandari",
+   "city": "Mombasa",
+   "league": "ken1"
+  },
+  {
+   "name": "Bidco United",
+   "city": "Thika",
+   "league": "ken1"
+  },
+  {
+   "name": "Gor Mahia",
+   "city": "Nairobi",
+   "league": "ken1"
+  },
+  {
+   "name": "KCB",
+   "city": "Nairobi",
+   "league": "ken1"
+  },
+  {
+   "name": "Kakamega Homeboyz",
+   "city": "Kakamega",
+   "league": "ken1"
+  },
+  {
+   "name": "Kenya Police",
+   "city": "Nairobi",
+   "league": "ken1"
+  },
+  {
+   "name": "Murang'a Seal",
+   "city": "Murang'a",
+   "league": "ken1"
+  },
+  {
+   "name": "Posta Rangers",
+   "city": "Nairobi",
+   "league": "ken1"
+  },
+  {
+   "name": "Shabana",
+   "city": "Kisii",
+   "league": "ken1"
+  },
+  {
+   "name": "Sofapaka",
+   "city": "Nairobi",
+   "league": "ken1"
+  },
+  {
+   "name": "Tusker",
+   "city": "Nairobi",
+   "league": "ken1"
+  },
+  {
+   "name": "Abdysh-Ata Kant",
+   "city": "Kant",
+   "league": "kgz1"
+  },
+  {
+   "name": "Alay Osh",
+   "city": "Osh",
+   "league": "kgz1"
+  },
+  {
+   "name": "Dordoi Bishkek",
+   "city": "Bishkek",
+   "league": "kgz1"
+  },
+  {
+   "name": "Muras United",
+   "city": "Jalal-Abad",
+   "league": "kgz1"
+  },
+  {
+   "name": "Neftchi Kochkor-Ata",
+   "city": "Kochkor-Ata",
+   "league": "kgz1"
+  },
+  {
+   "name": "Angkor Tiger FC",
+   "city": "Siem Reap",
+   "league": "khm1"
+  },
+  {
+   "name": "Boeung Ket FC",
+   "city": "Phnom Penh",
+   "league": "khm1"
+  },
+  {
+   "name": "Nagaworld FC",
+   "city": "Phnom Penh",
+   "league": "khm1"
+  },
+  {
+   "name": "Phnom Penh Crown FC",
+   "city": "Phnom Penh",
+   "league": "khm1"
+  },
+  {
+   "name": "Preah Khan Reach Svay Rieng FC",
+   "city": "Svay Rieng",
+   "league": "khm1"
+  },
+  {
+   "name": "Visakha FC",
+   "city": "Phnom Penh",
+   "league": "khm1"
+  },
+  {
+   "name": "Daegu FC",
+   "city": "Daegu",
+   "league": "kor1"
+  },
+  {
+   "name": "Daejeon Hana Citizen",
+   "city": "Daejeon",
+   "league": "kor1"
+  },
+  {
+   "name": "FC Anyang",
+   "city": "Anyang",
+   "league": "kor1"
+  },
+  {
+   "name": "FC Seoul",
+   "city": "Seoul",
+   "league": "kor1"
+  },
+  {
+   "name": "Gangwon FC",
+   "city": "Chuncheon",
+   "league": "kor1"
+  },
+  {
+   "name": "Gimcheon Sangmu FC",
+   "city": "Gimcheon",
+   "league": "kor1"
+  },
+  {
+   "name": "Gwangju FC",
+   "city": "Gwangju",
+   "league": "kor1"
+  },
+  {
+   "name": "Jeju SK FC",
+   "city": "Seogwipo",
+   "league": "kor1"
+  },
+  {
+   "name": "Jeonbuk Hyundai Motors",
+   "city": "Jeonju",
+   "league": "kor1"
+  },
+  {
+   "name": "Pohang Steelers",
+   "city": "Pohang",
+   "league": "kor1"
+  },
+  {
+   "name": "Suwon FC",
+   "city": "Suwon",
+   "league": "kor1"
+  },
+  {
+   "name": "Ulsan HD FC",
+   "city": "Ulsan",
+   "league": "kor1"
+  },
+  {
+   "name": "Bucheon FC 1995",
+   "city": "Bucheon",
+   "league": "kor2"
+  },
+  {
+   "name": "Busan IPark",
+   "city": "Busan",
+   "league": "kor2"
+  },
+  {
+   "name": "Cheonan City FC",
+   "city": "Cheonan",
+   "league": "kor2"
+  },
+  {
+   "name": "Chungnam Asan FC",
+   "city": "Asan",
+   "league": "kor2"
+  },
+  {
+   "name": "Hwaseong FC",
+   "city": "Hwaseong",
+   "league": "kor2"
+  },
+  {
+   "name": "Incheon United",
+   "city": "Incheon",
+   "league": "kor2"
+  },
+  {
+   "name": "Jeonnam Dragons",
+   "city": "Gwangyang",
+   "league": "kor2"
+  },
+  {
+   "name": "Seongnam FC",
+   "city": "Seongnam",
+   "league": "kor2"
+  },
+  {
+   "name": "Seoul E-Land FC",
+   "city": "Seoul",
+   "league": "kor2"
+  },
+  {
+   "name": "Suwon Samsung Bluewings",
+   "city": "Suwon",
+   "league": "kor2"
+  },
+  {
+   "name": "FC Ballkani",
+   "city": "Suhareke",
+   "league": "kos1"
+  },
+  {
+   "name": "FC Drita",
+   "city": "Gjilan",
+   "league": "kos1"
+  },
+  {
+   "name": "FC Malisheva",
+   "city": "Malisheva",
+   "league": "kos1"
+  },
+  {
+   "name": "FC Prishtina",
+   "city": "Pristina",
+   "league": "kos1"
+  },
+  {
+   "name": "KF Dukagjini",
+   "city": "Kline",
+   "league": "kos1"
+  },
+  {
+   "name": "KF Feronikeli",
+   "city": "Drenas",
+   "league": "kos1"
+  },
+  {
+   "name": "KF Llapi",
+   "city": "Podujeve",
+   "league": "kos1"
+  },
+  {
+   "name": "SC Gjilani",
+   "city": "Gjilan",
+   "league": "kos1"
+  },
+  {
+   "name": "Al-Arabi SC",
+   "city": "Kuwait City",
+   "league": "kwt1"
+  },
+  {
+   "name": "Al-Fahaheel SC",
+   "city": "Fahaheel",
+   "league": "kwt1"
+  },
+  {
+   "name": "Al-Qadsia SC",
+   "city": "Kuwait City",
+   "league": "kwt1"
+  },
+  {
+   "name": "Al-Salmiya SC",
+   "city": "Salmiya",
+   "league": "kwt1"
+  },
+  {
+   "name": "Kazma SC",
+   "city": "Kuwait City",
+   "league": "kwt1"
+  },
+  {
+   "name": "Kuwait SC",
+   "city": "Kuwait City",
+   "league": "kwt1"
+  },
+  {
+   "name": "Ezra FC",
+   "city": "Vientiane",
+   "league": "lao1"
+  },
+  {
+   "name": "Luang Prabang FC",
+   "city": "Luang Prabang",
+   "league": "lao1"
+  },
+  {
+   "name": "Master 7 FC",
+   "city": "Vientiane",
+   "league": "lao1"
+  },
+  {
+   "name": "Young Elephants FC",
+   "city": "Vientiane",
+   "league": "lao1"
+  },
+  {
+   "name": "Al-Ahed FC",
+   "city": "Beirut",
+   "league": "lbn1"
+  },
+  {
+   "name": "Al-Ansar FC",
+   "city": "Beirut",
+   "league": "lbn1"
+  },
+  {
+   "name": "Nejmeh SC",
+   "city": "Beirut",
+   "league": "lbn1"
+  },
+  {
+   "name": "Safa SC",
+   "city": "Beirut",
+   "league": "lbn1"
+  },
+  {
+   "name": "Shabab Al-Sahel",
+   "city": "Beirut",
+   "league": "lbn1"
+  },
+  {
+   "name": "Tadamon Sour SC",
+   "city": "Tyre",
+   "league": "lbn1"
+  },
+  {
+   "name": "Barrack Young Controllers",
+   "city": "Monrovia",
+   "league": "lbr1"
+  },
+  {
+   "name": "FC Bea Mountain",
+   "city": "Tubmanburg",
+   "league": "lbr1"
+  },
+  {
+   "name": "Global Pharma",
+   "city": "Monrovia",
+   "league": "lbr1"
+  },
+  {
+   "name": "Heaven Eleven",
+   "city": "Monrovia",
+   "league": "lbr1"
+  },
+  {
+   "name": "Invincible Eleven",
+   "city": "Monrovia",
+   "league": "lbr1"
+  },
+  {
+   "name": "LISCR",
+   "city": "Monrovia",
+   "league": "lbr1"
+  },
+  {
+   "name": "LPRC Oilers",
+   "city": "Monrovia",
+   "league": "lbr1"
+  },
+  {
+   "name": "Mighty Barrolle",
+   "city": "Monrovia",
+   "league": "lbr1"
+  },
+  {
+   "name": "Paynesville FC",
+   "city": "Paynesville",
+   "league": "lbr1"
+  },
+  {
+   "name": "Watanga",
+   "city": "Monrovia",
+   "league": "lbr1"
+  },
+  {
+   "name": "Abu Salim",
+   "city": "Tripoli",
+   "league": "lby1"
+  },
+  {
+   "name": "Al-Ahly Benghazi",
+   "city": "Benghazi",
+   "league": "lby1"
+  },
+  {
+   "name": "Al-Ahly Tripoli",
+   "city": "Tripoli",
+   "league": "lby1"
+  },
+  {
+   "name": "Al-Akhdar",
+   "city": "Bayda",
+   "league": "lby1"
+  },
+  {
+   "name": "Al-Hilal Benghazi",
+   "city": "Benghazi",
+   "league": "lby1"
+  },
+  {
+   "name": "Al-Ittihad Tripoli",
+   "city": "Tripoli",
+   "league": "lby1"
+  },
+  {
+   "name": "Al-Madina",
+   "city": "Tripoli",
+   "league": "lby1"
+  },
+  {
+   "name": "Al-Nasr Benghazi",
+   "city": "Benghazi",
+   "league": "lby1"
+  },
+  {
+   "name": "Al-Sadaqa",
+   "city": "Shahhat",
+   "league": "lby1"
+  },
+  {
+   "name": "Asswehly",
+   "city": "Misrata",
+   "league": "lby1"
+  },
+  {
+   "name": "Bantu",
+   "city": "Mafeteng",
+   "league": "les1"
+  },
+  {
+   "name": "CCX",
+   "city": "Hlotse",
+   "league": "les1"
+  },
+  {
+   "name": "LCS",
+   "city": "Maseru",
+   "league": "les1"
+  },
+  {
+   "name": "LDF",
+   "city": "Maseru",
+   "league": "les1"
+  },
+  {
+   "name": "LMPS",
+   "city": "Maseru",
+   "league": "les1"
+  },
+  {
+   "name": "Lijabatho",
+   "city": "Morija",
+   "league": "les1"
+  },
+  {
+   "name": "Linare",
+   "city": "Leribe",
+   "league": "les1"
+  },
+  {
+   "name": "Lioli",
+   "city": "Teyateyaneng",
+   "league": "les1"
+  },
+  {
+   "name": "Machokha",
+   "city": "Maseru",
+   "league": "les1"
+  },
+  {
+   "name": "Matlama",
+   "city": "Maseru",
+   "league": "les1"
+  },
+  {
+   "name": "Blue Star SC",
+   "city": "Kalutara",
+   "league": "lka1"
+  },
+  {
+   "name": "Colombo FC",
+   "city": "Colombo",
+   "league": "lka1"
+  },
+  {
+   "name": "Defenders FC",
+   "city": "Colombo",
+   "league": "lka1"
+  },
+  {
+   "name": "Java Lane SC",
+   "city": "Colombo",
+   "league": "lka1"
+  },
+  {
+   "name": "Renown SC",
+   "city": "Colombo",
+   "league": "lka1"
+  },
+  {
+   "name": "DFK Dainava",
+   "city": "Alytus",
+   "league": "ltu1"
+  },
+  {
+   "name": "FA Siauliai",
+   "city": "Siauliai",
+   "league": "ltu1"
+  },
+  {
+   "name": "FC Hegelmann",
+   "city": "Kaunas",
+   "league": "ltu1"
+  },
+  {
+   "name": "FK Banga",
+   "city": "Gargzdai",
+   "league": "ltu1"
+  },
+  {
+   "name": "FK Panevezys",
+   "city": "Panevezys",
+   "league": "ltu1"
+  },
+  {
+   "name": "FK Suduva",
+   "city": "Marijampole",
+   "league": "ltu1"
+  },
+  {
+   "name": "Kauno Zalgiris",
+   "city": "Kaunas",
+   "league": "ltu1"
+  },
+  {
+   "name": "Zalgiris Vilnius",
+   "city": "Vilnius",
+   "league": "ltu1"
+  },
+  {
+   "name": "F91 Dudelange",
+   "city": "Dudelange",
+   "league": "lux1"
+  },
+  {
+   "name": "FC Differdange 03",
+   "city": "Differdange",
+   "league": "lux1"
+  },
+  {
+   "name": "FC Mondercange",
+   "city": "Mondercange",
+   "league": "lux1"
+  },
+  {
+   "name": "Jeunesse Esch",
+   "city": "Esch-sur-Alzette",
+   "league": "lux1"
+  },
+  {
+   "name": "Progres Niederkorn",
+   "city": "Niederkorn",
+   "league": "lux1"
+  },
+  {
+   "name": "Racing Union Luxembourg",
+   "city": "Luxembourg City",
+   "league": "lux1"
+  },
+  {
+   "name": "Swift Hesperange",
+   "city": "Hesperange",
+   "league": "lux1"
+  },
+  {
+   "name": "UNA Strassen",
+   "city": "Strassen",
+   "league": "lux1"
+  },
+  {
+   "name": "BFC Daugavpils",
+   "city": "Daugavpils",
+   "league": "lva1"
+  },
+  {
+   "name": "FK Auda",
+   "city": "Kekava",
+   "league": "lva1"
+  },
+  {
+   "name": "FK Liepaja",
+   "city": "Liepaja",
+   "league": "lva1"
+  },
+  {
+   "name": "FK Tukums 2000",
+   "city": "Tukums",
+   "league": "lva1"
+  },
+  {
+   "name": "FS Jelgava",
+   "city": "Jelgava",
+   "league": "lva1"
+  },
+  {
+   "name": "RFS",
+   "city": "Riga",
+   "league": "lva1"
+  },
+  {
+   "name": "Riga FC",
+   "city": "Riga",
+   "league": "lva1"
+  },
+  {
+   "name": "Valmiera FC",
+   "city": "Valmiera",
+   "league": "lva1"
+  },
+  {
+   "name": "Benfica de Macau",
+   "city": "Macau",
+   "league": "mac1"
+  },
+  {
+   "name": "Chao Pak Kei",
+   "city": "Macau",
+   "league": "mac1"
+  },
+  {
+   "name": "Cheng Fung FC",
+   "city": "Macau",
+   "league": "mac1"
+  },
+  {
+   "name": "Sporting Clube de Macau",
+   "city": "Macau",
+   "league": "mac1"
+  },
+  {
+   "name": "Johor Darul Ta'zim",
+   "city": "Johor Bahru",
+   "league": "mas1"
+  },
+  {
+   "name": "Kedah Darul Aman",
+   "city": "Alor Setar",
+   "league": "mas1"
+  },
+  {
+   "name": "Kelantan Darul Naim FC",
+   "city": "Kota Bharu",
+   "league": "mas1"
+  },
+  {
+   "name": "Kuala Lumpur City",
+   "city": "Kuala Lumpur",
+   "league": "mas1"
+  },
+  {
+   "name": "Kuching City FC",
+   "city": "Kuching",
+   "league": "mas1"
+  },
+  {
+   "name": "Negeri Sembilan FC",
+   "city": "Seremban",
+   "league": "mas1"
+  },
+  {
+   "name": "PDRM FC",
+   "city": "Selayang",
+   "league": "mas1"
+  },
+  {
+   "name": "Penang FC",
+   "city": "George Town",
+   "league": "mas1"
+  },
+  {
+   "name": "Perak FC",
+   "city": "Ipoh",
+   "league": "mas1"
+  },
+  {
+   "name": "Sabah FC",
+   "city": "Kota Kinabalu",
+   "league": "mas1"
+  },
+  {
+   "name": "Selangor FC",
+   "city": "Petaling Jaya",
+   "league": "mas1"
+  },
+  {
+   "name": "Sri Pahang FC",
+   "city": "Kuantan",
+   "league": "mas1"
+  },
+  {
+   "name": "Terengganu FC",
+   "city": "Kuala Terengganu",
+   "league": "mas1"
+  },
+  {
+   "name": "Dacia Buiucani",
+   "city": "Chisinau",
+   "league": "mda1"
+  },
+  {
+   "name": "FC Balti",
+   "city": "Balti",
+   "league": "mda1"
+  },
+  {
+   "name": "Milsami Orhei",
+   "city": "Orhei",
+   "league": "mda1"
+  },
+  {
+   "name": "Petrocub Hincesti",
+   "city": "Hincesti",
+   "league": "mda1"
+  },
+  {
+   "name": "Sheriff Tiraspol",
+   "city": "Tiraspol",
+   "league": "mda1"
+  },
+  {
+   "name": "Zimbru Chisinau",
+   "city": "Chisinau",
+   "league": "mda1"
+  },
+  {
+   "name": "Buru Sports Club",
+   "city": "Male",
+   "league": "mdv1"
+  },
+  {
+   "name": "Club Eagles",
+   "city": "Male",
+   "league": "mdv1"
+  },
+  {
+   "name": "Maziya Sports & Recreation Club",
+   "city": "Male",
+   "league": "mdv1"
+  },
+  {
+   "name": "TC Sports Club",
+   "city": "Male",
+   "league": "mdv1"
+  },
+  {
+   "name": "Alebrijes de Oaxaca",
+   "city": "Oaxaca",
+   "league": "mex2"
+  },
+  {
+   "name": "Atlante",
+   "city": "Mexico City",
+   "league": "mex2"
+  },
+  {
+   "name": "Atlético Morelia",
+   "city": "Morelia",
+   "league": "mex2"
+  },
+  {
+   "name": "Cancún FC",
+   "city": "Cancún",
+   "league": "mex2"
+  },
+  {
+   "name": "Celaya",
+   "city": "Celaya",
+   "league": "mex2"
+  },
+  {
+   "name": "Correcaminos",
+   "city": "Ciudad Victoria",
+   "league": "mex2"
+  },
+  {
+   "name": "Coyotes de Tlaxcala",
+   "city": "Tlaxcala",
+   "league": "mex2"
+  },
+  {
+   "name": "Dorados",
+   "city": "Culiacán",
+   "league": "mex2"
+  },
+  {
+   "name": "Leones Negros",
+   "city": "Guadalajara",
+   "league": "mex2"
+  },
+  {
+   "name": "Mineros de Zacatecas",
+   "city": "Zacatecas",
+   "league": "mex2"
+  },
+  {
+   "name": "Tepatitlán",
+   "city": "Tepatitlán de Morelos",
+   "league": "mex2"
+  },
+  {
+   "name": "Venados",
+   "city": "Mérida",
+   "league": "mex2"
+  },
+  {
+   "name": "Akademija Pandev",
+   "city": "Strumica",
+   "league": "mkd1"
+  },
+  {
+   "name": "FC Struga",
+   "city": "Struga",
+   "league": "mkd1"
+  },
+  {
+   "name": "FK Pelister",
+   "city": "Bitola",
+   "league": "mkd1"
+  },
+  {
+   "name": "FK Rabotnicki",
+   "city": "Skopje",
+   "league": "mkd1"
+  },
+  {
+   "name": "FK Sileks",
+   "city": "Kratovo",
+   "league": "mkd1"
+  },
+  {
+   "name": "FK Vardar",
+   "city": "Skopje",
+   "league": "mkd1"
+  },
+  {
+   "name": "KF Shkendija",
+   "city": "Tetovo",
+   "league": "mkd1"
+  },
+  {
+   "name": "KF Shkupi",
+   "city": "Skopje",
+   "league": "mkd1"
+  },
+  {
+   "name": "AS Black Stars",
+   "city": "Bamako",
+   "league": "mli1"
+  },
+  {
+   "name": "AS Police",
+   "city": "Bamako",
+   "league": "mli1"
+  },
+  {
+   "name": "AS Real Bamako",
+   "city": "Bamako",
+   "league": "mli1"
+  },
+  {
+   "name": "Binga FC",
+   "city": "Bamako",
+   "league": "mli1"
+  },
+  {
+   "name": "CO Bamako",
+   "city": "Bamako",
+   "league": "mli1"
+  },
+  {
+   "name": "Djoliba AC",
+   "city": "Bamako",
+   "league": "mli1"
+  },
+  {
+   "name": "Onze Créateurs",
+   "city": "Bamako",
+   "league": "mli1"
+  },
+  {
+   "name": "Stade Malien",
+   "city": "Bamako",
+   "league": "mli1"
+  },
+  {
+   "name": "USFAS Bamako",
+   "city": "Bamako",
+   "league": "mli1"
+  },
+  {
+   "name": "Yeelen Olympique",
+   "city": "Bamako",
+   "league": "mli1"
+  },
+  {
+   "name": "Birkirkara FC",
+   "city": "Birkirkara",
+   "league": "mlt1"
+  },
+  {
+   "name": "Floriana FC",
+   "city": "Floriana",
+   "league": "mlt1"
+  },
+  {
+   "name": "Gzira United",
+   "city": "Gzira",
+   "league": "mlt1"
+  },
+  {
+   "name": "Hamrun Spartans",
+   "city": "Hamrun",
+   "league": "mlt1"
+  },
+  {
+   "name": "Hibernians FC",
+   "city": "Paola",
+   "league": "mlt1"
+  },
+  {
+   "name": "Marsaxlokk FC",
+   "city": "Marsaxlokk",
+   "league": "mlt1"
+  },
+  {
+   "name": "Sliema Wanderers",
+   "city": "Sliema",
+   "league": "mlt1"
+  },
+  {
+   "name": "Valletta FC",
+   "city": "Valletta",
+   "league": "mlt1"
+  },
+  {
+   "name": "Ayeyawady United",
+   "city": "Pathein",
+   "league": "mmr1"
+  },
+  {
+   "name": "Hanthawaddy United",
+   "city": "Bago",
+   "league": "mmr1"
+  },
+  {
+   "name": "ISPE FC",
+   "city": "Mandalay",
+   "league": "mmr1"
+  },
+  {
+   "name": "Rakhine United FC",
+   "city": "Sittwe",
+   "league": "mmr1"
+  },
+  {
+   "name": "Shan United FC",
+   "city": "Taunggyi",
+   "league": "mmr1"
+  },
+  {
+   "name": "Yangon United FC",
+   "city": "Yangon",
+   "league": "mmr1"
+  },
+  {
+   "name": "Arsenal Tivat",
+   "city": "Tivat",
+   "league": "mne1"
+  },
+  {
+   "name": "Buducnost Podgorica",
+   "city": "Podgorica",
+   "league": "mne1"
+  },
+  {
+   "name": "FK Bokelj",
+   "city": "Kotor",
+   "league": "mne1"
+  },
+  {
+   "name": "FK Decic",
+   "city": "Tuzi",
+   "league": "mne1"
+  },
+  {
+   "name": "FK Mornar",
+   "city": "Bar",
+   "league": "mne1"
+  },
+  {
+   "name": "Jedinstvo Bijelo Polje",
+   "city": "Bijelo Polje",
+   "league": "mne1"
+  },
+  {
+   "name": "OFK Petrovac",
+   "city": "Petrovac",
+   "league": "mne1"
+  },
+  {
+   "name": "Sutjeska Niksic",
+   "city": "Niksic",
+   "league": "mne1"
+  },
+  {
+   "name": "Athletic 220 FC",
+   "city": "Ulaanbaatar",
+   "league": "mng1"
+  },
+  {
+   "name": "Deren FC",
+   "city": "Ulaanbaatar",
+   "league": "mng1"
+  },
+  {
+   "name": "Khangarid FC",
+   "city": "Erdenet",
+   "league": "mng1"
+  },
+  {
+   "name": "SP Falcons FC",
+   "city": "Ulaanbaatar",
+   "league": "mng1"
+  },
+  {
+   "name": "Ulaanbaatar City FC",
+   "city": "Ulaanbaatar",
+   "league": "mng1"
+  },
+  {
+   "name": "Baía de Pemba",
+   "city": "Pemba",
+   "league": "moz1"
+  },
+  {
+   "name": "Black Bulls",
+   "city": "Matola",
+   "league": "moz1"
+  },
+  {
+   "name": "Costa do Sol",
+   "city": "Maputo",
+   "league": "moz1"
+  },
+  {
+   "name": "Desportivo de Nacala",
+   "city": "Nacala",
+   "league": "moz1"
+  },
+  {
+   "name": "Ferroviário da Beira",
+   "city": "Beira",
+   "league": "moz1"
+  },
+  {
+   "name": "Ferroviário de Maputo",
+   "city": "Maputo",
+   "league": "moz1"
+  },
+  {
+   "name": "Ferroviário de Nampula",
+   "city": "Nampula",
+   "league": "moz1"
+  },
+  {
+   "name": "Liga Desportiva de Maputo",
+   "city": "Maputo",
+   "league": "moz1"
+  },
+  {
+   "name": "Textáfrica",
+   "city": "Chimoio",
+   "league": "moz1"
+  },
+  {
+   "name": "UD Songo",
+   "city": "Songo",
+   "league": "moz1"
+  },
+  {
+   "name": "AS Garde Nationale",
+   "city": "Nouakchott",
+   "league": "mrt1"
+  },
+  {
+   "name": "ASAC Concorde",
+   "city": "Nouakchott",
+   "league": "mrt1"
+  },
+  {
+   "name": "ASC Ksar",
+   "city": "Nouakchott",
+   "league": "mrt1"
+  },
+  {
+   "name": "ASC Snim",
+   "city": "Nouadhibou",
+   "league": "mrt1"
+  },
+  {
+   "name": "Chemal FC",
+   "city": "Nouakchott",
+   "league": "mrt1"
+  },
+  {
+   "name": "FC Nouadhibou",
+   "city": "Nouadhibou",
+   "league": "mrt1"
+  },
+  {
+   "name": "FC Tevragh-Zeina",
+   "city": "Nouakchott",
+   "league": "mrt1"
+  },
+  {
+   "name": "Inter Nouakchott",
+   "city": "Nouakchott",
+   "league": "mrt1"
+  },
+  {
+   "name": "Kaédi FC",
+   "city": "Kaédi",
+   "league": "mrt1"
+  },
+  {
+   "name": "Nouakchott Kings",
+   "city": "Nouakchott",
+   "league": "mrt1"
+  },
+  {
+   "name": "Blue Eagles",
+   "city": "Lilongwe",
+   "league": "mwi1"
+  },
+  {
+   "name": "Civil Service United",
+   "city": "Lilongwe",
+   "league": "mwi1"
+  },
+  {
+   "name": "Creck Sporting",
+   "city": "Lilongwe",
+   "league": "mwi1"
+  },
+  {
+   "name": "Dedza Dynamos",
+   "city": "Dedza",
+   "league": "mwi1"
+  },
+  {
+   "name": "Kamuzu Barracks",
+   "city": "Lilongwe",
+   "league": "mwi1"
+  },
+  {
+   "name": "Karonga United",
+   "city": "Karonga",
+   "league": "mwi1"
+  },
+  {
+   "name": "Mighty Wanderers",
+   "city": "Blantyre",
+   "league": "mwi1"
+  },
+  {
+   "name": "Moyale Barracks",
+   "city": "Mzuzu",
+   "league": "mwi1"
+  },
+  {
+   "name": "Nyasa Big Bullets",
+   "city": "Blantyre",
+   "league": "mwi1"
+  },
+  {
+   "name": "Silver Strikers",
+   "city": "Lilongwe",
+   "league": "mwi1"
+  },
+  {
+   "name": "African Stars",
+   "city": "Windhoek",
+   "league": "nam1"
+  },
+  {
+   "name": "Black Africa",
+   "city": "Windhoek",
+   "league": "nam1"
+  },
+  {
+   "name": "Blue Waters",
+   "city": "Walvis Bay",
+   "league": "nam1"
+  },
+  {
+   "name": "Civics",
+   "city": "Windhoek",
+   "league": "nam1"
+  },
+  {
+   "name": "Eleven Arrows",
+   "city": "Walvis Bay",
+   "league": "nam1"
+  },
+  {
+   "name": "Khomas NAMPOL",
+   "city": "Windhoek",
+   "league": "nam1"
+  },
+  {
+   "name": "Mighty Gunners",
+   "city": "Otjiwarongo",
+   "league": "nam1"
+  },
+  {
+   "name": "Orlando Pirates",
+   "city": "Windhoek",
+   "league": "nam1"
+  },
+  {
+   "name": "Tigers",
+   "city": "Windhoek",
+   "league": "nam1"
+  },
+  {
+   "name": "UNAM",
+   "city": "Windhoek",
+   "league": "nam1"
+  },
+  {
+   "name": "AS Lossi",
+   "city": "Noumea",
+   "league": "ncl1"
+  },
+  {
+   "name": "AS Magenta",
+   "city": "Noumea",
+   "league": "ncl1"
+  },
+  {
+   "name": "AS Tiga Sport",
+   "city": "Noumea",
+   "league": "ncl1"
+  },
+  {
+   "name": "Hienghene Sport",
+   "city": "Hienghene",
+   "league": "ncl1"
+  },
+  {
+   "name": "AS Douanes",
+   "city": "Niamey",
+   "league": "ner1"
+  },
+  {
+   "name": "AS FAN",
+   "city": "Niamey",
+   "league": "ner1"
+  },
+  {
+   "name": "AS Police",
+   "city": "Niamey",
+   "league": "ner1"
+  },
+  {
+   "name": "AS SONIDEP",
+   "city": "Niamey",
+   "league": "ner1"
+  },
+  {
+   "name": "Espoir",
+   "city": "Zinder",
+   "league": "ner1"
+  },
+  {
+   "name": "Jangorzo",
+   "city": "Maradi",
+   "league": "ner1"
+  },
+  {
+   "name": "Olympic FC",
+   "city": "Niamey",
+   "league": "ner1"
+  },
+  {
+   "name": "Sahel SC",
+   "city": "Niamey",
+   "league": "ner1"
+  },
+  {
+   "name": "US GN",
+   "city": "Niamey",
+   "league": "ner1"
+  },
+  {
+   "name": "Urana",
+   "city": "Arlit",
+   "league": "ner1"
+  },
+  {
+   "name": "Diriangén",
+   "city": "Diriamba",
+   "league": "nic1"
+  },
+  {
+   "name": "Juventus Managua",
+   "city": "Managua",
+   "league": "nic1"
+  },
+  {
+   "name": "Managua FC",
+   "city": "Managua",
+   "league": "nic1"
+  },
+  {
+   "name": "Matagalpa FC",
+   "city": "Matagalpa",
+   "league": "nic1"
+  },
+  {
+   "name": "Rancho Santana",
+   "city": "Rivas",
+   "league": "nic1"
+  },
+  {
+   "name": "Real Estelí",
+   "city": "Estelí",
+   "league": "nic1"
+  },
+  {
+   "name": "UNAN Managua",
+   "city": "Managua",
+   "league": "nic1"
+  },
+  {
+   "name": "Walter Ferretti",
+   "city": "Managua",
+   "league": "nic1"
+  },
+  {
+   "name": "Ballymena United",
+   "city": "Ballymena",
+   "league": "nir1"
+  },
+  {
+   "name": "Cliftonville",
+   "city": "Belfast",
+   "league": "nir1"
+  },
+  {
+   "name": "Coleraine FC",
+   "city": "Coleraine",
+   "league": "nir1"
+  },
+  {
+   "name": "Crusaders",
+   "city": "Belfast",
+   "league": "nir1"
+  },
+  {
+   "name": "Dungannon Swifts",
+   "city": "Dungannon",
+   "league": "nir1"
+  },
+  {
+   "name": "Glentoran",
+   "city": "Belfast",
+   "league": "nir1"
+  },
+  {
+   "name": "Larne FC",
+   "city": "Larne",
+   "league": "nir1"
+  },
+  {
+   "name": "Linfield",
+   "city": "Belfast",
+   "league": "nir1"
+  },
+  {
+   "name": "Bodo/Glimt",
+   "city": "Bodo",
+   "league": "nor1"
+  },
+  {
+   "name": "Fredrikstad FK",
+   "city": "Fredrikstad",
+   "league": "nor1"
+  },
+  {
+   "name": "Molde FK",
+   "city": "Molde",
+   "league": "nor1"
+  },
+  {
+   "name": "Rosenborg BK",
+   "city": "Trondheim",
+   "league": "nor1"
+  },
+  {
+   "name": "SK Brann",
+   "city": "Bergen",
+   "league": "nor1"
+  },
+  {
+   "name": "Sarpsborg 08",
+   "city": "Sarpsborg",
+   "league": "nor1"
+  },
+  {
+   "name": "Stromsgodset IF",
+   "city": "Drammen",
+   "league": "nor1"
+  },
+  {
+   "name": "Tromso IL",
+   "city": "Tromso",
+   "league": "nor1"
+  },
+  {
+   "name": "Valerenga IF",
+   "city": "Oslo",
+   "league": "nor1"
+  },
+  {
+   "name": "Viking FK",
+   "city": "Stavanger",
+   "league": "nor1"
+  },
+  {
+   "name": "Aalesunds FK",
+   "city": "Aalesund",
+   "league": "nor2"
+  },
+  {
+   "name": "Bryne FK",
+   "city": "Bryne",
+   "league": "nor2"
+  },
+  {
+   "name": "FC Lyn Oslo",
+   "city": "Oslo",
+   "league": "nor2"
+  },
+  {
+   "name": "IK Start",
+   "city": "Kristiansand",
+   "league": "nor2"
+  },
+  {
+   "name": "Kongsvinger IL",
+   "city": "Kongsvinger",
+   "league": "nor2"
+  },
+  {
+   "name": "Church Boys United",
+   "city": "Kathmandu",
+   "league": "npl1"
+  },
+  {
+   "name": "Machhindra FC",
+   "city": "Kathmandu",
+   "league": "npl1"
+  },
+  {
+   "name": "Manang Marshyangdi Club",
+   "city": "Pokhara",
+   "league": "npl1"
+  },
+  {
+   "name": "New Road Team",
+   "city": "Kathmandu",
+   "league": "npl1"
+  },
+  {
+   "name": "Tribhuvan Army FC",
+   "city": "Kathmandu",
+   "league": "npl1"
+  },
+  {
+   "name": "Auckland City FC",
+   "city": "Auckland",
+   "league": "nzl1"
+  },
+  {
+   "name": "Birkenhead United AFC",
+   "city": "Auckland",
+   "league": "nzl1"
+  },
+  {
+   "name": "Christchurch United",
+   "city": "Christchurch",
+   "league": "nzl1"
+  },
+  {
+   "name": "Eastern Suburbs AFC",
+   "city": "Auckland",
+   "league": "nzl1"
+  },
+  {
+   "name": "Hamilton Wanderers",
+   "city": "Hamilton",
+   "league": "nzl1"
+  },
+  {
+   "name": "Napier City Rovers",
+   "city": "Napier",
+   "league": "nzl1"
+  },
+  {
+   "name": "Wellington Olympic AFC",
+   "city": "Wellington",
+   "league": "nzl1"
+  },
+  {
+   "name": "Western Springs AFC",
+   "city": "Auckland",
+   "league": "nzl1"
+  },
+  {
+   "name": "Al-Nahda Club",
+   "city": "Al-Buraimi",
+   "league": "omn1"
+  },
+  {
+   "name": "Al-Rustaq Club",
+   "city": "Rustaq",
+   "league": "omn1"
+  },
+  {
+   "name": "Al-Seeb Club",
+   "city": "Seeb",
+   "league": "omn1"
+  },
+  {
+   "name": "Bahla Club",
+   "city": "Bahla",
+   "league": "omn1"
+  },
+  {
+   "name": "Dhofar Club",
+   "city": "Salalah",
+   "league": "omn1"
+  },
+  {
+   "name": "Oman Club",
+   "city": "Muscat",
+   "league": "omn1"
+  },
+  {
+   "name": "Khan Research Laboratories FC",
+   "city": "Kahuta",
+   "league": "pak1"
+  },
+  {
+   "name": "Muslim FC",
+   "city": "Chaman",
+   "league": "pak1"
+  },
+  {
+   "name": "Pakistan Army FC",
+   "city": "Rawalpindi",
+   "league": "pak1"
+  },
+  {
+   "name": "Sui Southern Gas FC",
+   "city": "Karachi",
+   "league": "pak1"
+  },
+  {
+   "name": "WAPDA FC",
+   "city": "Lahore",
+   "league": "pak1"
+  },
+  {
+   "name": "Alianza FC",
+   "city": "Panama City",
+   "league": "pan1"
+  },
+  {
+   "name": "Herrera FC",
+   "city": "Chitré",
+   "league": "pan1"
+  },
+  {
+   "name": "Independiente",
+   "city": "La Chorrera",
+   "league": "pan1"
+  },
+  {
+   "name": "Plaza Amador",
+   "city": "Panama City",
+   "league": "pan1"
+  },
+  {
+   "name": "Potros del Este",
+   "city": "Panama City",
+   "league": "pan1"
+  },
+  {
+   "name": "San Francisco",
+   "city": "La Chorrera",
+   "league": "pan1"
+  },
+  {
+   "name": "Sporting San Miguelito",
+   "city": "San Miguelito",
+   "league": "pan1"
+  },
+  {
+   "name": "Tauro",
+   "city": "Panama City",
+   "league": "pan1"
+  },
+  {
+   "name": "Universitario",
+   "city": "Penonomé",
+   "league": "pan1"
+  },
+  {
+   "name": "Veraguas United",
+   "city": "Santiago de Veraguas",
+   "league": "pan1"
+  },
+  {
+   "name": "2 de Mayo",
+   "city": "Pedro Juan Caballero",
+   "league": "par1"
+  },
+  {
+   "name": "Cerro Porteño",
+   "city": "Asunción",
+   "league": "par1"
+  },
+  {
+   "name": "General Caballero JLM",
+   "city": "Juan León Mallorquín",
+   "league": "par1"
+  },
+  {
+   "name": "Guaraní",
+   "city": "Asunción",
+   "league": "par1"
+  },
+  {
+   "name": "Libertad",
+   "city": "Asunción",
+   "league": "par1"
+  },
+  {
+   "name": "Nacional",
+   "city": "Asunción",
+   "league": "par1"
+  },
+  {
+   "name": "Olimpia",
+   "city": "Asunción",
+   "league": "par1"
+  },
+  {
+   "name": "Recoleta",
+   "city": "Asunción",
+   "league": "par1"
+  },
+  {
+   "name": "Sportivo Ameliano",
+   "city": "Asunción",
+   "league": "par1"
+  },
+  {
+   "name": "Sportivo Luqueño",
+   "city": "Luque",
+   "league": "par1"
+  },
+  {
+   "name": "Sportivo Trinidense",
+   "city": "Asunción",
+   "league": "par1"
+  },
+  {
+   "name": "Tacuary",
+   "city": "Asunción",
+   "league": "par1"
+  },
+  {
+   "name": "ADT",
+   "city": "Tarma",
+   "league": "per1"
+  },
+  {
+   "name": "Alianza Atlético",
+   "city": "Sullana",
+   "league": "per1"
+  },
+  {
+   "name": "Alianza Lima",
+   "city": "Lima",
+   "league": "per1"
+  },
+  {
+   "name": "Atlético Grau",
+   "city": "Piura",
+   "league": "per1"
+  },
+  {
+   "name": "Cienciano",
+   "city": "Cusco",
+   "league": "per1"
+  },
+  {
+   "name": "Comerciantes Unidos",
+   "city": "Cutervo",
+   "league": "per1"
+  },
+  {
+   "name": "Cusco FC",
+   "city": "Cusco",
+   "league": "per1"
+  },
+  {
+   "name": "Deportivo Garcilaso",
+   "city": "Cusco",
+   "league": "per1"
+  },
+  {
+   "name": "Juan Pablo II College",
+   "city": "Chongoyape",
+   "league": "per1"
+  },
+  {
+   "name": "Los Chankas",
+   "city": "Andahuaylas",
+   "league": "per1"
+  },
+  {
+   "name": "Melgar",
+   "city": "Arequipa",
+   "league": "per1"
+  },
+  {
+   "name": "Sport Boys",
+   "city": "Callao",
+   "league": "per1"
+  },
+  {
+   "name": "Sport Huancayo",
+   "city": "Huancayo",
+   "league": "per1"
+  },
+  {
+   "name": "Sporting Cristal",
+   "city": "Lima",
+   "league": "per1"
+  },
+  {
+   "name": "UTC",
+   "city": "Cajamarca",
+   "league": "per1"
+  },
+  {
+   "name": "Universitario",
+   "city": "Lima",
+   "league": "per1"
+  },
+  {
+   "name": "ADA",
+   "city": "Jaén",
+   "league": "per2"
+  },
+  {
+   "name": "Academia Cantolao",
+   "city": "Callao",
+   "league": "per2"
+  },
+  {
+   "name": "Carlos A. Mannucci",
+   "city": "Trujillo",
+   "league": "per2"
+  },
+  {
+   "name": "Deportivo Llacuabamba",
+   "city": "Llacuabamba",
+   "league": "per2"
+  },
+  {
+   "name": "Deportivo Municipal",
+   "city": "Lima",
+   "league": "per2"
+  },
+  {
+   "name": "Pirata FC",
+   "city": "Chiclayo",
+   "league": "per2"
+  },
+  {
+   "name": "Santos FC",
+   "city": "Nazca",
+   "league": "per2"
+  },
+  {
+   "name": "Unión Comercio",
+   "city": "Nueva Cajamarca",
+   "league": "per2"
+  },
+  {
+   "name": "Dynamic Herb Cebu FC",
+   "city": "Cebu City",
+   "league": "phl1"
+  },
+  {
+   "name": "Kaya FC-Iloilo",
+   "city": "Iloilo City",
+   "league": "phl1"
+  },
+  {
+   "name": "Loyola FC",
+   "city": "Manila",
+   "league": "phl1"
+  },
+  {
+   "name": "Manila Digger FC",
+   "city": "Manila",
+   "league": "phl1"
+  },
+  {
+   "name": "One Taguig FC",
+   "city": "Taguig",
+   "league": "phl1"
+  },
+  {
+   "name": "Stallion Laguna FC",
+   "city": "Binangonan",
+   "league": "phl1"
+  },
+  {
+   "name": "Gulf Komara FC",
+   "city": "Port Moresby",
+   "league": "png1"
+  },
+  {
+   "name": "Hekari United FC",
+   "city": "Port Moresby",
+   "league": "png1"
+  },
+  {
+   "name": "Lae City FC",
+   "city": "Lae",
+   "league": "png1"
+  },
+  {
+   "name": "Morobe Wawens FC",
+   "city": "Lae",
+   "league": "png1"
+  },
+  {
+   "name": "Cracovia",
+   "city": "Krakow",
+   "league": "pol1"
+  },
+  {
+   "name": "Gornik Zabrze",
+   "city": "Zabrze",
+   "league": "pol1"
+  },
+  {
+   "name": "Jagiellonia Bialystok",
+   "city": "Bialystok",
+   "league": "pol1"
+  },
+  {
+   "name": "Lech Poznan",
+   "city": "Poznan",
+   "league": "pol1"
+  },
+  {
+   "name": "Lechia Gdansk",
+   "city": "Gdansk",
+   "league": "pol1"
+  },
+  {
+   "name": "Legia Warsaw",
+   "city": "Warsaw",
+   "league": "pol1"
+  },
+  {
+   "name": "Motor Lublin",
+   "city": "Lublin",
+   "league": "pol1"
+  },
+  {
+   "name": "Pogon Szczecin",
+   "city": "Szczecin",
+   "league": "pol1"
+  },
+  {
+   "name": "Rakow Czestochowa",
+   "city": "Czestochowa",
+   "league": "pol1"
+  },
+  {
+   "name": "Slask Wroclaw",
+   "city": "Wroclaw",
+   "league": "pol1"
+  },
+  {
+   "name": "Widzew Lodz",
+   "city": "Lodz",
+   "league": "pol1"
+  },
+  {
+   "name": "Wisla Krakow",
+   "city": "Krakow",
+   "league": "pol1"
+  },
+  {
+   "name": "Arka Gdynia",
+   "city": "Gdynia",
+   "league": "pol2"
+  },
+  {
+   "name": "Polonia Warsaw",
+   "city": "Warsaw",
+   "league": "pol2"
+  },
+  {
+   "name": "Ruch Chorzow",
+   "city": "Chorzow",
+   "league": "pol2"
+  },
+  {
+   "name": "Termalica Nieciecza",
+   "city": "Nieciecza",
+   "league": "pol2"
+  },
+  {
+   "name": "Amnokgang SC",
+   "city": "Pyongyang",
+   "league": "prk1"
+  },
+  {
+   "name": "April 25 SC",
+   "city": "Pyongyang",
+   "league": "prk1"
+  },
+  {
+   "name": "Kigwancha SC",
+   "city": "Sinuiju",
+   "league": "prk1"
+  },
+  {
+   "name": "Ryomyong SC",
+   "city": "Pyongyang",
+   "league": "prk1"
+  },
+  {
+   "name": "Hilal Al-Quds Club",
+   "city": "Jerusalem",
+   "league": "pse1"
+  },
+  {
+   "name": "Jabal Al-Mukaber Club",
+   "city": "Jerusalem",
+   "league": "pse1"
+  },
+  {
+   "name": "Markaz Balata",
+   "city": "Nablus",
+   "league": "pse1"
+  },
+  {
+   "name": "Shabab Al-Khalil SC",
+   "city": "Hebron",
+   "league": "pse1"
+  },
+  {
+   "name": "Academia Quintana",
+   "city": "San Juan",
+   "league": "pur1"
+  },
+  {
+   "name": "Bayamón FC",
+   "city": "Bayamón",
+   "league": "pur1"
+  },
+  {
+   "name": "Caguas Sporting",
+   "city": "Caguas",
+   "league": "pur1"
+  },
+  {
+   "name": "Guaynabo Gol",
+   "city": "Guaynabo",
+   "league": "pur1"
+  },
+  {
+   "name": "Metropolitan FA",
+   "city": "San Juan",
+   "league": "pur1"
+  },
+  {
+   "name": "Puerto Rico Sol",
+   "city": "Mayagüez",
+   "league": "pur1"
+  },
+  {
+   "name": "AS Dragon",
+   "city": "Papeete",
+   "league": "pyf1"
+  },
+  {
+   "name": "AS Pirae",
+   "city": "Pirae",
+   "league": "pyf1"
+  },
+  {
+   "name": "AS Tefana",
+   "city": "Faa'a",
+   "league": "pyf1"
+  },
+  {
+   "name": "AS Venus",
+   "city": "Mahina",
+   "league": "pyf1"
+  },
+  {
+   "name": "Al-Ahli SC",
+   "city": "Doha",
+   "league": "qat1"
+  },
+  {
+   "name": "Al-Arabi SC",
+   "city": "Doha",
+   "league": "qat1"
+  },
+  {
+   "name": "Al-Duhail SC",
+   "city": "Doha",
+   "league": "qat1"
+  },
+  {
+   "name": "Al-Gharafa SC",
+   "city": "Doha",
+   "league": "qat1"
+  },
+  {
+   "name": "Al-Rayyan SC",
+   "city": "Al Rayyan",
+   "league": "qat1"
+  },
+  {
+   "name": "Al-Sadd SC",
+   "city": "Doha",
+   "league": "qat1"
+  },
+  {
+   "name": "Al-Shamal SC",
+   "city": "Madinat ash Shamal",
+   "league": "qat1"
+  },
+  {
+   "name": "Al-Wakrah SC",
+   "city": "Al Wakrah",
+   "league": "qat1"
+  },
+  {
+   "name": "Qatar SC",
+   "city": "Doha",
+   "league": "qat1"
+  },
+  {
+   "name": "Umm Salal SC",
+   "city": "Umm Salal",
+   "league": "qat1"
+  },
+  {
+   "name": "CFR Cluj",
+   "city": "Cluj-Napoca",
+   "league": "rou1"
+  },
+  {
+   "name": "Dinamo Bucharest",
+   "city": "Bucharest",
+   "league": "rou1"
+  },
+  {
+   "name": "FCSB",
+   "city": "Bucharest",
+   "league": "rou1"
+  },
+  {
+   "name": "Farul Constanta",
+   "city": "Constanta",
+   "league": "rou1"
+  },
+  {
+   "name": "Hermannstadt",
+   "city": "Sibiu",
+   "league": "rou1"
+  },
+  {
+   "name": "Petrolul Ploiesti",
+   "city": "Ploiesti",
+   "league": "rou1"
+  },
+  {
+   "name": "Rapid Bucharest",
+   "city": "Bucharest",
+   "league": "rou1"
+  },
+  {
+   "name": "Sepsi Sfantu Gheorghe",
+   "city": "Sfantu Gheorghe",
+   "league": "rou1"
+  },
+  {
+   "name": "Universitatea Cluj",
+   "city": "Cluj-Napoca",
+   "league": "rou1"
+  },
+  {
+   "name": "Universitatea Craiova",
+   "city": "Craiova",
+   "league": "rou1"
+  },
+  {
+   "name": "FC Voluntari",
+   "city": "Voluntari",
+   "league": "rou2"
+  },
+  {
+   "name": "FK Csikszereda",
+   "city": "Miercurea Ciuc",
+   "league": "rou2"
+  },
+  {
+   "name": "Metaloglobus Bucharest",
+   "city": "Bucharest",
+   "league": "rou2"
+  },
+  {
+   "name": "Steaua Bucharest",
+   "city": "Bucharest",
+   "league": "rou2"
+  },
+  {
+   "name": "Akhmat Grozny",
+   "city": "Grozny",
+   "league": "rus1"
+  },
+  {
+   "name": "CSKA Moscow",
+   "city": "Moscow",
+   "league": "rus1"
+  },
+  {
+   "name": "Dynamo Moscow",
+   "city": "Moscow",
+   "league": "rus1"
+  },
+  {
+   "name": "FC Krasnodar",
+   "city": "Krasnodar",
+   "league": "rus1"
+  },
+  {
+   "name": "FC Rostov",
+   "city": "Rostov-on-Don",
+   "league": "rus1"
+  },
+  {
+   "name": "Krylia Sovetov Samara",
+   "city": "Samara",
+   "league": "rus1"
+  },
+  {
+   "name": "Lokomotiv Moscow",
+   "city": "Moscow",
+   "league": "rus1"
+  },
+  {
+   "name": "Rubin Kazan",
+   "city": "Kazan",
+   "league": "rus1"
+  },
+  {
+   "name": "Spartak Moscow",
+   "city": "Moscow",
+   "league": "rus1"
+  },
+  {
+   "name": "Zenit Saint Petersburg",
+   "city": "Saint Petersburg",
+   "league": "rus1"
+  },
+  {
+   "name": "APR",
+   "city": "Kigali",
+   "league": "rwa1"
+  },
+  {
+   "name": "AS Kigali",
+   "city": "Kigali",
+   "league": "rwa1"
+  },
+  {
+   "name": "Amagaju",
+   "city": "Nyamagabe",
+   "league": "rwa1"
+  },
+  {
+   "name": "Gasogi United",
+   "city": "Kigali",
+   "league": "rwa1"
+  },
+  {
+   "name": "Gorilla FC",
+   "city": "Kigali",
+   "league": "rwa1"
+  },
+  {
+   "name": "Kiyovu Sports",
+   "city": "Kigali",
+   "league": "rwa1"
+  },
+  {
+   "name": "Mukura Victory Sports",
+   "city": "Huye",
+   "league": "rwa1"
+  },
+  {
+   "name": "Musanze",
+   "city": "Musanze",
+   "league": "rwa1"
+  },
+  {
+   "name": "Police FC",
+   "city": "Kigali",
+   "league": "rwa1"
+  },
+  {
+   "name": "Rayon Sports",
+   "city": "Nyanza",
+   "league": "rwa1"
+  },
+  {
+   "name": "Al-Ahli Saudi FC",
+   "city": "Jeddah",
+   "league": "sau1"
+  },
+  {
+   "name": "Al-Ettifaq",
+   "city": "Dammam",
+   "league": "sau1"
+  },
+  {
+   "name": "Al-Fateh SC",
+   "city": "Al-Hofuf",
+   "league": "sau1"
+  },
+  {
+   "name": "Al-Fayha FC",
+   "city": "Al Majma'ah",
+   "league": "sau1"
+  },
+  {
+   "name": "Al-Hazem FC",
+   "city": "Ar Rass",
+   "league": "sau1"
+  },
+  {
+   "name": "Al-Hilal",
+   "city": "Riyadh",
+   "league": "sau1"
+  },
+  {
+   "name": "Al-Ittihad",
+   "city": "Jeddah",
+   "league": "sau1"
+  },
+  {
+   "name": "Al-Khaleej FC",
+   "city": "Saihat",
+   "league": "sau1"
+  },
+  {
+   "name": "Al-Kholood Club",
+   "city": "Ar Rass",
+   "league": "sau1"
+  },
+  {
+   "name": "Al-Nassr",
+   "city": "Riyadh",
+   "league": "sau1"
+  },
+  {
+   "name": "Al-Okhdood Club",
+   "city": "Najran",
+   "league": "sau1"
+  },
+  {
+   "name": "Al-Qadsiah FC",
+   "city": "Khobar",
+   "league": "sau1"
+  },
+  {
+   "name": "Al-Raed FC",
+   "city": "Buraidah",
+   "league": "sau1"
+  },
+  {
+   "name": "Al-Riyadh SC",
+   "city": "Riyadh",
+   "league": "sau1"
+  },
+  {
+   "name": "Al-Shabab",
+   "city": "Riyadh",
+   "league": "sau1"
+  },
+  {
+   "name": "Al-Taawoun",
+   "city": "Buraidah",
+   "league": "sau1"
+  },
+  {
+   "name": "Damac FC",
+   "city": "Khamis Mushait",
+   "league": "sau1"
+  },
+  {
+   "name": "Neom SC",
+   "city": "Tabuk",
+   "league": "sau1"
+  },
+  {
+   "name": "Abha Club",
+   "city": "Abha",
+   "league": "sau2"
+  },
+  {
+   "name": "Al-Adalah FC",
+   "city": "Al-Hofuf",
+   "league": "sau2"
+  },
+  {
+   "name": "Al-Arabi SC",
+   "city": "Unaizah",
+   "league": "sau2"
+  },
+  {
+   "name": "Al-Batin FC",
+   "city": "Hafar Al-Batin",
+   "league": "sau2"
+  },
+  {
+   "name": "Al-Faisaly FC",
+   "city": "Harmah",
+   "league": "sau2"
+  },
+  {
+   "name": "Al-Jabalain FC",
+   "city": "Ha'il",
+   "league": "sau2"
+  },
+  {
+   "name": "Al-Jandal SC",
+   "city": "Dumat Al-Jandal",
+   "league": "sau2"
+  },
+  {
+   "name": "Al-Tai FC",
+   "city": "Ha'il",
+   "league": "sau2"
+  },
+  {
+   "name": "Al-Ahli Khartoum",
+   "city": "Khartoum",
+   "league": "sdn1"
+  },
+  {
+   "name": "Al-Ahly Shendi",
+   "city": "Shendi",
+   "league": "sdn1"
+  },
+  {
+   "name": "Al-Amal Atbara",
+   "city": "Atbara",
+   "league": "sdn1"
+  },
+  {
+   "name": "Al-Falah Atbara",
+   "city": "Atbara",
+   "league": "sdn1"
+  },
+  {
+   "name": "Al-Hilal",
+   "city": "Omdurman",
+   "league": "sdn1"
+  },
+  {
+   "name": "Al-Hilal Al-Ubayyid",
+   "city": "El Obeid",
+   "league": "sdn1"
+  },
+  {
+   "name": "Al-Khartoum Al-Watani",
+   "city": "Khartoum",
+   "league": "sdn1"
+  },
+  {
+   "name": "Al-Merrikh",
+   "city": "Omdurman",
+   "league": "sdn1"
+  },
+  {
+   "name": "Hay Al-Arab",
+   "city": "Port Sudan",
+   "league": "sdn1"
+  },
+  {
+   "name": "Wad Hashim",
+   "city": "Sennar",
+   "league": "sdn1"
+  },
+  {
+   "name": "Albirex Niigata Singapore",
+   "city": "Singapore",
+   "league": "sgp1"
+  },
+  {
+   "name": "Balestier Khalsa FC",
+   "city": "Singapore",
+   "league": "sgp1"
+  },
+  {
+   "name": "Geylang International FC",
+   "city": "Singapore",
+   "league": "sgp1"
+  },
+  {
+   "name": "Hougang United FC",
+   "city": "Singapore",
+   "league": "sgp1"
+  },
+  {
+   "name": "Lion City Sailors FC",
+   "city": "Singapore",
+   "league": "sgp1"
+  },
+  {
+   "name": "Tampines Rovers FC",
+   "city": "Singapore",
+   "league": "sgp1"
+  },
+  {
+   "name": "Tanjong Pagar United FC",
+   "city": "Singapore",
+   "league": "sgp1"
+  },
+  {
+   "name": "Young Lions FC",
+   "city": "Singapore",
+   "league": "sgp1"
+  },
+  {
+   "name": "Central Coast FC",
+   "city": "Honiara",
+   "league": "slb1"
+  },
+  {
+   "name": "Henderson Eels FC",
+   "city": "Honiara",
+   "league": "slb1"
+  },
+  {
+   "name": "Real Kakamora FC",
+   "city": "Honiara",
+   "league": "slb1"
+  },
+  {
+   "name": "Solomon Warriors FC",
+   "city": "Honiara",
+   "league": "slb1"
+  },
+  {
+   "name": "Bai Bureh Warriors",
+   "city": "Port Loko",
+   "league": "sle1"
+  },
+  {
+   "name": "Bo Rangers",
+   "city": "Bo",
+   "league": "sle1"
+  },
+  {
+   "name": "Diamond Stars",
+   "city": "Koidu",
+   "league": "sle1"
+  },
+  {
+   "name": "East End Lions",
+   "city": "Freetown",
+   "league": "sle1"
+  },
+  {
+   "name": "FC Kallon",
+   "city": "Freetown",
+   "league": "sle1"
+  },
+  {
+   "name": "Kamboi Eagles",
+   "city": "Kenema",
+   "league": "sle1"
+  },
+  {
+   "name": "Mighty Blackpool",
+   "city": "Freetown",
+   "league": "sle1"
+  },
+  {
+   "name": "Old Edwardians",
+   "city": "Freetown",
+   "league": "sle1"
+  },
+  {
+   "name": "Ports Authority",
+   "city": "Freetown",
+   "league": "sle1"
+  },
+  {
+   "name": "Wusum Stars",
+   "city": "Makeni",
+   "league": "sle1"
+  },
+  {
+   "name": "Alianza",
+   "city": "San Salvador",
+   "league": "slv1"
+  },
+  {
+   "name": "Dragón",
+   "city": "San Miguel",
+   "league": "slv1"
+  },
+  {
+   "name": "FAS",
+   "city": "Santa Ana",
+   "league": "slv1"
+  },
+  {
+   "name": "Fuerte San Francisco",
+   "city": "San Francisco Gotera",
+   "league": "slv1"
+  },
+  {
+   "name": "Isidro Metapán",
+   "city": "Metapán",
+   "league": "slv1"
+  },
+  {
+   "name": "Luis Ángel Firpo",
+   "city": "Usulután",
+   "league": "slv1"
+  },
+  {
+   "name": "Municipal Limeño",
+   "city": "Santa Rosa de Lima",
+   "league": "slv1"
+  },
+  {
+   "name": "Once Deportivo",
+   "city": "Ahuachapán",
+   "league": "slv1"
+  },
+  {
+   "name": "Platense",
+   "city": "Zacatecoluca",
+   "league": "slv1"
+  },
+  {
+   "name": "Águila",
+   "city": "San Miguel",
+   "league": "slv1"
+  },
+  {
+   "name": "FC Domagnano",
+   "city": "Domagnano",
+   "league": "smr1"
+  },
+  {
+   "name": "SP Tre Penne",
+   "city": "San Marino",
+   "league": "smr1"
+  },
+  {
+   "name": "SS Cosmos",
+   "city": "Serravalle",
+   "league": "smr1"
+  },
+  {
+   "name": "SS Fiorentino",
+   "city": "Fiorentino",
+   "league": "smr1"
+  },
+  {
+   "name": "SS Folgore",
+   "city": "Falciano",
+   "league": "smr1"
+  },
+  {
+   "name": "SS La Fiorita",
+   "city": "Montegiardino",
+   "league": "smr1"
+  },
+  {
+   "name": "SS Murata",
+   "city": "Murata",
+   "league": "smr1"
+  },
+  {
+   "name": "SS Virtus",
+   "city": "Acquaviva",
+   "league": "smr1"
+  },
+  {
+   "name": "FK Cukaricki",
+   "city": "Belgrade",
+   "league": "srb1"
+  },
+  {
+   "name": "FK Novi Pazar",
+   "city": "Novi Pazar",
+   "league": "srb1"
+  },
+  {
+   "name": "Mladost Lucani",
+   "city": "Lucani",
+   "league": "srb1"
+  },
+  {
+   "name": "Napredak Krusevac",
+   "city": "Krusevac",
+   "league": "srb1"
+  },
+  {
+   "name": "Partizan Belgrade",
+   "city": "Belgrade",
+   "league": "srb1"
+  },
+  {
+   "name": "Radnicki 1923",
+   "city": "Kragujevac",
+   "league": "srb1"
+  },
+  {
+   "name": "Red Star Belgrade",
+   "city": "Belgrade",
+   "league": "srb1"
+  },
+  {
+   "name": "Spartak Subotica",
+   "city": "Subotica",
+   "league": "srb1"
+  },
+  {
+   "name": "TSC Backa Topola",
+   "city": "Backa Topola",
+   "league": "srb1"
+  },
+  {
+   "name": "Vojvodina Novi Sad",
+   "city": "Novi Sad",
+   "league": "srb1"
+  },
+  {
+   "name": "FC Basel",
+   "city": "Basel",
+   "league": "sui1"
+  },
+  {
+   "name": "FC Lugano",
+   "city": "Lugano",
+   "league": "sui1"
+  },
+  {
+   "name": "FC Luzern",
+   "city": "Luzern",
+   "league": "sui1"
+  },
+  {
+   "name": "FC Sion",
+   "city": "Sion",
+   "league": "sui1"
+  },
+  {
+   "name": "FC St Gallen",
+   "city": "St Gallen",
+   "league": "sui1"
+  },
+  {
+   "name": "FC Winterthur",
+   "city": "Winterthur",
+   "league": "sui1"
+  },
+  {
+   "name": "FC Zurich",
+   "city": "Zurich",
+   "league": "sui1"
+  },
+  {
+   "name": "Grasshopper Club Zurich",
+   "city": "Zurich",
+   "league": "sui1"
+  },
+  {
+   "name": "Lausanne-Sport",
+   "city": "Lausanne",
+   "league": "sui1"
+  },
+  {
+   "name": "Servette",
+   "city": "Geneva",
+   "league": "sui1"
+  },
+  {
+   "name": "Young Boys",
+   "city": "Bern",
+   "league": "sui1"
+  },
+  {
+   "name": "Yverdon Sport",
+   "city": "Yverdon-les-Bains",
+   "league": "sui1"
+  },
+  {
+   "name": "Inter Moengotapoe",
+   "city": "Moengo",
+   "league": "sur1"
+  },
+  {
+   "name": "Leo Victor",
+   "city": "Paramaribo",
+   "league": "sur1"
+  },
+  {
+   "name": "Notch",
+   "city": "Moengo",
+   "league": "sur1"
+  },
+  {
+   "name": "PVV",
+   "city": "Paramaribo",
+   "league": "sur1"
+  },
+  {
+   "name": "Robinhood",
+   "city": "Paramaribo",
+   "league": "sur1"
+  },
+  {
+   "name": "Transvaal",
+   "city": "Paramaribo",
+   "league": "sur1"
+  },
+  {
+   "name": "AS Trencin",
+   "city": "Trencin",
+   "league": "svk1"
+  },
+  {
+   "name": "DAC Dunajska Streda",
+   "city": "Dunajska Streda",
+   "league": "svk1"
+  },
+  {
+   "name": "FC Kosice",
+   "city": "Kosice",
+   "league": "svk1"
+  },
+  {
+   "name": "FK Zeleziarne Podbrezova",
+   "city": "Podbrezova",
+   "league": "svk1"
+  },
+  {
+   "name": "MFK Ruzomberok",
+   "city": "Ruzomberok",
+   "league": "svk1"
+  },
+  {
+   "name": "MSK Zilina",
+   "city": "Zilina",
+   "league": "svk1"
+  },
+  {
+   "name": "Slovan Bratislava",
+   "city": "Bratislava",
+   "league": "svk1"
+  },
+  {
+   "name": "Spartak Trnava",
+   "city": "Trnava",
+   "league": "svk1"
+  },
+  {
+   "name": "FC Koper",
+   "city": "Koper",
+   "league": "svn1"
+  },
+  {
+   "name": "NK Bravo",
+   "city": "Ljubljana",
+   "league": "svn1"
+  },
+  {
+   "name": "NK Celje",
+   "city": "Celje",
+   "league": "svn1"
+  },
+  {
+   "name": "NK Domzale",
+   "city": "Domzale",
+   "league": "svn1"
+  },
+  {
+   "name": "NK Maribor",
+   "city": "Maribor",
+   "league": "svn1"
+  },
+  {
+   "name": "NK Radomlje",
+   "city": "Radomlje",
+   "league": "svn1"
+  },
+  {
+   "name": "NS Mura",
+   "city": "Murska Sobota",
+   "league": "svn1"
+  },
+  {
+   "name": "Olimpija Ljubljana",
+   "city": "Ljubljana",
+   "league": "svn1"
+  },
+  {
+   "name": "AIK",
+   "city": "Stockholm",
+   "league": "swe1"
+  },
+  {
+   "name": "BK Hacken",
+   "city": "Gothenburg",
+   "league": "swe1"
+  },
+  {
+   "name": "Djurgardens IF",
+   "city": "Stockholm",
+   "league": "swe1"
+  },
+  {
+   "name": "Hammarby IF",
+   "city": "Stockholm",
+   "league": "swe1"
+  },
+  {
+   "name": "IF Elfsborg",
+   "city": "Boras",
+   "league": "swe1"
+  },
+  {
+   "name": "IFK Gothenburg",
+   "city": "Gothenburg",
+   "league": "swe1"
+  },
+  {
+   "name": "IFK Norrkoping",
+   "city": "Norrkoping",
+   "league": "swe1"
+  },
+  {
+   "name": "IK Sirius",
+   "city": "Uppsala",
+   "league": "swe1"
+  },
+  {
+   "name": "Malmo FF",
+   "city": "Malmo",
+   "league": "swe1"
+  },
+  {
+   "name": "Mjallby AIF",
+   "city": "Hallevik",
+   "league": "swe1"
+  },
+  {
+   "name": "Degerfors IF",
+   "city": "Degerfors",
+   "league": "swe2"
+  },
+  {
+   "name": "Helsingborgs IF",
+   "city": "Helsingborg",
+   "league": "swe2"
+  },
+  {
+   "name": "Landskrona BoIS",
+   "city": "Landskrona",
+   "league": "swe2"
+  },
+  {
+   "name": "Osters IF",
+   "city": "Vaxjo",
+   "league": "swe2"
+  },
+  {
+   "name": "Ezulwini United",
+   "city": "Ezulwini",
+   "league": "swz1"
+  },
+  {
+   "name": "Green Mamba",
+   "city": "Simunye",
+   "league": "swz1"
+  },
+  {
+   "name": "Illovo FC",
+   "city": "Sidvokodvo",
+   "league": "swz1"
+  },
+  {
+   "name": "Manzini Wanderers",
+   "city": "Manzini",
+   "league": "swz1"
+  },
+  {
+   "name": "Mbabane Highlanders",
+   "city": "Mbabane",
+   "league": "swz1"
+  },
+  {
+   "name": "Mbabane Swallows",
+   "city": "Mbabane",
+   "league": "swz1"
+  },
+  {
+   "name": "Moneni Pirates",
+   "city": "Manzini",
+   "league": "swz1"
+  },
+  {
+   "name": "Nsingizini Hotspurs",
+   "city": "Hluti",
+   "league": "swz1"
+  },
+  {
+   "name": "Royal Leopards",
+   "city": "Simunye",
+   "league": "swz1"
+  },
+  {
+   "name": "Young Buffaloes",
+   "city": "Matsapha",
+   "league": "swz1"
+  },
+  {
+   "name": "Al-Ittihad SC",
+   "city": "Aleppo",
+   "league": "syr1"
+  },
+  {
+   "name": "Al-Jaish SC",
+   "city": "Damascus",
+   "league": "syr1"
+  },
+  {
+   "name": "Al-Karamah SC",
+   "city": "Homs",
+   "league": "syr1"
+  },
+  {
+   "name": "Al-Wahda SC",
+   "city": "Damascus",
+   "league": "syr1"
+  },
+  {
+   "name": "Hutteen SC",
+   "city": "Latakia",
+   "league": "syr1"
+  },
+  {
+   "name": "Tishreen SC",
+   "city": "Latakia",
+   "league": "syr1"
+  },
+  {
+   "name": "AS Togo-Port",
+   "city": "Lomé",
+   "league": "tgo1"
+  },
+  {
+   "name": "ASC Kara",
+   "city": "Kara",
+   "league": "tgo1"
+  },
+  {
+   "name": "ASKO Kara",
+   "city": "Kara",
+   "league": "tgo1"
+  },
+  {
+   "name": "Doumbé",
+   "city": "Mango",
+   "league": "tgo1"
+  },
+  {
+   "name": "Dynamic Togolais",
+   "city": "Lomé",
+   "league": "tgo1"
+  },
+  {
+   "name": "Entente II",
+   "city": "Lomé",
+   "league": "tgo1"
+  },
+  {
+   "name": "Espoir",
+   "city": "Tsévié",
+   "league": "tgo1"
+  },
+  {
+   "name": "Gbohloé-su des Lacs",
+   "city": "Aného",
+   "league": "tgo1"
+  },
+  {
+   "name": "Gomido",
+   "city": "Kpalimé",
+   "league": "tgo1"
+  },
+  {
+   "name": "Unisport",
+   "city": "Sokodé",
+   "league": "tgo1"
+  },
+  {
+   "name": "Ayutthaya United",
+   "city": "Ayutthaya",
+   "league": "tha1"
+  },
+  {
+   "name": "BG Pathum United",
+   "city": "Pathum Thani",
+   "league": "tha1"
+  },
+  {
+   "name": "Bangkok United",
+   "city": "Bangkok",
+   "league": "tha1"
+  },
+  {
+   "name": "Buriram United",
+   "city": "Buriram",
+   "league": "tha1"
+  },
+  {
+   "name": "Chiangrai United",
+   "city": "Chiang Rai",
+   "league": "tha1"
+  },
+  {
+   "name": "Kanchanaburi Power FC",
+   "city": "Kanchanaburi",
+   "league": "tha1"
+  },
+  {
+   "name": "Khon Kaen United",
+   "city": "Khon Kaen",
+   "league": "tha1"
+  },
+  {
+   "name": "Lamphun Warriors",
+   "city": "Lamphun",
+   "league": "tha1"
+  },
+  {
+   "name": "Muangthong United",
+   "city": "Nonthaburi",
+   "league": "tha1"
+  },
+  {
+   "name": "Nakhon Ratchasima FC",
+   "city": "Nakhon Ratchasima",
+   "league": "tha1"
+  },
+  {
+   "name": "Nongbua Pitchaya",
+   "city": "Nong Bua Lamphu",
+   "league": "tha1"
+  },
+  {
+   "name": "Port FC",
+   "city": "Bangkok",
+   "league": "tha1"
+  },
+  {
+   "name": "Ratchaburi FC",
+   "city": "Ratchaburi",
+   "league": "tha1"
+  },
+  {
+   "name": "Rayong FC",
+   "city": "Rayong",
+   "league": "tha1"
+  },
+  {
+   "name": "Sukhothai FC",
+   "city": "Sukhothai",
+   "league": "tha1"
+  },
+  {
+   "name": "Uthai Thani FC",
+   "city": "Uthai Thani",
+   "league": "tha1"
+  },
+  {
+   "name": "Chainat Hornbill",
+   "city": "Chainat",
+   "league": "tha2"
+  },
+  {
+   "name": "Chonburi FC",
+   "city": "Chonburi",
+   "league": "tha2"
+  },
+  {
+   "name": "Lampang FC",
+   "city": "Lampang",
+   "league": "tha2"
+  },
+  {
+   "name": "Pattaya United",
+   "city": "Pattaya",
+   "league": "tha2"
+  },
+  {
+   "name": "Phrae United",
+   "city": "Phrae",
+   "league": "tha2"
+  },
+  {
+   "name": "Police Tero FC",
+   "city": "Bangkok",
+   "league": "tha2"
+  },
+  {
+   "name": "Sisaket United",
+   "city": "Sisaket",
+   "league": "tha2"
+  },
+  {
+   "name": "Suphanburi FC",
+   "city": "Suphan Buri",
+   "league": "tha2"
+  },
+  {
+   "name": "CSKA Pamir Dushanbe",
+   "city": "Dushanbe",
+   "league": "tjk1"
+  },
+  {
+   "name": "FC Eskhata Khujand",
+   "city": "Khujand",
+   "league": "tjk1"
+  },
+  {
+   "name": "FC Istiklol",
+   "city": "Dushanbe",
+   "league": "tjk1"
+  },
+  {
+   "name": "FC Khujand",
+   "city": "Khujand",
+   "league": "tjk1"
+  },
+  {
+   "name": "FC Ravshan Kulob",
+   "city": "Kulob",
+   "league": "tjk1"
+  },
+  {
+   "name": "Ahal FK",
+   "city": "Anau",
+   "league": "tkm1"
+  },
+  {
+   "name": "Altyn Asyr FK",
+   "city": "Ashgabat",
+   "league": "tkm1"
+  },
+  {
+   "name": "Arkadag FK",
+   "city": "Arkadag",
+   "league": "tkm1"
+  },
+  {
+   "name": "Nebitci FT",
+   "city": "Balkanabat",
+   "league": "tkm1"
+  },
+  {
+   "name": "Shagadam FK",
+   "city": "Turkmenbashi",
+   "league": "tkm1"
+  },
+  {
+   "name": "Boavista FC Timor-Leste",
+   "city": "Dili",
+   "league": "tls1"
+  },
+  {
+   "name": "Karketu Dili",
+   "city": "Dili",
+   "league": "tls1"
+  },
+  {
+   "name": "Lalenok United",
+   "city": "Dili",
+   "league": "tls1"
+  },
+  {
+   "name": "Lotoha'apai United",
+   "city": "Nuku'alofa",
+   "league": "ton1"
+  },
+  {
+   "name": "Navutoka FC",
+   "city": "Navutoka",
+   "league": "ton1"
+  },
+  {
+   "name": "Veitongo FC",
+   "city": "Nuku'alofa",
+   "league": "ton1"
+  },
+  {
+   "name": "Leopard Cat FC",
+   "city": "Taipei",
+   "league": "tpe1"
+  },
+  {
+   "name": "Ming Chuan University FC",
+   "city": "Taipei",
+   "league": "tpe1"
+  },
+  {
+   "name": "New Taipei Hang Yuan FC",
+   "city": "New Taipei",
+   "league": "tpe1"
+  },
+  {
+   "name": "Taichung Futuro FC",
+   "city": "Taichung",
+   "league": "tpe1"
+  },
+  {
+   "name": "Tainan City FC",
+   "city": "Tainan",
+   "league": "tpe1"
+  },
+  {
+   "name": "Taipower FC",
+   "city": "Kaohsiung",
+   "league": "tpe1"
+  },
+  {
+   "name": "AC Port of Spain",
+   "city": "Port of Spain",
+   "league": "tri1"
+  },
+  {
+   "name": "Central FC",
+   "city": "Couva",
+   "league": "tri1"
+  },
+  {
+   "name": "Club Sando",
+   "city": "San Fernando",
+   "league": "tri1"
+  },
+  {
+   "name": "Defence Force",
+   "city": "Chaguaramas",
+   "league": "tri1"
+  },
+  {
+   "name": "Morvant Caledonia United",
+   "city": "Morvant",
+   "league": "tri1"
+  },
+  {
+   "name": "Police FC",
+   "city": "St. James",
+   "league": "tri1"
+  },
+  {
+   "name": "Port of Spain FC",
+   "city": "Port of Spain",
+   "league": "tri1"
+  },
+  {
+   "name": "San Juan Jabloteh",
+   "city": "San Juan",
+   "league": "tri1"
+  },
+  {
+   "name": "AS Soliman",
+   "city": "Soliman",
+   "league": "tun1"
+  },
+  {
+   "name": "CA Bizertin",
+   "city": "Bizerte",
+   "league": "tun1"
+  },
+  {
+   "name": "CS Sfaxien",
+   "city": "Sfax",
+   "league": "tun1"
+  },
+  {
+   "name": "Club Africain",
+   "city": "Tunis",
+   "league": "tun1"
+  },
+  {
+   "name": "ES Métlaoui",
+   "city": "Métlaoui",
+   "league": "tun1"
+  },
+  {
+   "name": "Espérance de Tunis",
+   "city": "Tunis",
+   "league": "tun1"
+  },
+  {
+   "name": "JS Omrane",
+   "city": "Tunis",
+   "league": "tun1"
+  },
+  {
+   "name": "Olympique Béja",
+   "city": "Béja",
+   "league": "tun1"
+  },
+  {
+   "name": "Stade Tunisien",
+   "city": "Tunis",
+   "league": "tun1"
+  },
+  {
+   "name": "US Ben Guerdane",
+   "city": "Ben Guerdane",
+   "league": "tun1"
+  },
+  {
+   "name": "US Monastir",
+   "city": "Monastir",
+   "league": "tun1"
+  },
+  {
+   "name": "Étoile du Sahel",
+   "city": "Sousse",
+   "league": "tun1"
+  },
+  {
+   "name": "Azam",
+   "city": "Dar es Salaam",
+   "league": "tza1"
+  },
+  {
+   "name": "Coastal Union",
+   "city": "Tanga",
+   "league": "tza1"
+  },
+  {
+   "name": "Dodoma Jiji",
+   "city": "Dodoma",
+   "league": "tza1"
+  },
+  {
+   "name": "KMC",
+   "city": "Dar es Salaam",
+   "league": "tza1"
+  },
+  {
+   "name": "Kagera Sugar",
+   "city": "Bukoba",
+   "league": "tza1"
+  },
+  {
+   "name": "Mashujaa",
+   "city": "Kigoma",
+   "league": "tza1"
+  },
+  {
+   "name": "Mtibwa Sugar",
+   "city": "Turiani",
+   "league": "tza1"
+  },
+  {
+   "name": "Pamba Jiji",
+   "city": "Mwanza",
+   "league": "tza1"
+  },
+  {
+   "name": "Simba",
+   "city": "Dar es Salaam",
+   "league": "tza1"
+  },
+  {
+   "name": "Singida Black Stars",
+   "city": "Singida",
+   "league": "tza1"
+  },
+  {
+   "name": "Tabora United",
+   "city": "Tabora",
+   "league": "tza1"
+  },
+  {
+   "name": "Young Africans",
+   "city": "Dar es Salaam",
+   "league": "tza1"
+  },
+  {
+   "name": "Ajman Club",
+   "city": "Ajman",
+   "league": "uae1"
+  },
+  {
+   "name": "Al Ain FC",
+   "city": "Al Ain",
+   "league": "uae1"
+  },
+  {
+   "name": "Al Jazira Club",
+   "city": "Abu Dhabi",
+   "league": "uae1"
+  },
+  {
+   "name": "Al Nasr SC",
+   "city": "Dubai",
+   "league": "uae1"
+  },
+  {
+   "name": "Al Wahda FC",
+   "city": "Abu Dhabi",
+   "league": "uae1"
+  },
+  {
+   "name": "Al Wasl FC",
+   "city": "Dubai",
+   "league": "uae1"
+  },
+  {
+   "name": "Baniyas Club",
+   "city": "Abu Dhabi",
+   "league": "uae1"
+  },
+  {
+   "name": "Khor Fakkan Club",
+   "city": "Khor Fakkan",
+   "league": "uae1"
+  },
+  {
+   "name": "Shabab Al Ahli Club",
+   "city": "Dubai",
+   "league": "uae1"
+  },
+  {
+   "name": "Sharjah FC",
+   "city": "Sharjah",
+   "league": "uae1"
+  },
+  {
+   "name": "BUL",
+   "city": "Jinja",
+   "league": "uga1"
+  },
+  {
+   "name": "Bright Stars",
+   "city": "Kampala",
+   "league": "uga1"
+  },
+  {
+   "name": "Express",
+   "city": "Kampala",
+   "league": "uga1"
+  },
+  {
+   "name": "KCCA",
+   "city": "Kampala",
+   "league": "uga1"
+  },
+  {
+   "name": "Kitara",
+   "city": "Hoima",
+   "league": "uga1"
+  },
+  {
+   "name": "Maroons",
+   "city": "Kampala",
+   "league": "uga1"
+  },
+  {
+   "name": "Mbarara City",
+   "city": "Mbarara",
+   "league": "uga1"
+  },
+  {
+   "name": "NEC",
+   "city": "Kampala",
+   "league": "uga1"
+  },
+  {
+   "name": "SC Villa",
+   "city": "Kampala",
+   "league": "uga1"
+  },
+  {
+   "name": "URA",
+   "city": "Kampala",
+   "league": "uga1"
+  },
+  {
+   "name": "Vipers",
+   "city": "Kitende",
+   "league": "uga1"
+  },
+  {
+   "name": "Wakiso Giants",
+   "city": "Wakiso",
+   "league": "uga1"
+  },
+  {
+   "name": "Dynamo Kyiv",
+   "city": "Kyiv",
+   "league": "ukr1"
+  },
+  {
+   "name": "FC Oleksandriya",
+   "city": "Oleksandriya",
+   "league": "ukr1"
+  },
+  {
+   "name": "Kryvbas Kryvyi Rih",
+   "city": "Kryvyi Rih",
+   "league": "ukr1"
+  },
+  {
+   "name": "LNZ Cherkasy",
+   "city": "Cherkasy",
+   "league": "ukr1"
+  },
+  {
+   "name": "Polissya Zhytomyr",
+   "city": "Zhytomyr",
+   "league": "ukr1"
+  },
+  {
+   "name": "Rukh Lviv",
+   "city": "Lviv",
+   "league": "ukr1"
+  },
+  {
+   "name": "SC Dnipro-1",
+   "city": "Dnipro",
+   "league": "ukr1"
+  },
+  {
+   "name": "Shakhtar Donetsk",
+   "city": "Donetsk",
+   "league": "ukr1"
+  },
+  {
+   "name": "Vorskla Poltava",
+   "city": "Poltava",
+   "league": "ukr1"
+  },
+  {
+   "name": "Zorya Luhansk",
+   "city": "Luhansk",
+   "league": "ukr1"
+  },
+  {
+   "name": "Albion",
+   "city": "Montevideo",
+   "league": "uru2"
+  },
+  {
+   "name": "Atenas",
+   "city": "San Carlos",
+   "league": "uru2"
+  },
+  {
+   "name": "Deportivo Maldonado",
+   "city": "Maldonado",
+   "league": "uru2"
+  },
+  {
+   "name": "Fénix",
+   "city": "Montevideo",
+   "league": "uru2"
+  },
+  {
+   "name": "Rampla Juniors",
+   "city": "Montevideo",
+   "league": "uru2"
+  },
+  {
+   "name": "Rentistas",
+   "city": "Montevideo",
+   "league": "uru2"
+  },
+  {
+   "name": "Tacuarembó",
+   "city": "Tacuarembó",
+   "league": "uru2"
+  },
+  {
+   "name": "Uruguay Montevideo",
+   "city": "Montevideo",
+   "league": "uru2"
+  },
+  {
+   "name": "Birmingham Legion",
+   "city": "Birmingham",
+   "league": "usa2"
+  },
+  {
+   "name": "Charleston Battery",
+   "city": "Charleston",
+   "league": "usa2"
+  },
+  {
+   "name": "Colorado Springs Switchbacks",
+   "city": "Colorado Springs",
+   "league": "usa2"
+  },
+  {
+   "name": "Detroit City",
+   "city": "Detroit",
+   "league": "usa2"
+  },
+  {
+   "name": "El Paso Locomotive",
+   "city": "El Paso",
+   "league": "usa2"
+  },
+  {
+   "name": "Hartford Athletic",
+   "city": "Hartford",
+   "league": "usa2"
+  },
+  {
+   "name": "Indy Eleven",
+   "city": "Indianapolis",
+   "league": "usa2"
+  },
+  {
+   "name": "Louisville City",
+   "city": "Louisville",
+   "league": "usa2"
+  },
+  {
+   "name": "New Mexico United",
+   "city": "Albuquerque",
+   "league": "usa2"
+  },
+  {
+   "name": "Orange County SC",
+   "city": "Irvine",
+   "league": "usa2"
+  },
+  {
+   "name": "Phoenix Rising",
+   "city": "Phoenix",
+   "league": "usa2"
+  },
+  {
+   "name": "Pittsburgh Riverhounds",
+   "city": "Pittsburgh",
+   "league": "usa2"
+  },
+  {
+   "name": "Rhode Island FC",
+   "city": "Pawtucket",
+   "league": "usa2"
+  },
+  {
+   "name": "Sacramento Republic",
+   "city": "Sacramento",
+   "league": "usa2"
+  },
+  {
+   "name": "San Antonio FC",
+   "city": "San Antonio",
+   "league": "usa2"
+  },
+  {
+   "name": "Tampa Bay Rowdies",
+   "city": "St. Petersburg",
+   "league": "usa2"
+  },
+  {
+   "name": "AGMK FK",
+   "city": "Olmaliq",
+   "league": "uzb1"
+  },
+  {
+   "name": "Bunyodkor FK",
+   "city": "Tashkent",
+   "league": "uzb1"
+  },
+  {
+   "name": "Dinamo Samarqand",
+   "city": "Samarkand",
+   "league": "uzb1"
+  },
+  {
+   "name": "Nasaf FC",
+   "city": "Qarshi",
+   "league": "uzb1"
+  },
+  {
+   "name": "Navbahor Namangan",
+   "city": "Namangan",
+   "league": "uzb1"
+  },
+  {
+   "name": "Neftchi Fergana",
+   "city": "Fergana",
+   "league": "uzb1"
+  },
+  {
+   "name": "Pakhtakor Tashkent FK",
+   "city": "Tashkent",
+   "league": "uzb1"
+  },
+  {
+   "name": "Sogdiana Jizzakh",
+   "city": "Jizzakh",
+   "league": "uzb1"
+  },
+  {
+   "name": "Academia Puerto Cabello",
+   "city": "Puerto Cabello",
+   "league": "ven1"
+  },
+  {
+   "name": "Anzoátegui FC",
+   "city": "Barcelona",
+   "league": "ven1"
+  },
+  {
+   "name": "Carabobo",
+   "city": "Valencia",
+   "league": "ven1"
+  },
+  {
+   "name": "Caracas FC",
+   "city": "Caracas",
+   "league": "ven1"
+  },
+  {
+   "name": "Deportivo La Guaira",
+   "city": "La Guaira",
+   "league": "ven1"
+  },
+  {
+   "name": "Deportivo Táchira",
+   "city": "San Cristóbal",
+   "league": "ven1"
+  },
+  {
+   "name": "Estudiantes de Mérida",
+   "city": "Mérida",
+   "league": "ven1"
+  },
+  {
+   "name": "Metropolitanos",
+   "city": "Caracas",
+   "league": "ven1"
+  },
+  {
+   "name": "Monagas",
+   "city": "Maturín",
+   "league": "ven1"
+  },
+  {
+   "name": "Portuguesa",
+   "city": "Acarigua",
+   "league": "ven1"
+  },
+  {
+   "name": "Rayo Zuliano",
+   "city": "Maracaibo",
+   "league": "ven1"
+  },
+  {
+   "name": "Zamora",
+   "city": "Barinas",
+   "league": "ven1"
+  },
+  {
+   "name": "Becamex Binh Duong",
+   "city": "Thu Dau Mot",
+   "league": "vie1"
+  },
+  {
+   "name": "Cong An Hanoi FC",
+   "city": "Hanoi",
+   "league": "vie1"
+  },
+  {
+   "name": "Hai Phong FC",
+   "city": "Hai Phong",
+   "league": "vie1"
+  },
+  {
+   "name": "Hanoi FC",
+   "city": "Hanoi",
+   "league": "vie1"
+  },
+  {
+   "name": "Ho Chi Minh City FC",
+   "city": "Ho Chi Minh City",
+   "league": "vie1"
+  },
+  {
+   "name": "Hoang Anh Gia Lai",
+   "city": "Pleiku",
+   "league": "vie1"
+  },
+  {
+   "name": "Hong Linh Ha Tinh",
+   "city": "Ha Tinh",
+   "league": "vie1"
+  },
+  {
+   "name": "Nam Dinh FC",
+   "city": "Nam Dinh",
+   "league": "vie1"
+  },
+  {
+   "name": "Quang Nam FC",
+   "city": "Tam Ky",
+   "league": "vie1"
+  },
+  {
+   "name": "Quy Nhon Binh Dinh FC",
+   "city": "Quy Nhon",
+   "league": "vie1"
+  },
+  {
+   "name": "SHB Da Nang",
+   "city": "Da Nang",
+   "league": "vie1"
+  },
+  {
+   "name": "Song Lam Nghe An",
+   "city": "Vinh",
+   "league": "vie1"
+  },
+  {
+   "name": "Thanh Hoa FC",
+   "city": "Thanh Hoa",
+   "league": "vie1"
+  },
+  {
+   "name": "The Cong-Viettel",
+   "city": "Hanoi",
+   "league": "vie1"
+  },
+  {
+   "name": "Ba Ria Vung Tau FC",
+   "city": "Ba Ria",
+   "league": "vie2"
+  },
+  {
+   "name": "Dong Thap FC",
+   "city": "Cao Lanh",
+   "league": "vie2"
+  },
+  {
+   "name": "Khanh Hoa FC",
+   "city": "Nha Trang",
+   "league": "vie2"
+  },
+  {
+   "name": "Long An FC",
+   "city": "Tan An",
+   "league": "vie2"
+  },
+  {
+   "name": "Ninh Binh FC",
+   "city": "Ninh Binh",
+   "league": "vie2"
+  },
+  {
+   "name": "PVF-CAND FC",
+   "city": "Hung Yen",
+   "league": "vie2"
+  },
+  {
+   "name": "Erakor Golden Star FC",
+   "city": "Port Vila",
+   "league": "vut1"
+  },
+  {
+   "name": "Galaxy FC",
+   "city": "Port Vila",
+   "league": "vut1"
+  },
+  {
+   "name": "Ifira Black Bird FC",
+   "city": "Port Vila",
+   "league": "vut1"
+  },
+  {
+   "name": "Tafea FC",
+   "city": "Port Vila",
+   "league": "vut1"
+  },
+  {
+   "name": "Bala Town",
+   "city": "Bala",
+   "league": "wal1"
+  },
+  {
+   "name": "Caernarfon Town",
+   "city": "Caernarfon",
+   "league": "wal1"
+  },
+  {
+   "name": "Cardiff Metropolitan University",
+   "city": "Cardiff",
+   "league": "wal1"
+  },
+  {
+   "name": "Connah's Quay Nomads",
+   "city": "Connah's Quay",
+   "league": "wal1"
+  },
+  {
+   "name": "Haverfordwest County",
+   "city": "Haverfordwest",
+   "league": "wal1"
+  },
+  {
+   "name": "Newtown AFC",
+   "city": "Newtown",
+   "league": "wal1"
+  },
+  {
+   "name": "Penybont FC",
+   "city": "Bridgend",
+   "league": "wal1"
+  },
+  {
+   "name": "The New Saints",
+   "city": "Oswestry",
+   "league": "wal1"
+  },
+  {
+   "name": "Lupe o le Soaga SC",
+   "city": "Apia",
+   "league": "wsm1"
+  },
+  {
+   "name": "Vaipuna SC",
+   "city": "Apia",
+   "league": "wsm1"
+  },
+  {
+   "name": "Vaivase-Tai FC",
+   "city": "Apia",
+   "league": "wsm1"
+  },
+  {
+   "name": "Al-Ahli Sana'a",
+   "city": "Sana'a",
+   "league": "yem1"
+  },
+  {
+   "name": "Al-Sha'ab Hadramaut",
+   "city": "Mukalla",
+   "league": "yem1"
+  },
+  {
+   "name": "Al-Tilal SC",
+   "city": "Aden",
+   "league": "yem1"
+  },
+  {
+   "name": "Al-Wahda Sana'a",
+   "city": "Sana'a",
+   "league": "yem1"
+  },
+  {
+   "name": "FC MUZA",
+   "city": "Mazabuka",
+   "league": "zmb1"
+  },
+  {
+   "name": "Forest Rangers",
+   "city": "Ndola",
+   "league": "zmb1"
+  },
+  {
+   "name": "Green Buffaloes",
+   "city": "Lusaka",
+   "league": "zmb1"
+  },
+  {
+   "name": "Green Eagles",
+   "city": "Choma",
+   "league": "zmb1"
+  },
+  {
+   "name": "Kabwe Warriors",
+   "city": "Kabwe",
+   "league": "zmb1"
+  },
+  {
+   "name": "Mufulira Wanderers",
+   "city": "Mufulira",
+   "league": "zmb1"
+  },
+  {
+   "name": "NAPSA Stars",
+   "city": "Lusaka",
+   "league": "zmb1"
+  },
+  {
+   "name": "Nkana",
+   "city": "Kitwe",
+   "league": "zmb1"
+  },
+  {
+   "name": "Power Dynamos",
+   "city": "Kitwe",
+   "league": "zmb1"
+  },
+  {
+   "name": "Red Arrows",
+   "city": "Lusaka",
+   "league": "zmb1"
+  },
+  {
+   "name": "ZESCO United",
+   "city": "Ndola",
+   "league": "zmb1"
+  },
+  {
+   "name": "Zanaco",
+   "city": "Lusaka",
+   "league": "zmb1"
+  },
+  {
+   "name": "Bulawayo Chiefs",
+   "city": "Bulawayo",
+   "league": "zwe1"
+  },
+  {
+   "name": "CAPS United",
+   "city": "Harare",
+   "league": "zwe1"
+  },
+  {
+   "name": "Chicken Inn",
+   "city": "Bulawayo",
+   "league": "zwe1"
+  },
+  {
+   "name": "Dynamos",
+   "city": "Harare",
+   "league": "zwe1"
+  },
+  {
+   "name": "FC Platinum",
+   "city": "Zvishavane",
+   "league": "zwe1"
+  },
+  {
+   "name": "Herentals",
+   "city": "Harare",
+   "league": "zwe1"
+  },
+  {
+   "name": "Highlanders",
+   "city": "Bulawayo",
+   "league": "zwe1"
+  },
+  {
+   "name": "Manica Diamonds",
+   "city": "Mutare",
+   "league": "zwe1"
+  },
+  {
+   "name": "Ngezi Platinum",
+   "city": "Mhondoro-Ngezi",
+   "league": "zwe1"
+  },
+  {
+   "name": "Simba Bhora",
+   "city": "Shamva",
+   "league": "zwe1"
+  },
+  {
+   "name": "Triangle United",
+   "city": "Triangle",
+   "league": "zwe1"
+  },
+  {
+   "name": "Yadah",
+   "city": "Harare",
+   "league": "zwe1"
+  },
+  {
+   "name": "Antwerp",
+   "city": "Antwerp",
+   "league": "bel1"
+  },
+  {
+   "name": "Como",
+   "city": "Como",
+   "league": "ita1"
+  },
+  {
+   "name": "Burnley",
+   "city": "Burnley",
+   "league": "eng1"
+  },
+  {
+   "name": "Vancouver Whitecaps",
+   "city": "Vancouver",
+   "league": "usa1"
+  },
+  {
+   "name": "Al Arabi",
+   "city": "Doha",
+   "league": "qat1"
+  },
+  {
+   "name": "Crystal Palace",
+   "city": "London",
+   "league": "eng1"
+  },
+  {
+   "name": "Shabab Al Ahli",
+   "city": "Dubai",
+   "league": "uae1"
+  },
+  {
+   "name": "Fulham",
+   "city": "London",
+   "league": "eng1"
+  },
+  {
+   "name": "Bolton Wanderers",
+   "city": "Bolton",
+   "league": "eng3"
+  },
+  {
+   "name": "Werder Bremen",
+   "city": "Bremen",
+   "league": "ger1"
+  },
+  {
+   "name": "Rosario Central",
+   "city": "Rosario",
+   "league": "arg1"
+  },
+  {
+   "name": "Pescara",
+   "city": "Pescara",
+   "league": "ita3"
+  },
+  {
+   "name": "Pachuca",
+   "city": "Pachuca",
+   "league": "mex1"
+  },
+  {
+   "name": "Bournemouth",
+   "city": "Bournemouth",
+   "league": "eng1"
+  },
+  {
+   "name": "San Diego FC",
+   "city": "San Diego",
+   "league": "usa1"
+  },
+  {
+   "name": "Leon",
+   "city": "Leon",
+   "league": "mex1"
+  },
+  {
+   "name": "Atletico Junior",
+   "city": "Barranquilla",
+   "league": "col1"
+  },
+  {
+   "name": "Hull City",
+   "city": "Hull",
+   "league": "eng2"
+  },
+  {
+   "name": "Sao Caetano",
+   "city": "Sao Caetano do Sul",
+   "league": "bra3"
+  },
+  {
+   "name": "Vasco da Gama",
+   "city": "Rio de Janeiro",
+   "league": "bra1"
+  },
+  {
+   "name": "Port Vale",
+   "city": "Stoke-on-Trent",
+   "league": "eng3"
+  },
+  {
+   "name": "Sassuolo",
+   "city": "Sassuolo",
+   "league": "ita1"
+  },
+  {
+   "name": "FC Dallas",
+   "city": "Frisco",
+   "league": "usa1"
+  },
+  {
+   "name": "Cremonese",
+   "city": "Cremona",
+   "league": "ita1"
+  },
+  {
+   "name": "Fortuna Sittard",
+   "city": "Sittard",
+   "league": "ned1"
+  },
+  {
+   "name": "Willem II",
+   "city": "Tilburg",
+   "league": "ned1"
+  },
+  {
+   "name": "FCV Dender",
+   "city": "Denderleeuw",
+   "league": "bel1"
+  },
+  {
+   "name": "Dong Nai",
+   "city": "Bien Hoa",
+   "league": "vie2"
+  }
+ ]
+}
