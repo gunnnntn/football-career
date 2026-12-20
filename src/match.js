@@ -340,13 +340,17 @@
     if (state.userPlayerId) user = byId(state, state.userPlayerId);
     if (!user && options.userTeam) {
       var pool = teams[options.userTeam].players;
-      user = pool.filter(function (p) { return p.role === (options.userRole || 'ST'); })[0] || pool[9];
+      var roleMap = { CB:['LCB','RCB','CB'], DM:['LDM','RDM','CM','LCM'], AM:['CAM','LAM','RAM','LCM','RCM'], CM:['CM','LCM','RCM'], ST:['ST'], GK:['GK'], LB:['LB'], RB:['RB'], LW:['LW','LM'], RW:['RW','RM'] };
+      var wantRoles = roleMap[options.userRole] || [options.userRole || 'ST'];
+      for (var wi = 0; wi < wantRoles.length && !user; wi++)
+        user = pool.filter(function (p) { return p.role === wantRoles[wi]; })[0];
+      user = user || pool[9];
     }
     if (!user) user = teams.red.players.filter(function (p) { return p.role === 'ST'; })[0] || teams.red.players[9];
     user.isUser = true; state.userPlayerId = user.id;
     if (options.userName) { user.name = options.userName; user.shortName = shortName(options.userName); }
     if (options.userAttrs) for (var k in options.userAttrs) user.attrs[k] = clamp(options.userAttrs[k], 1, 99);
-    if (options.userPersonality) for (var p2 in options.userPersonality) user.personality[p2] = clamp(options.userPersonality[p2], 0, 100);
+    if (options.userPersonality) for (var p2 in options.userPersonality) { var pv = options.userPersonality[p2]; user.personality[p2] = clamp(pv <= 1 ? pv * 100 : pv, 0, 100); }
     kickoff(state, state.possessionTeam, true);
     pushAudio(state, 'whistle', 0.8); pushAudio(state, 'crowd', 0.5);
     if (state.stadiumSize > 0.75) pushAudio(state, 'chant', 0.6);
@@ -372,8 +376,10 @@
       if (snap) { p.x = p.homeX; p.y = p.homeY; }
       p.targetX = p.homeX; p.targetY = p.homeY;
     });
-    var st = onPitch(state, team).filter(function (p) { return p.category === 'FWD'; })[0] ||
-             onPitch(state, team)[9];
+    var pitch = onPitch(state, team);
+    var st = pitch.filter(function (p) { return p.category === 'FWD'; })[0] ||
+             pitch.filter(function (p) { return p.category !== 'GK'; })[0] || pitch[0];
+    if (!st) return;
     st.x = 50; st.y = 32;
     giveBall(state, st);
     state.ball.x = 50; state.ball.y = 32;
@@ -651,11 +657,12 @@
       state.stats[user.team].timeouts++;
       say(state, 'timeout', user, { choice: option.label.toLowerCase() });
     } else {
-      option = decision.options.filter(function (o) { return o.id === optionId; })[0] || decision.options[0];
+      option = decision.options.filter(function (o) { return o.id === optionId; })[0];
+      if (!option) return null;
       source = source || 'choice';
     }
     state.decision = null;
-    state.decisionCooldown = 420; // sim-seconds before the next pause
+    state.decisionCooldown = 240; // sim-seconds before the next pause
     var h = state.habits[user.team].userChoices;
     h[option.type] = (h[option.type] || 0) + 1;
     // Opponent learns the user's favourite move and presses him harder.
@@ -825,7 +832,7 @@
     var prog = progress(player.team, player.x);
     var angle = 1 - Math.abs(player.y - 32) / 34;
     var distFactor = clamp((prog - 55) / 45, 0, 1);
-    return clamp(0.01 + distFactor * distFactor * 0.21 * (0.40 + angle * 0.60) +
+    return clamp(0.01 + distFactor * distFactor * 0.55 * (0.35 + angle * 0.65) +
       (player.attrs.shooting - 70) * 0.003, 0.01, 0.85);
   }
   function shoot(state, player, forceOnTarget) {
@@ -850,6 +857,7 @@
   }
   function arriveShot(state) {
     var shooter = byId(state, state.ball.shooterId);
+    if (!shooter) { looseBall(state); return; }
     var outcome = state.ball.outcome, team = shooter.team, defTeam = other(team);
     var gk = onPitch(state, defTeam).filter(function (p) { return p.role === 'GK'; })[0] || onPitch(state, defTeam)[0];
     if (outcome === 'goal') {
@@ -893,11 +901,11 @@
     say(state, 'foul', fouler, {});
     pushAudio(state, 'whistle', 0.9); pushAudio(state, 'boo', 0.65);
     // Card: tactical fouls stopping counters and late/reckless ones are booked.
-    var cardP = 0.16 + (state.phase === 'counter' ? 0.3 : 0) +
+    var cardP = 0.10 + (state.phase === 'counter' ? 0.18 : 0) +
       (100 - fouler.personality.discipline) * 0.002;
     if (state.rng() < cardP) {
       fouler.yellow++;
-      if (fouler.yellow >= 2 || state.rng() < 0.03) {
+      if (fouler.yellow >= 2 || state.rng() < 0.012) {
         fouler.red = true; fouler.onPitch = false;
         pushEvent(state, 'red-card', fouler, {});
         say(state, 'red', fouler, {}); pushAudio(state, 'boo', 0.9);
@@ -906,7 +914,7 @@
         say(state, 'card', fouler, {});
       }
     }
-    if (prog > 84 && Math.abs(victim.y - 32) < 20) { // inside the box
+    if (prog > 86 && Math.abs(victim.y - 32) < 14) { // inside the box
       pushEvent(state, 'penalty-awarded', victim, {});
       say(state, 'penalty', victim, {});
       pushAudio(state, 'crowd', 0.9);
@@ -954,12 +962,14 @@
     } else giveBall(state, taker);
   }
   function takePenalty(state, team, taker, forceSuccess) {
-    taker = taker || choosePenaltyTaker(state, team).player;
+    taker = taker || (choosePenaltyTaker(state, team) || {}).player || onPitch(state, team)[0];
+    if (!taker) return { taker: null, scored: false, conversionPct: 0 };
     var gk = onPitch(state, other(team)).filter(function (p) { return p.role === 'GK'; })[0];
     var pressure = matchPressure(state, team);
-    var convP = clamp(0.52 + taker.attrs.penalty * 0.0038 + taker.attrs.composure * 0.0016 -
+    var convP = clamp(0.38 + taker.attrs.penalty * 0.0032 + taker.attrs.composure * 0.0018 +
+      (taker.attrs.confidence - 50) * 0.0008 -
       pressure * (100 - taker.attrs.composure) * 0.0018 -
-      (gk ? (gk.attrs.composure - 65) * 0.0012 : 0), 0.35, 0.95);
+      (gk ? (gk.attrs.composure - 65) * 0.0012 : 0), 0.35, 0.92);
     var scored = forceSuccess != null ? forceSuccess : state.rng() < convP;
     state.stats[team].shots++; state.stats[team].xg += 0.79;
     pushAudio(state, 'kick', 0.85); pushAudio(state, 'gasp', 0.8);
@@ -987,7 +997,9 @@
     if (t.subsUsed >= 5) return null;
     var out = byId(state, outId);
     var incoming = inId ? byId(state, inId)
-      : t.bench.filter(function (p) { return !p.onPitch; })[0];
+      : (t.bench.filter(function (p) { return !p.onPitch && p.category === out.category; })[0]
+        || t.bench.filter(function (p) { return !p.onPitch && p.category !== 'GK'; })[0]
+        || t.bench.filter(function (p) { return !p.onPitch; })[0]);
     if (!out || !incoming || incoming.onPitch) return null;
     incoming.onPitch = true; incoming.x = out.x; incoming.y = out.y;
     incoming.homeX = out.homeX; incoming.homeY = out.homeY;
@@ -1233,6 +1245,15 @@
 
   // -------------------------------------------------------------------- tick
   function tick(state, dt) {
+    dt = clamp(typeof dt === 'number' && isFinite(dt) ? dt : 0.5, 0.01, 30);
+    if (dt > 0.5 && !state.decision && !state.finished) {
+      var steps = Math.ceil(dt / 0.5), sub = dt / steps, out = state;
+      for (var si = 0; si < steps; si++) { out = tickStep(state, sub); if (state.decision || state.finished) break; }
+      return out;
+    }
+    return tickStep(state, dt);
+  }
+  function tickStep(state, dt) {
     dt = dt == null ? 0.5 : dt;
     if (state.finished) return state;
     // Decision pause: match frozen, real 3-second timer runs.

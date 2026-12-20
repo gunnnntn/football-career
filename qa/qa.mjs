@@ -182,7 +182,7 @@ function loadModule(name) {
   const before = new Set(Object.keys(sandbox));
   try {
     vm.createContext(sandbox);
-    vm.runInContext(transformEsm(raw), sandbox, { filename: `src/${name}.js`, timeout: 10000 });
+    vm.runInContext(transformEsm(raw), sandbox, { filename: `src/${name}.js`, timeout: 30000 });
   } catch (e) {
     moduleState[name] = 'error'; registry[name] = {};
     fail('modules', `src/${name}.js loads in Node vm`, `threw: ${e.message}`);

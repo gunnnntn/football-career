@@ -173,8 +173,12 @@
         tier: Math.max(1, Math.round(num(l.tier != null ? l.tier : l.division, 1))),
         strength: normStrength(l.strength != null ? l.strength : (l.rating != null ? l.rating : l.power), NaN),
         teams: Math.max(0, Math.round(num(l.teams, 0))),
-        promotionSpots: Math.max(0, Math.round(num(l.promotionSpots, 0))),
-        relegationSpots: Math.max(0, Math.round(num(l.relegationSpots, 0)))
+        promotionSpots: Math.max(0, Math.round(num(l.promotionSpots,
+          l.rules && l.rules.movement ? num(l.rules.movement.promotionAuto,0)+num(l.rules.movement.promotionPlayoff,0) : 0))),
+        relegationSpots: Math.max(0, Math.round(num(l.relegationSpots,
+          l.rules && l.rules.movement ? num(l.rules.movement.relegationAuto,0)+num(l.rules.movement.relegationPlayoff,0) : 0))),
+        promotionTo: l.rules && l.rules.movement ? (l.rules.movement.promotionTo||null) : null,
+        relegationTo: l.rules && l.rules.movement ? (l.rules.movement.relegationTo||null) : null
       };
     });
     var leagueById = {}, leagueByName = {};
@@ -243,7 +247,19 @@
         : c.strength >= 68 ? 3 : c.strength >= 60 ? 2 : 1;
     });
     countries.forEach(function (c) { if (!isNum(c.strength)) c.strength = 62; });
-
+    /* reciprocal movement: if tier1 relegates 3 to tier2, tier2 promotes 3 */
+    leagues.forEach(function (l) {
+      if (l.relegationSpots > 0) {
+        var below = leagues.filter(function (x) { return x.id === l.relegationTo; })[0]
+          || leagues.filter(function (x) { return x.tier === l.tier + 1 && x.countryId === l.countryId; })[0];
+        if (below && !below.promotionSpots) below.promotionSpots = l.relegationSpots;
+        if (below && !l.relegationTo) l.relegationTo = below.id;
+      }
+      if (l.promotionSpots > 0 && !l.promotionTo) {
+        var above = leagues.filter(function (x) { return x.tier === l.tier - 1 && x.countryId === l.countryId; })[0];
+        if (above) l.promotionTo = above.id;
+      }
+    });
     return { leagues: leagues, clubs: clubs, countries: countries };
   }
 
@@ -298,7 +314,7 @@
      Lazy: only leagues the player actually plays in get padded. */
   function ensureLeagueSize(career, league) {
     if (!league) return;
-    var target = clamp(league.teams || 8, 8, 20);
+    var target = 8; /* only pad tiny leagues; never invent fake top-flight clubs */
     var existing = leagueClubs(career, league.id);
     var median = existing.length ? existing.map(function (c) { return c.strength; }).sort(function (a, b) { return a - b; })[Math.floor(existing.length / 2)] : league.strength;
     for (var i = existing.length; i < target; i++) {
@@ -448,15 +464,16 @@
       for (var i = 0; i < n / 2; i++) {
         var a = ring[i], b = ring[n - 1 - i];
         if (a == null || b == null) continue;
-        matches.push((r + i) % 2 === 0 ? { homeId: a, awayId: b } : { homeId: b, awayId: a });
+        var homeFirst = i === 0 ? (r % 2 === 0) : ((r + i) % 2 === 0);
+        matches.push(homeFirst ? { homeId: a, awayId: b } : { homeId: b, awayId: a });
       }
       rounds.push({ round: r + 1, matches: matches });
       ring.splice(1, 0, ring.pop());
     }
     if (options.double !== false) {
       var firstLeg = rounds.length;
-      for (var j = 0; j < firstLeg; j++) {
-        rounds.push({ round: firstLeg + j + 1, matches: rounds[j].matches.map(function (m) {
+      for (var j = firstLeg - 1; j >= 0; j--) {
+        rounds.push({ round: firstLeg + (firstLeg - j), matches: rounds[j].matches.map(function (m) {
           return { homeId: m.awayId, awayId: m.homeId };
         }) });
       }
@@ -475,7 +492,10 @@
       if (table[i].clubId === result.homeId) home = table[i];
       if (table[i].clubId === result.awayId) away = table[i];
     }
-    if (!home || !away) throw new Error('applyResult: club not in standings');
+    if (!home || !away || home === away) throw new Error('applyResult: club not in standings');
+    result = { homeId: result.homeId, awayId: result.awayId,
+      homeGoals: clamp(Math.round(num(result.homeGoals,0)),0,15),
+      awayGoals: clamp(Math.round(num(result.awayGoals,0)),0,15) };
     home.played++; away.played++;
     home.gf += result.homeGoals; home.ga += result.awayGoals;
     away.gf += result.awayGoals; away.ga += result.homeGoals;
@@ -541,7 +561,9 @@
   var TRAINING_FOCUS = {
     pace: ['pace'], finishing: ['shooting'], passing: ['passing'],
     dribbling: ['dribbling'], defending: ['defending'],
-    strength: ['physical'], mentality: ['mental'], balanced: ATTRIBUTE_KEYS
+    strength: ['physical'], mentality: ['mental'], balanced: ATTRIBUTE_KEYS,
+    technical: ['shooting','passing','dribbling'], physical: ['pace','physical'],
+    mental: ['mental']
   };
   var INJURY_TYPES = [
     { type: 'knock', weeks: [1, 2], weight: 34 },
@@ -584,25 +606,28 @@
     var quality = club ? 0.6 + club.academyQuality / 110 : 0.55; /* free agent trains alone */
     var ageFactor = p.age <= 21 ? 1.25 : p.age <= 27 ? 1 : p.age <= 31 ? 0.6 : 0.3;
     var gains = {};
+    var injuryRecord = null;
     for (var w = 0; w < weeks; w++) {
-      p.energy = clamp(p.energy - intensity * 16 + 13, 5, 100);
-      var points = intensity * quality * ageFactor * (0.7 + p.professionalism / 130);
+      var injured = p.injuredWeeks > 0;
+      var effIntensity = injured ? intensity * 0.25 : intensity;
+      p.energy = clamp(p.energy - effIntensity * 12 + 15, 5, 100);
+      var points = effIntensity * quality * ageFactor * (0.7 + p.professionalism / 130);
       p.trainingPoints += points;
       TRAINING_FOCUS[focus].forEach(function (k) {
-        var gain = points * (focus === 'balanced' ? 0.05 : 0.16)
+        var gain = points * (0.16 / TRAINING_FOCUS[focus].length * (focus==='balanced'?1.4:1))
           * clamp((p.potential + 6 - p.attributes[k]) / 30, 0, 1);
         if (gain > 0) {
           p.attributes[k] = clamp(round1(p.attributes[k] + gain), 15, 99);
           gains[k] = round2((gains[k] || 0) + gain);
         }
       });
-      if (p.injuredWeeks > 0 && !options.inSeason) p.injuredWeeks = Math.max(0, p.injuredWeeks - 1);
-      else rollInjury(career, 0.006 + intensity * intensity * 0.02);
+      if (injured) p.injuredWeeks = Math.max(0, p.injuredWeeks - 1);
+      else { var inj = rollInjury(career, 0.004 + intensity * intensity * 0.012); if (inj) injuryRecord = inj; }
     }
     if (intensity >= 0.45 && p.professionalism >= 55) {
       p.coachTrust = clamp(p.coachTrust + weeks * 0.4, 0, 100);
     }
-    return { focus: focus, intensity: intensity, weeks: weeks, gains: gains,
+    return { focus: focus, intensity: intensity, weeks: weeks, gains: gains, injury: injuryRecord,
       energy: Math.round(p.energy), injuredWeeks: p.injuredWeeks,
       trainingPoints: round2(p.trainingPoints) };
   }
@@ -752,7 +777,7 @@
     var allowance = 2;
     if (s.minutes >= 900) allowance += 2;
     if (s.minutes >= 1800) allowance += 3;
-    if (s.avgRating >= 6.9) allowance += 3;
+    if (s.avgRating >= 6.9) allowance += 2;
     if (s.avgRating >= 7.25) allowance += 3;
     if (s.avgRating >= 7.55) allowance += 3;
     if (career.player.age <= 21 && career.player.potential - career.player.rating >= 8) allowance += 3;
@@ -802,7 +827,8 @@
     if (p.status === 'retired') return [];
     var league = currentLeague(career);
     var currentLeagueStrength = league ? league.strength
-      : (getClub(career) ? getClub(career).strength : 50);
+      : (getClub(career) ? getClub(career).strength
+        : clamp(Math.max(p.rating - 4, p.lastLeagueStrength || 50), 40, 92));
     var allowance = stepAllowance(career);
     var freeAgent = p.status === 'free-agent' || !p.clubId;
     var maxClubStrength = currentLeagueStrength + allowance + (freeAgent ? 4 : 0);
@@ -848,7 +874,7 @@
     pick(scored.slice().sort(function (a, b) { return b.leagueStrength - a.leagueStrength; })[0]);
     scored.forEach(pick);
     picked.forEach(function (entry, idx) {
-      var type = freeAgent ? 'free' : (wantsLoan && idx === scored.length - 1 ? 'loan' : 'permanent');
+      var type = freeAgent ? 'free' : (wantsLoan && idx >= picked.length - 2 ? 'loan' : 'permanent');
       if (wantsLoan && entry.club.strength < (getClub(career) ? getClub(career).strength : 99)) type = 'loan';
       var offer = makeOffer(career, entry.club, type, allowance);
       offer.interest = Math.round(clamp(entry.interest, 1, 99));
@@ -875,9 +901,9 @@
     var p = career.player;
     var agentBoost = 1 + (p.agent.quality - 45) * 0.0012;
     var maxWage = Math.round(offer.negotiation.maxWageWeeklyEUR * agentBoost);
-    var wantWage = Math.round(num(demand.wageWeeklyEUR, offer.wageWeeklyEUR));
-    var wantYears = Math.round(num(demand.contractYears, offer.contractYears));
-    var wantClause = Math.round(num(demand.releaseClauseEUR, offer.releaseClauseEUR));
+    var wantWage = clamp(Math.round(num(demand.wageWeeklyEUR, offer.wageWeeklyEUR)), 0, maxWage * 3);
+    var wantYears = clamp(Math.round(num(demand.contractYears, offer.contractYears)), 1, 6);
+    var wantClause = clamp(Math.round(num(demand.releaseClauseEUR, offer.releaseClauseEUR)), 0, Math.max(offer.feeEUR, offer.releaseClauseEUR) * 4);
     var counter = clone(offer);
     if (wantWage > maxWage * (1 + offer.negotiation.flexibility + 0.12)
         || wantYears > offer.contractYears + 3) {
@@ -904,6 +930,10 @@
     if (!offer || (offer.status !== 'open' && offer.status !== 'agreed')) {
       throw new Error('acceptTransfer: offer is not open');
     }
+    if (p.status === 'retired' || career.status === 'retired') throw new Error('acceptTransfer: retired');
+    if (offer.seasonYear != null && offer.seasonYear < career.seasonYear) throw new Error('acceptTransfer: stale offer');
+    if (offer.type === 'loan' && !p.clubId) throw new Error('acceptTransfer: loan needs parent club');
+    if (offer.type === 'loan' && p.parentClubId) throw new Error('acceptTransfer: already on loan');
     var club = findClub(career, offer.toClubId);
     if (!club) throw new Error('acceptTransfer: unknown club ' + offer.toClubId);
     var fromClubId = p.clubId;
@@ -916,8 +946,11 @@
         wageWeeklyEUR: offer.wageWeeklyEUR, releaseClauseEUR: offer.releaseClauseEUR,
         signingBonusEUR: offer.signingBonusEUR };
     }
-    p.clubId = club.id;
-    p.status = 'active'; p.freeAgentSeasons = 0; p.seasonsAtClub = 0; p.seasonsAtClubApps = 0;
+    var isRenewal = offer.type === 'renewal' && fromClubId === club.id;
+    if (isRenewal && p.contract) p.contract.yearsLeft = Math.max(p.contract.yearsLeft,0) + offer.contractYears;
+    p.clubId = club.id; p.lastLeagueStrength = offer.leagueStrength || p.lastLeagueStrength;
+    p.status = 'active'; p.freeAgentSeasons = 0;
+    if (!isRenewal) { p.seasonsAtClub = 0; p.seasonsAtClubApps = 0; }
     p.coachTrust = clamp(Math.round(55 + (p.rating - club.strength) * 1.6
       + (offer.type === 'renewal' ? 14 : 0)), 34, 96); /* they signed him for a reason */
     p.morale = clamp(p.morale + (offer.type === 'renewal' ? 4 : 10), 0, 100);
@@ -928,7 +961,7 @@
       feeEUR: offer.feeEUR, loanFeeEUR: offer.loanFeeEUR,
       wageWeeklyEUR: offer.wageWeeklyEUR, contractYears: offer.contractYears };
     career.transferHistory.push(record);
-    career.offers = career.offers.filter(function (o) { return o.id !== offer.id; });
+    career.offers.forEach(function(o){ if(o!==offer && o.status!=='completed') o.status='closed'; }); career.offers = [];
     return record;
   }
   function releasePlayer(career, reason) {
@@ -959,12 +992,12 @@
   function nationalTeamSeason(career, seasonStats) {
     var p = career.player;
     var result = { calledUp: false, caps: 0, goals: 0, tournament: false, debut: false };
-    if (p.age < 16 || !seasonStats || seasonStats.minutes < 350) return result;
+    if (p.age < 16 || !seasonStats || seasonStats.minutes < 350 || p.injuredWeeks > 4) return result;
     var threshold = nationalStrength(career) - 4;
     var prob = clamp(0.3 + (p.rating - threshold) * 0.055
       + (seasonStats.avgRating - 6.8) * 0.2, 0, 0.97);
     if (p.rating >= threshold - 4) prob = Math.max(prob, 0.15);
-    if (p.national.caps > 0) prob = clamp(prob + 0.18, 0, 0.98); /* incumbency */
+    if (p.national.caps > 0 && p.rating >= threshold - 8) prob = clamp(prob + 0.12, 0, 0.98);
     if (!rChance(career, prob)) return result;
     result.calledUp = true;
     result.debut = p.national.caps === 0;
@@ -996,14 +1029,16 @@
         label: (league ? league.name : 'League') + ' champion', clubId: p.clubId });
       career.totals.titles++;
     }
-    if (stats.minutes >= 1200 && stats.avgRating >= 7.5) add('player-of-the-season', 'Player of the Season');
-    else if (stats.minutes >= 1500 && stats.avgRating >= 7.25) add('team-of-the-season', 'Team of the Season');
+    var roundsPlayed = Math.max(1, table.length ? table[0].played : 30);
+    var minScale = roundsPlayed / 34;
+    if (stats.minutes >= 1200 * minScale && stats.avgRating >= 7.5) add('player-of-the-season', 'Player of the Season');
+    if (stats.minutes >= 1500 * minScale && stats.avgRating >= 7.25) add('team-of-the-season', 'Team of the Season');
     var leagueTopGf = table.length ? Math.max.apply(null, table.map(function (t) { return t.gf; })) : 0;
     var topScorerBar = Math.max(11, Math.round(leagueTopGf * 0.34));
     if (stats.goals >= topScorerBar) add('top-scorer', 'League Top Scorer (' + stats.goals + ')');
     if (p.age <= 21 && stats.minutes >= 1000 && stats.avgRating >= 7.05) add('young-player', 'Young Player of the Season');
-    if (p.positionGroup === 'GK' && stats.cleanSheets >= 12) add('golden-glove', 'Golden Glove');
-    if (stats.apps >= 18 && stats.avgRating >= 7.15 && clubPosition > 1) add('club-mvp', 'Club Player of the Year');
+    if (p.positionGroup === 'GK' && stats.cleanSheets >= Math.max(6, Math.round(12 * minScale))) add('golden-glove', 'Golden Glove');
+    if (stats.apps >= Math.max(10,Math.round(18*minScale)) && stats.avgRating >= 7.15) add('club-mvp', 'Club Player of the Year');
     return won;
   }
   function updateRecords(career, stats) {
@@ -1032,7 +1067,7 @@
       p.energy = clamp(p.energy + 9, 0, 100);
       return null;
     }
-    var selection = p.coachTrust + (p.rating - club.strength) * 0.8 + p.form * 3
+    var selection = p.coachTrust + (p.rating - club.strength) * 0.8 + p.form * 3 + (p.energy - 70) * 0.18
       + (p.age <= 18 ? -14 : p.age >= 34 ? -6 : 0);
     var startProb = clamp((selection - 28) / 62, 0.02, 0.97);
     var started = rChance(career, startProb);
@@ -1049,7 +1084,7 @@
     var teamGoals = isHome ? result.homeGoals : result.awayGoals;
     var oppGoals = isHome ? result.awayGoals : result.homeGoals;
     var minuteShare = minutes / 90;
-    var levelEdge = clamp(1 + (p.rating - opponent.strength) * 0.022, 0.45, 1.8);
+    var levelEdge = clamp(1 + (p.rating - opponent.strength) * 0.016, 0.5, 1.45);
     var goals = 0, assists = 0, i;
     for (i = 0; i < teamGoals; i++) {
       if (rChance(career, clamp(goalShare(p.position) * minuteShare * levelEdge, 0, 0.85))) goals++;
@@ -1075,7 +1110,7 @@
     stats.ratingSum += rating;
     if (rating >= 8) stats.motm++;
     p.form = clamp(round2(p.form * 0.72 + (rating - 6.8) * 0.55), -3, 3);
-    p.energy = clamp(p.energy - minutes * 0.34 + 17, 4, 100);
+    p.energy = clamp(p.energy - minutes * 0.26 + 20, 4, 100);
     var trustDelta = (rating - 6.75) * (started ? 1.8 : 1.1) + (goals + assists) * 0.7;
     p.coachTrust = clamp(round1(p.coachTrust + clamp(trustDelta, -3.2, 3.6)), 0, 100);
     var injury = rollInjury(career, 0.011 * minuteShare + (p.energy < 40 ? 0.012 : 0));
@@ -1088,28 +1123,34 @@
   function promotionRelegation(career, sortedTable) {
     var league = currentLeague(career);
     var events = { promoted: false, relegated: false };
-    if (!league || league.tier == null) return events;
+    if (!league || !sortedTable.length) return events;
     var club = getClub(career);
-    var position = sortedTable.findIndex(function (t) { return t.clubId === club.id; }) + 1;
-    var spots = league.relegationSpots || (league.tier === 1 ? 0 : 0);
-    var promoSpots = league.promotionSpots || 0;
-    /* Only swap when the db actually has the neighbouring division. */
-    function neighbour(tier) {
+    function neighbour(id, tier) {
+      if (id) { var byId = findLeague(career, id); if (byId) return byId; }
       return career.db.leagues.filter(function (l) {
         return l.tier === tier && (l.countryId === league.countryId || l.country === league.country);
       })[0] || null;
     }
-    if (spots > 0 && position > sortedTable.length - spots) {
-      var below = neighbour(league.tier + 1);
+    var relSpots = Math.min(league.relegationSpots || 0, Math.max(0, sortedTable.length - 1));
+    var proSpots = Math.min(league.promotionSpots || 0, sortedTable.length);
+    if (relSpots > 0) {
+      var below = neighbour(league.relegationTo, league.tier + 1);
       if (below) {
-        var up = leagueClubs(career, below.id).sort(function (a, b) { return b.strength - a.strength; })[0];
-        if (up) { up.leagueId = league.id; club.leagueId = below.id; events.relegated = true; }
+        var downIds = sortedTable.slice(-relSpots).map(function(t){return t.clubId;});
+        var upClubs = leagueClubs(career, below.id).sort(function(a,b){return b.strength-a.strength;}).slice(0, relSpots);
+        downIds.forEach(function(id){ var c=findClub(career,id); if(c) c.leagueId = below.id; });
+        upClubs.forEach(function(c){ c.leagueId = league.id; });
+        if (club && downIds.indexOf(club.id) >= 0) events.relegated = true;
       }
-    } else if (promoSpots > 0 && position <= promoSpots && league.tier > 1) {
-      var above = neighbour(league.tier - 1);
+    }
+    if (proSpots > 0 && league.tier > 1) {
+      var above = neighbour(league.promotionTo, league.tier - 1);
       if (above) {
-        var down = leagueClubs(career, above.id).sort(function (a, b) { return a.strength - b.strength; })[0];
-        if (down) { down.leagueId = league.id; club.leagueId = above.id; events.promoted = true; }
+        var upIds = sortedTable.slice(0, proSpots).map(function(t){return t.clubId;});
+        var downClubs = leagueClubs(career, above.id).sort(function(a,b){return a.strength-b.strength;}).slice(0, proSpots);
+        upIds.forEach(function(id){ var c=findClub(career,id); if(c) c.leagueId = above.id; });
+        downClubs.forEach(function(c){ c.leagueId = league.id; });
+        if (club && upIds.indexOf(club.id) >= 0) events.promoted = true;
       }
     }
     if (events.promoted) career.totals.promotions++;
@@ -1145,11 +1186,18 @@
         fixtures: fixtures, standings: table, matchday: 0 };
       fixtures.forEach(function (round) {
         /* weekly training between matchdays */
-        train(career, { focus: options.trainingFocus || 'balanced',
+        var tr = train(career, { focus: options.trainingFocus || 'balanced',
           intensity: num(options.trainingIntensity, 0.55), weeks: 1, inSeason: true });
+        if (tr.injury) stats.injuries.push(tr.injury);
         round.matches.forEach(function (m) {
           var home = byId[m.homeId], away = byId[m.awayId];
-          var result = simMatchWithState(career, home, away);
+          var homeEff = home, awayEff = away;
+          if ((m.homeId === club.id || m.awayId === club.id) && p.injuredWeeks <= 0) {
+            var impact = clamp((p.rating - club.strength) * 0.22, -3, 4);
+            if (m.homeId === club.id) homeEff = Object.assign({}, home, { strength: home.strength + impact });
+            else awayEff = Object.assign({}, away, { strength: away.strength + impact });
+          }
+          var result = simMatchWithState(career, homeEff, awayEff);
           m.homeGoals = result.homeGoals; m.awayGoals = result.awayGoals;
           applyResult(table, result);
           home.form = tableById[home.id].form; away.form = tableById[away.id].form;
@@ -1207,7 +1255,8 @@
       p.coachTrust = clamp(46 + (p.rating - (parent ? parent.strength : 60)) * 2, 8, 95);
     }
     if (p.contract && !p.parentClubId) p.contract.yearsLeft--;
-    if (p.contract && p.contract.yearsLeft <= 0 && p.coachTrust < 42 && club) {
+    if (p.contract) p.contract.yearsLeft = Math.max(0, p.contract.yearsLeft);
+    if (p.contract && p.contract.yearsLeft <= 0 && club && !p.parentClubId) {
       releasePlayer(career, 'contract-expired-not-renewed');
       released = true;
     }
@@ -1221,7 +1270,7 @@
 
     /* age up into next season */
     p.age++; career.seasonYear++; career.seasonIndex++;
-    p.energy = 100;
+    p.energy = 100; p.injuredWeeks = Math.max(0, p.injuredWeeks - 8); /* off-season recovery */
     p.form = round2(p.form * 0.4);
 
     var retired = checkRetirement(career, stats);
@@ -1379,6 +1428,22 @@
     career.awards = career.awards || [];
     career.trophies = career.trophies || [];
     career.transferHistory = career.transferHistory || [];
+    career.totals = career.totals || { seasons:0,apps:0,starts:0,minutes:0,goals:0,assists:0,cleanSheets:0,titles:0,earningsEUR:0,promotions:0,relegations:0 };
+    career.records = career.records || { bestSeasonGoals:0,bestSeasonAvgRating:0,mostAppsOneClub:0,milestones:[] };
+    career.retirement = career.retirement || {};
+    if (career.player) {
+      var pl = career.player;
+      pl.national = pl.national || { countryId: pl.country || null, caps: 0, goals: 0, tournaments: 0 };
+      pl.injuryHistory = pl.injuryHistory || [];
+      pl.attributes = pl.attributes || deriveAttributes(pl, pl.rating || 60, career);
+      pl.energy = isNum(pl.energy) ? pl.energy : 100;
+      pl.injuredWeeks = pl.injuredWeeks || 0;
+      pl.trainingPoints = pl.trainingPoints || 0;
+      pl.agent = pl.agent || { quality: 50, feePct: 5 };
+      pl.form = pl.form || 0; pl.morale = isNum(pl.morale) ? pl.morale : 60;
+      pl.coachTrust = isNum(pl.coachTrust) ? pl.coachTrust : 55;
+      pl.balanceEUR = pl.balanceEUR || 0;
+    }
     if (!isNum(career.rngState)) career.rngState = hashSeed(career.seed);
     if (!career.db) {
       var src = dbSource || (typeof FCDB !== 'undefined' ? FCDB : null);

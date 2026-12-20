@@ -615,8 +615,14 @@
   function pickEvent(state, stageId, rng) {
     state = state || {};
     var pool = eventsForStage(stageId || state.stage || 'baby', state);
+    /* partner events only after meeting partner (or senior stage) */
+    var partnerMet = state.flags && (state.flags.ketemuPasangan || state.flags.meetPartner);
+    if (!partnerMet && stageId !== 'senior') {
+      var gated = pool.filter(function(e){ return e.npc !== 'pasangan' || /meet|ketemu/i.test(e.id); });
+      if (gated.length) pool = gated;
+    }
     if (!pool.length) return null;
-    var seen = state.seen || {}, turn = state.turn || 0;
+    var seen = (state.seen && !Array.isArray(state.seen)) ? state.seen : {}, turn = state.turn || 0;
     var fresh = pool.filter(function (e) { return seen[e.id] == null; });
     var candidates = fresh.length ? fresh : pool.slice().sort(function (a, b) {
       return (seen[a.id] || 0) - (seen[b.id] || 0);
@@ -652,7 +658,15 @@
     if (!choice) throw new Error('unknown choice: ' + choiceId);
     state.stats = state.stats || defaultStats();
     state.flags = state.flags || {};
+    var applyKey = eventId + '@' + (state.turn || 0);
+    if (state._lastAppliedKey === applyKey && state._lastAppliedChoice === choiceId) {
+      return { event: e, choice: choice, fx: {}, flag: choice.flag, reply: choice.reply,
+               npc: e.npc, npcDelta: 0, stats: state.stats, flags: state.flags, duplicate: true };
+    }
+    state._lastAppliedKey = applyKey; state._lastAppliedChoice = choiceId;
     state.turn = (state.turn || 0) + 1;
+    if (e.npc === 'pasangan' && state.npcs && state.npcs.pasangan) state.npcs.pasangan.met = true;
+    if (choice.flag && /pasangan|partner/i.test(choice.flag)) state.flags.ketemuPasangan = true;
     Object.keys(choice.fx).forEach(function (k) {
       var cur = state.stats[k] == null ? 40 : state.stats[k];
       state.stats[k] = k === 'uang'
@@ -694,7 +708,8 @@
     names = names || {};
     var out = {};
     NPC_ROLES.forEach(function (role, i) {
-      out[role] = makeNPC(role, names[role],
+      var alias = { ayah: names.father, ibu: names.mother, teman: names.friend, pelatih: names.coach, pasangan: names.partner };
+      out[role] = makeNPC(role, names[role] || alias[role],
         names[role + 'Personality'] || PERSONALITIES[i % PERSONALITIES.length],
         role !== 'pasangan'); // partner is met later (senior stage)
     });
