@@ -38,8 +38,8 @@ const idn = FCDB.getCountry("ID");
 ok(idn.heightMean === 166 && idn.skin[3] > idn.skin[2], "Indonesia centred 166cm, Fitzpatrick IV most common");
 
 // players sane + eras spread
-ok(FCDB.players.filter(p => !p.generated).every(p => p.peak >= 65 && p.peak <= 99 && p.birthYear >= 1920 && p.birthYear <= 2015 && p.pos && p.foot && p.club), "real-seed player ratings/years sane");
-ok(FCDB.players.filter(p => p.generated).every(p => p.source === "generated-filler" && p.peak >= 38 && p.peak <= 97 && p.rating >= 38 && p.clubId && p.league && p.ancestry), "generated fillers labelled + sane");
+ok(FCDB.players.filter(p => !p.generated).every(p => p.peak >= 65 && p.peak <= 99 && p.birthYear >= 1900 && p.birthYear <= 2015 && p.pos && p.foot && p.club), "real-seed player ratings/years sane");
+ok(FCDB.players.filter(p => p.generated).every(p => p.source === "generated-filler" && p.peak >= 34 && p.peak <= 90 && p.rating >= 34 && p.clubId && p.league && p.ancestry), "generated fillers labelled + sane");
 ok(FCDB.counts.realSeedPlayers >= 300 && FCDB.counts.generatedPlayers >= 9000, `real vs generated ${FCDB.counts.realSeedPlayers}/${FCDB.counts.generatedPlayers}`);
 ok(FCDB.counts.nationalPoolPlayers >= 2000 && FCDB.counts.youthPlayers >= 1000, "national pools + youth/academy populated");
 const clubIds = new Set(FCDB.clubs.map(c => c.id));

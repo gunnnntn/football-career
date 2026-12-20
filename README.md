@@ -5,8 +5,8 @@ Private offline football-career game for Gun. Open `index.html` in a browser; no
 ## Included
 
 - `index.html` — playable offline game from baby through professional career, retirement, and legacy.
-- Database v3 — 185 countries/football nations, 208 leagues, 1,682 clubs, 24,311 player records (365 real-seed players + 23,365 labelled generated squad fillers), national pools, and youth/academy players.
-- `src/db-v3-catalog.json` + `tools/build-db-v3.mjs` — curated real country/league/club catalog and reproducible database build.
+- Database v3 (25-agent expansion) — 220 countries/football nations, 339 leagues, 4,754 clubs, 40,745 player records (951 real-seed players + 39,794 labelled generated squad fillers), 186 competitions, 119 academy prospects, national pools, and youth/academy players.
+- `src/db-v3-catalog.json` + `src/db-v3-extras.json` + `tools/build-db-v3.mjs` — curated real country/league/club catalog, real players/academy/competitions/club metadata/league rules/name pools, and reproducible database build.
 - `BLUEPRINT-NOTES.md` — full design/blueprint notes and locked rules.
 - `football-v1-preview-1.jpg` … `football-v1-preview-4.jpg` — QA previews.
 

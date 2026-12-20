@@ -98,7 +98,7 @@
   /* ---------------- era / money ---------------- */
   /* Fees & wages by era: 2000 ≈ 0.23x of 2026, growth continues after. */
   function eraInflation(year) {
-    return round2(Math.pow(1.058, num(year, 2026) - 2026));
+    return round2(Math.min(2.2, Math.pow(1.058, num(year, 2026) - 2026)));
   }
   /* The highest global rating a league of this strength can prove.
      Anchored to prototype: Indonesia(58)->72, England(90)->93. */
@@ -194,7 +194,7 @@
         id: String(c.id != null ? c.id : slug(c.name || ('club-' + i))),
         name: c.name || ('Club ' + (i + 1)),
         abbr: c.abbr || c.initials || null, color: c.color || c.colours || c.colors || null,
-        leagueId: league ? league.id : null,
+        leagueId: league ? league.id : null, _origLeagueId: league ? league.id : null,
         countryId: c.countryId != null ? String(c.countryId) : (c.country ? slug(c.country)
           : (league ? league.countryId : null)),
         country: c.country || (league ? league.country : null),
@@ -300,13 +300,14 @@
     if (!league) return;
     var target = clamp(league.teams || 8, 8, 20);
     var existing = leagueClubs(career, league.id);
+    var median = existing.length ? existing.map(function (c) { return c.strength; }).sort(function (a, b) { return a - b; })[Math.floor(existing.length / 2)] : league.strength;
     for (var i = existing.length; i < target; i++) {
       career.db.clubs.push({
         id: league.id + '-club-' + (i + 1),
         name: league.name + ' Club ' + (i + 1), filler: true,
         abbr: null, color: null, leagueId: league.id,
         countryId: league.countryId, country: league.country,
-        strength: clamp(league.strength + rInt(career, -7, 7), 25, 99),
+        strength: clamp(median + rInt(career, -6, 2), 25, 96),
         budgetTier: 2, academyQuality: clamp(league.strength - 6, 30, 95), form: []
       });
     }
@@ -638,18 +639,18 @@
     var leagueStrength = league ? league.strength : 50;
     var cap = leagueProofCap(leagueStrength) + proofBonus(career, seasonStats);
     var before = p.rating;
-    var minutesFactor = seasonStats ? clamp(0.22 + seasonStats.minutes / 2400, 0.22, 1.05) : 0.3;
+    var minutesFactor = seasonStats ? clamp(0.10 + seasonStats.minutes / 2600, 0.10, 1.05) : 0.3;
     var leagueWeight = clamp(0.45 + leagueStrength / 130, 0.6, 1.15);
     var perfFactor = seasonStats && seasonStats.apps > 0
-      ? clamp(0.62 + (seasonStats.avgRating - 6.8) * 0.5, 0.5, 1.35) : 0.7;
+      ? clamp(0.62 + (seasonStats.avgRating - 6.8) * 0.65, 0.5, 1.35) : 0.7;
     var trainFactor = clamp(0.7 + p.trainingPoints / 45, 0.7, 1.25);
     var ceiling = Math.min(p.potential, cap);
     var delta = 0;
     if (p.rating < ceiling) {
       var gap = ceiling - p.rating;
       var effectiveGap = 12 * (1 - Math.exp(-gap / 12)); /* saturates: no 5-point jumps */
-      var maxDelta = p.age <= 20 ? 4.0 : p.age <= 23 ? 3.0 : p.age <= 26 ? 1.9 : 0.9;
-      delta = Math.min(gap, maxDelta, effectiveGap * 0.44 * ageCurveFactor(p.age, p.positionGroup)
+      var maxDelta = p.age <= 20 ? 2.6 : p.age <= 23 ? 2.2 : p.age <= 26 ? 1.5 : 0.9;
+      delta = Math.min(gap, maxDelta, effectiveGap * 0.34 * ageCurveFactor(p.age, p.positionGroup)
         * minutesFactor * leagueWeight * perfFactor * trainFactor
         + (p.age <= 20 ? 0.3 * minutesFactor : 0));
     }
@@ -748,13 +749,13 @@
   function stepAllowance(career) {
     var s = career.lastSeason;
     if (!s || s.apps < 8) return 4; /* unproven: sideways / small step only */
-    var allowance = 3;
-    if (s.minutes >= 900) allowance += 3;
+    var allowance = 2;
+    if (s.minutes >= 900) allowance += 2;
     if (s.minutes >= 1800) allowance += 3;
-    if (s.avgRating >= 6.9) allowance += 4;
-    if (s.avgRating >= 7.25) allowance += 5;
-    if (s.avgRating >= 7.55) allowance += 5;
-    if (career.player.age <= 21 && career.player.potential - career.player.rating >= 8) allowance += 4;
+    if (s.avgRating >= 6.9) allowance += 3;
+    if (s.avgRating >= 7.25) allowance += 3;
+    if (s.avgRating >= 7.55) allowance += 3;
+    if (career.player.age <= 21 && career.player.potential - career.player.rating >= 8) allowance += 3;
     if (s.avgRating < 6.45) allowance = Math.min(allowance, 2);
     return allowance;
   }
@@ -822,7 +823,7 @@
       if (!freeAgent && p.contract && p.contract.yearsLeft > 0
           && clubMaxFeeEUR(club, ls, career.seasonYear) < fee * 0.35) return; /* cannot afford him */
       var interest = 50
-        + (p.rating - club.strength) * 2.4
+        - Math.abs(p.rating + 3 - club.strength) * 1.8
         + youthUpside * 1.6
         + (career.lastSeason ? (career.lastSeason.avgRating - 6.6) * 26 : 0)
         + (freeAgent ? 14 : 0)
@@ -1340,16 +1341,29 @@
   }
 
   /* ---------------- autosave ---------------- */
+  function slimCareer(career) {
+    var copy = clone(career);
+    var db = copy.db || {};
+    copy.dbState = {
+      strengths: (db.clubs || []).filter(function (c) { return !c.filler; }).map(function (c) { return c.strength; }),
+      leagueChanges: (db.clubs || []).filter(function (c) { return c._origLeagueId && c._origLeagueId !== c.leagueId; })
+        .map(function (c) { return [c.id, c.leagueId]; }),
+      fillerClubs: (db.clubs || []).filter(function (c) { return c.filler; })
+    };
+    if ((db.clubs || []).length > 1000) delete copy.db; /* small synthetic DBs stay embedded */
+    else delete copy.dbState;
+    return copy;
+  }
   function serializeCareer(career) {
     return JSON.stringify({ saveVersion: SAVE_VERSION, engineVersion: VERSION,
-      savedAtSeasonYear: career.seasonYear, career: career });
+      savedAtSeasonYear: career.seasonYear, career: slimCareer(career) });
   }
   function createAutosave(career, savedAt) {
     return { saveVersion: SAVE_VERSION, engineVersion: VERSION,
       savedAt: savedAt || null, savedAtSeasonYear: career.seasonYear,
-      age: career.player.age, clubId: career.player.clubId, career: clone(career) };
+      age: career.player.age, clubId: career.player.clubId, career: slimCareer(career) };
   }
-  function deserializeCareer(data) {
+  function deserializeCareer(data, dbSource) {
     var parsed = typeof data === 'string' ? JSON.parse(data) : data;
     if (!parsed || typeof parsed !== 'object') throw new Error('deserializeCareer: empty save');
     var career = parsed.career && typeof parsed.career === 'object' ? parsed.career : parsed;
@@ -1358,7 +1372,6 @@
       throw new Error('deserializeCareer: save version ' + version
         + ' newer than engine ' + SAVE_VERSION);
     }
-    /* v0 -> v1 migration: fill fields added in v1 */
     career = clone(career);
     career.version = SAVE_VERSION;
     career.offers = career.offers || [];
@@ -1367,6 +1380,22 @@
     career.trophies = career.trophies || [];
     career.transferHistory = career.transferHistory || [];
     if (!isNum(career.rngState)) career.rngState = hashSeed(career.seed);
+    if (!career.db) {
+      var src = dbSource || (typeof FCDB !== 'undefined' ? FCDB : null);
+      if (!src && typeof require === 'function') { try { src = require('./db.js'); } catch (e) { src = null; } }
+      if (!src) throw new Error('deserializeCareer: slim save needs database source');
+      career.db = normalizeDb(src);
+      var st = career.dbState || {};
+      if (st.strengths && st.strengths.length === career.db.clubs.length)
+        career.db.clubs.forEach(function (c, i) { c.strength = st.strengths[i]; });
+      (st.leagueChanges || []).forEach(function (pair) {
+        var c = career.db.clubs.find(function (x) { return x.id === pair[0]; });
+        if (c) c.leagueId = pair[1];
+      });
+      (st.fillerClubs || []).forEach(function (c) { career.db.clubs.push(c); });
+      delete career.dbState;
+      career._dbIndex = null;
+    }
     if (!career.player || !career.db) throw new Error('deserializeCareer: corrupt save');
     return career;
   }

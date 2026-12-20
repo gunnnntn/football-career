@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const catalog = JSON.parse(fs.readFileSync(path.join(root, "src/db-v3-catalog.json"), "utf8"));
 const template = fs.readFileSync(path.join(root, "tools/db-v3-expansion.js"), "utf8");
+const extras = JSON.parse(fs.readFileSync(path.join(root, "src/db-v3-extras.json"), "utf8"));
 
 const countries = catalog.countries.map(c => [c.code, c.name, c.confed, c.strength, c.heightMean, c.cities[0], c.cities[1] || c.cities[0], c.ancestry]);
 const leagues = catalog.leagues.map(l => [l.id, l.name, l.country, l.tier, l.strength, l.teams]);
@@ -16,7 +17,8 @@ const clubs = catalog.clubs.map(c => [c.name, c.city, c.league]);
 const block = template
   .replace("__V3_COUNTRIES__", JSON.stringify(countries))
   .replace("__V3_LEAGUES__", JSON.stringify(leagues))
-  .replace("__V3_CLUBS__", JSON.stringify(clubs));
+  .replace("__V3_CLUBS__", JSON.stringify(clubs))
+  .replace("__V3_EXTRAS__", JSON.stringify(extras));
 
 let db = fs.readFileSync(path.join(root, "src/db.js"), "utf8");
 db = db.replace(/\/\* FCDB V3 START[\s\S]*?\/\* FCDB V3 END \*\/\n?/, "");
@@ -43,6 +45,11 @@ const cStart = html.indexOf(cStartMarker);
 const cEnd = html.indexOf(endMarker, cStart);
 if (cStart < 0 || cEnd < 0) throw new Error("career inline markers not found in index.html");
 html = html.slice(0, cStart + cStartMarker.length) + career + html.slice(cEnd);
+const life = fs.readFileSync(path.join(root, "src/life.js"), "utf8");
+const lStartMarker = "<script>/* FC v2 life.js */\n(function(){\n";
+const lStart = html.indexOf(lStartMarker);
+const lEnd = html.indexOf(endMarker, lStart);
+if (lStart >= 0 && lEnd >= 0) html = html.slice(0, lStart + lStartMarker.length) + life + html.slice(lEnd);
 fs.writeFileSync(path.join(root, "index.html"), html);
 console.log(`catalog: ${countries.length} countries, ${leagues.length} leagues, ${clubs.length} clubs injected`);
 console.log(`src/db.js ${(db.length/1024).toFixed(0)} KB, index.html ${(html.length/1024).toFixed(0)} KB`);

@@ -874,7 +874,7 @@
      it does not make a world-class rating. leagueStrength 0..100.     */
   function provenCap(leagueStrength) {
     var s = clamp(Number(leagueStrength) == null || isNaN(leagueStrength) ? 50 : leagueStrength, 0, 100);
-    return Math.round(58 + (s / 100) * 36); // 58 (tiny league) .. 94 (elite league)
+    return clamp(Math.round(34 + 0.65 * s), 48, 97); // shared proof cap with career/db
   }
   function ratingDisplay(rating, potential, leagueStrength) {
     var r = clamp(Math.round(Number(rating) || 0), 0, 99);
