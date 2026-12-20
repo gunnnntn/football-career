@@ -3152,10 +3152,11 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
       .sort(function (a, b) { return b - a; });
     return defs.length > 1 ? defs[1] : 100;
   }
-  function checkOffside(state, receiver) {
+  function checkOffside(state, receiver, ballProg) {
     if (receiver.role === 'GK') return false;
     var prog = progress(receiver.team, receiver.x);
-    return prog > 50 && prog > offsideLine(state, receiver.team) + 1.5;
+    var ball = ballProg != null ? ballProg : progress(receiver.team, state.ball.x);
+    return prog > 50 && prog > ball + 0.5 && prog > offsideLine(state, receiver.team) + 0.5;
   }
   function laneRisk(state, from, to) {
     var worst = 0, culprit = null;
@@ -3174,18 +3175,18 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     var pressure = clamp(1 - nearestOpponent(state, from).distance / 12, 0, 1);
     var adapt = state.adaptation[other(from.team)];
     var flank = to.y < 21 ? 'left' : to.y > 43 ? 'right' : 'center';
-    var interceptP = 0.008 + lane.risk * 0.08 + pressure * 0.035 + (progress(from.team, to.x) > 78 ? 0.04 : progress(from.team, to.x) > 72 ? 0.015 : 0) + length / 1600 +
+    var interceptP = 0.006 + lane.risk * 0.065 + pressure * 0.028 + (progress(from.team, to.x) > 78 ? 0.04 : progress(from.team, to.x) > 72 ? 0.015 : 0) + length / 1600 +
       coach.passRisk * 0.05 - from.attrs.passing / 900 + adapt.interceptBonus * (adapt.note === flank ? 1 : 0.3);
     if (from.isUser) interceptP += adapt.pressUserBonus * 0.5;
-    interceptP = clamp(interceptP, 0.005, 0.30);
+    interceptP = clamp(interceptP, 0.003, 0.18);
     state.stats[from.team].passes++;
     recordHabit(state, from.team, flank, length > 34);
     pushAudio(state, 'kick', 0.35);
     var outcome = 'complete';
     if (opts.forcedIntercept) outcome = 'intercept';
     else if (!opts.forcedComplete && state.rng() < interceptP && lane.interceptor) outcome = 'intercept';
-    else if (!opts.forcedComplete && progress(from.team, to.x) > progress(from.team, from.x) + 6 &&
-             progress(from.team, to.x) > 60 && checkOffside(state, to) && state.rng() < 0.55) outcome = 'offside';
+    else if (!opts.forcedComplete && progress(from.team, to.x) > progress(from.team, from.x) + 3 &&
+             checkOffside(state, to, progress(from.team, from.x))) outcome = 'offside';
     state.ball.mode = 'pass'; state.ball.ownerId = null;
     state.ball.fromId = from.id; state.ball.toId = to.id;
     state.ball.outcome = outcome;
@@ -3401,16 +3402,18 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     var t = state.teams[team];
     if (t.subsUsed >= 5) return null;
     var out = byId(state, outId);
+    if (!out || out.team !== team || !out.onPitch || out.redCard || out.subbedOff) return null;
+    var benchOk = function (p) { return !p.onPitch && !p.redCard && !p.subbedOff && p.team === team &&
+      (out.role === 'GK' ? p.role === 'GK' : p.role !== 'GK'); };
     var incoming = inId ? byId(state, inId)
-      : (t.bench.filter(function (p) { return !p.onPitch && p.category === out.category; })[0]
-        || t.bench.filter(function (p) { return !p.onPitch && p.category !== 'GK'; })[0]
-        || t.bench.filter(function (p) { return !p.onPitch; })[0]);
-    if (!out || !incoming || incoming.onPitch) return null;
+      : (t.bench.filter(function (p) { return benchOk(p) && p.category === out.category; })[0]
+        || t.bench.filter(benchOk)[0]);
+    if (!incoming || !benchOk(incoming)) return null;
     incoming.onPitch = true; incoming.x = out.x; incoming.y = out.y;
     incoming.homeX = out.homeX; incoming.homeY = out.homeY;
     incoming.homeProgress = out.homeProgress;
-    incoming.role = incoming.role || out.role;
-    out.onPitch = false;
+    incoming.role = out.role; incoming.category = out.category;
+    out.onPitch = false; out.subbedOff = true;
     if (state.ball.ownerId === out.id) state.ball.ownerId = incoming.id;
     if (out.isUser) { out.isUser = false; incoming.isUser = true; state.userPlayerId = incoming.id; }
     state.players = state.teams.red.players.concat(state.teams.blue.players,
@@ -3433,7 +3436,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
         .filter(function (p) { return p.role !== 'GK' && !p.isUser; })
         .sort(function (a, b) { return a.stamina - b.stamina; })[0];
       var losingLate = state.minute > 70 && state.score[team] < state.score[other(team)];
-      if (tired && (tired.stamina < 67 || state.minute > 76 || (losingLate && tired.category === 'DEF'))) {
+      if (tired && (tired.stamina < 72 || (state.minute > 82 && tired.stamina < 82) || (losingLate && tired.category === 'DEF' && tired.stamina < 85))) {
         if (state.rng() < 0.012 * (dt || 0.5)) makeSubstitution(state, team, tired.id);
       }
     });
@@ -3555,7 +3558,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
         }
       }
       if (attacking && p.category === 'FWD') {
-        targetP = Math.min(targetP, offsideLine(state, p.team) - 1.5);
+        targetP = Math.min(targetP, offsideLine(state, p.team) - 1.0);
       }
       // Ball-side shift keeps the team connected to play.
       targetY = lerp(targetY, state.ball.y, attacking ? 0.10 : 0.16);
@@ -3751,7 +3754,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
           (holder.isUser ? 1 + state.adaptation[defTeam].pressUserBonus * 2.2 : 1) *
           (1.15 - holder.stamina / 300);
         if (state.rng() < winP * dt * 2) {
-          if (state.rng() < 0.12) { commitFoul(state, presser, holder); return state; }
+          if (state.rng() < 0.07) { commitFoul(state, presser, holder); return state; }
           if (state.commentaryCooldown <= 0 && defCoach.pressIntensity > 0.8) {
             say(state, 'press', presser, {}); state.commentaryCooldown = 30;
           }
@@ -3759,7 +3762,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
           return state;
         }
         // Occasional foul even when the tackle fails.
-        if (pd < 4 && state.rng() < 0.004 * dt * 2 * (1.4 - presser.personality.discipline / 100)) {
+        if (pd < 4 && state.rng() < 0.002 * dt * 2 * (1.4 - presser.personality.discipline / 100)) {
           commitFoul(state, presser, holder);
           return state;
         }
