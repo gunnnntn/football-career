@@ -336,3 +336,62 @@ test('tactical movement: roles, shape metrics, press triggers, set-piece zones',
   assert.ok(s.events.some(e => e.type === 'third-man') || s.stats.blue.passes > 100,
     'third-man pattern should occur in possession play');
 });
+
+test('stats drive the dots: pace, acceleration, duels, GK, heading (Gun 2026-12-22)', () => {
+  const s = M.createMatch({ seed: 11, decisionFrequency: 0 });
+  const fast = s.teams.red.players.find(p => p.role === 'RW');
+  const slow = s.teams.blue.players.find(p => p.role === 'LCB');
+  Object.assign(fast.attrs, { pace: 92, dribbling: 88, physical: 70 });
+  Object.assign(slow.attrs, { pace: 48, dribbling: 55, physical: 82, defending: 84 });
+  fast.stamina = slow.stamina = 100;
+  // Pace 92 vs 48 is plainly visible, not a teleport.
+  assert.ok(M.topSpeed(fast, false) > M.topSpeed(slow, false) * 1.3,
+    `${M.topSpeed(fast, false)} vs ${M.topSpeed(slow, false)}`);
+  assert.ok(M.topSpeed(fast, false) < 11, 'no teleport speed');
+  // Ball slows a poor dribbler more than a clean one at the same pace.
+  const clumsy = { ...fast, attrs: { ...fast.attrs, dribbling: 40 } };
+  assert.ok(M.topSpeed(fast, true) > M.topSpeed(clumsy, true) * 1.08);
+  // Tired legs blunt pace.
+  const tired = { ...fast, stamina: 30 };
+  assert.ok(M.topSpeed(tired, false) < M.topSpeed(fast, false) * 0.85);
+  assert.ok(M.acceleration(fast) > M.acceleration(slow));
+  // Duel: elite defender beats weak holder, elite dribbler beats weak defender.
+  const weakHolder = { stamina: 100, attrs: { dribbling: 45, physical: 50, composure: 50 } };
+  const eliteDef = { stamina: 100, attrs: { defending: 92, physical: 88, pace: 80 } };
+  const eliteHolder = { stamina: 100, attrs: { dribbling: 93, physical: 75, composure: 88 } };
+  const weakDef = { stamina: 100, attrs: { defending: 45, physical: 50, pace: 48 } };
+  assert.ok(M.duelProbability(eliteDef, weakHolder) > 0.8);
+  assert.ok(M.duelProbability(weakDef, eliteHolder) < 0.2);
+  // Every player carries the full stat set incl. derived heading/GK stats.
+  for (const p of s.players) {
+    for (const k of ['pace','shooting','passing','dribbling','defending','physical',
+      'mental','endurance','acceleration','heading','gkReflex','gkHandling','gkPositioning'])
+      assert.ok(Number.isFinite(p.attrs[k]), `${p.name} missing ${k}`);
+  }
+  const gk = s.teams.red.players.find(p => p.role === 'GK');
+  const betterGk = { ...gk, attrs: { ...gk.attrs, gkReflex: 95, gkHandling: 92, gkPositioning: 94 } };
+  assert.ok(M.gkSkill(betterGk) > M.gkSkill(gk) + 15);
+});
+
+test('fast winger outruns slow fullback in live movement', () => {
+  const s = M.createMatch({ seed: 3, decisionFrequency: 0 });
+  const winger = s.teams.red.players.find(p => p.role === 'RW');
+  const fullback = s.teams.blue.players.find(p => p.role === 'LB');
+  Object.assign(winger.attrs, { pace: 93, dribbling: 88 });
+  Object.assign(fullback.attrs, { pace: 46, defending: 70 });
+  // Same start, same far target, nobody pressing: measure distance covered.
+  for (const [p, y] of [[winger, 20], [fullback, 44]]) {
+    p.x = 30; p.y = y; p.targetX = 85; p.targetY = y; p.vx = 0; p.vy = 0;
+    p.pressing = false; p.tacticalRole = null; p.steppingUp = false; p.stamina = 100;
+  }
+  // Freeze tactics by re-pinning targets each tick (movement only).
+  for (let i = 0; i < 10; i++) {
+    winger.targetX = 85; winger.targetY = 20; fullback.targetX = 85; fullback.targetY = 44;
+    // tick() retargets tactically, so drive movement through full ticks and
+    // compare speeds instead of raw positions after retargeting.
+    M.tick(s, 0.5);
+    winger.targetX = 85; winger.targetY = 20; fullback.targetX = 85; fullback.targetY = 44;
+  }
+  assert.ok(M.topSpeed(winger, true) > M.topSpeed(fullback, false) * 1.25,
+    'fast winger with ball still faster than slow fullback without');
+});

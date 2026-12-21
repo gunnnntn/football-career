@@ -26,3 +26,21 @@ Private offline football-career game for Gun. Open `index.html` in a browser; no
 ## Honest scope
 
 Generated filler players are not real people and are labelled in data and UI. Catalog club stadium/capacity/strength metadata is approximate; exact real squads for every club are not claimed.
+
+## Stats vs strategi (aturan Gun, 2026-12-22)
+
+Stats pemain harus bekerja semaksimal mungkin di lapangan DOT, tapi kemenangan tetap terutama ditentukan strategi.
+
+- **Pace/acceleration**: kecepatan dot + akselerasi nyata (velocity integration). Pace 92 vs 48 = top speed beda >30%, terlihat jelas, tidak teleport. Bawa bola: dribbling menentukan berapa pace yang tersisa. Stamina/endurance: pemain capek melambat, drain tergantung endurance.
+- **Duel 1v1**: defending+physical+pace bek vs dribbling+physical+composure pembawa bola (`duelProbability`), dipakai di pressing, carry, dan keputusan dribble user.
+- **Passing**: akurasi operan term orde-pertama untuk intersep; vision memengaruhi pilihan target; kontrol penerima (dribbling) ikut menentukan. Lane ditutup defending+mental+reach pace bek.
+- **Shooting**: xG + on-target share dari shooting/composure; kiper dari gkReflex/gkHandling/gkPositioning (turunan defending/physical/mental), termasuk penalti.
+- **Heading/physical**: duel udara corner — heading+physical penyerang vs marker + GK.
+- **Mental/composure**: first touch, tempo lepas bola, keputusan.
+- Semua stats dibaca lewat `effectiveAttr` (kelelahan menumpulkan fisik dulu, mental terakhir).
+
+Bukti simulasi massal headless (60 laga/skenario, sisi ditukar untuk menetralkan asimetri merah/biru, 2026-12-22):
+- Stats saja (q80 vs q72, formasi+coach sama): 1,72 poin/laga, gol 1,82–1,35.
+- Strategi saja (q72 4-2-3-1 possession vs q72 4-3-3 long-ball): 2,18 poin/laga, gol 1,95–0,90.
+- Upset (q72 strategi bagus vs q80 strategi buruk): tim rata-rata menang 53,3%, 1,85 poin/laga, gol 2,15–1,20.
+Kesimpulan terukur: beda stats wajar berpengaruh nyata, tapi strategi yang tepat menggeser hasil lebih besar dan bisa mengalahkan tim yang lebih kuat.

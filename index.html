@@ -3107,6 +3107,52 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
   // Progress of an x coordinate in a team's attacking direction (0=own goal, 100=opp goal).
   function progress(team, x) { return team === 'red' ? x : 100 - x; }
   function xFromProgress(team, p) { return team === 'red' ? p : 100 - p; }
+  // ---- player stats actually drive the dot simulation (Gun, 2026-12-22) ----
+  // Every attribute is read through eff(): tired legs blunt physical stats
+  // first, mental stats last. Strategy (formation/coach/shape) still sets
+  // the picture the stats play inside -- see README "Stats vs strategi".
+  function rawAttr(player, key, fallback) {
+    var v = player && player.attrs ? player.attrs[key] : null;
+    return typeof v === 'number' && isFinite(v) ? v : (fallback != null ? fallback : 65);
+  }
+  function eff(player, key, fallback) {
+    var v = rawAttr(player, key, fallback);
+    var stam = player && typeof player.stamina === 'number' ? player.stamina : 100;
+    var mental = key === 'mental' || key === 'composure' || key === 'gkPositioning';
+    var f = mental ? 0.9 + 0.1 * stam / 100 : 0.8 + 0.2 * stam / 100;
+    return v * f;
+  }
+  // Top speed in pitch units/sec. Pace 50 -> ~6.6, 70 -> ~8.0, 90 -> ~9.5
+  // before stamina/context: a 90-vs-50 gap is plainly visible over a run
+  // but nobody teleports. With the ball, dribbling decides how much of
+  // that pace survives.
+  function topSpeed(player, withBall) {
+    var v = 3.0 + eff(player, 'pace', 65) * 0.072;
+    var stam = player && typeof player.stamina === 'number' ? player.stamina : 100;
+    v *= 0.72 + 0.28 * stam / 100;
+    if (withBall) v *= 0.8 + eff(player, 'dribbling', 65) * 0.0022;
+    return v;
+  }
+  function acceleration(player) {
+    return (5.5 + eff(player, 'acceleration', rawAttr(player, 'pace', 65)) * 0.13) *
+      (0.75 + 0.25 * (player.stamina != null ? player.stamina : 100) / 100);
+  }
+  // 1v1 duel: defender's defending/physical/pace vs holder's
+  // dribbling/physical/composure. Returns defender win probability for a
+  // single committed challenge (not per tick).
+  function duelProbability(defender, holder) {
+    var d = eff(defender, 'defending') * 0.55 + eff(defender, 'physical') * 0.25 +
+      eff(defender, 'pace') * 0.2;
+    var h = eff(holder, 'dribbling') * 0.5 + eff(holder, 'physical') * 0.25 +
+      eff(holder, 'composure') * 0.25;
+    return clamp(1 / (1 + Math.exp(-(d - h) / 14)), 0.08, 0.92);
+  }
+  function gkSkill(gk) {
+    if (!gk) return 65;
+    return eff(gk, 'gkReflex', rawAttr(gk, 'defending')) * 0.45 +
+      eff(gk, 'gkHandling', rawAttr(gk, 'physical')) * 0.25 +
+      eff(gk, 'gkPositioning', rawAttr(gk, 'mental', rawAttr(gk, 'composure'))) * 0.3;
+  }
 
   // ------------------------------------------------------------ formations
   // Anchors in attacking orientation: [role, progressX, y]. y 0..64.
@@ -3193,8 +3239,8 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
       directness: 0.48, passRisk: 0.3, pressHeight: 34, pressIntensity: 0.4, pressers: 1,
       blockHeight: 22, longBall: 0.24, width: 0.35, counterSpeed: 1.25, recycle: 0.2 },
     'direct': { label: 'serangan balik langsung', holdTime: 3.8, maxHold: 7.0, tempo: 1.2,
-      directness: 0.80, passRisk: 0.68, pressHeight: 55, pressIntensity: 0.6, pressers: 2,
-      blockHeight: 36, longBall: 0.22, width: 0.65, counterSpeed: 1.30, recycle: 0.08 },
+      directness: 0.80, passRisk: 0.52, pressHeight: 55, pressIntensity: 0.6, pressers: 2,
+      blockHeight: 36, longBall: 0.22, width: 0.65, counterSpeed: 1.42, recycle: 0.08 },
     'possession': { label: 'penguasaan bola sabar', holdTime: 4.4, maxHold: 8.5, tempo: 0.85,
       directness: 0.58, passRisk: 0.28, pressHeight: 58, pressIntensity: 0.62, pressers: 2,
       blockHeight: 44, longBall: 0.03, width: 0.85, counterSpeed: 0.95, recycle: 0.26 },
@@ -3324,11 +3370,23 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
       shooting: attr(cat === 'FWD' ? 76 : cat === 'MID' ? 62 : 42, 10),
       dribbling: attr(cat === 'FWD' ? 76 : 68, 9),
       defending: attr(cat === 'DEF' ? 78 : cat === 'MID' ? 64 : 45, 9),
+      physical: attr(cat === 'DEF' ? 76 : cat === 'GK' ? 74 : cat === 'FWD' ? 70 : 68, 9),
+      mental: attr(70, 11), endurance: attr(70, 10),
       composure: attr(70, 11), confidence: attr(68, 13),
       seniority: attr(58, 20), penalty: attr(cat === 'FWD' ? 72 : 64, 12),
       freeKick: attr(64, 13), form: attr(66, 12)
     };
     if (spec.attrs) for (var k in spec.attrs) a[k] = clamp(spec.attrs[k], 1, 99);
+    // Derived stats follow the base stats unless explicitly supplied, so a
+    // pace-90 winger also accelerates like one and a physical CB heads it.
+    var given = spec.attrs || {};
+    if (given.acceleration == null) a.acceleration = clamp(Math.round(a.pace * 0.82 + a.physical * 0.18), 1, 99);
+    if (given.heading == null) a.heading = clamp(Math.round(a.physical * 0.55 +
+      (cat === 'DEF' ? a.defending : a.shooting) * 0.45), 1, 99);
+    if (given.gkReflex == null) a.gkReflex = clamp(Math.round(a.defending * 0.6 + a.mental * 0.4), 1, 99);
+    if (given.gkHandling == null) a.gkHandling = clamp(Math.round(a.physical * 0.55 + a.mental * 0.45), 1, 99);
+    if (given.gkPositioning == null) a.gkPositioning = clamp(Math.round(a.mental * 0.7 + a.composure * 0.3), 1, 99);
+    if (given.mental == null && given.composure != null) a.mental = a.composure;
     var pers = {
       selfish: clamp(Math.round(45 + (rng() - 0.5) * 50 + (cat === 'FWD' ? 12 : 0)), 0, 100),
       brave: clamp(Math.round(55 + (rng() - 0.5) * 50), 0, 100),
@@ -3351,7 +3409,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
       attrs: a, personality: pers,
       stamina: spec.stamina != null ? spec.stamina : 100,
       yellow: 0, red: false, onPitch: true, isUser: !!spec.isUser,
-      touches: 0, goals: 0, assists: 0, pressing: false
+      touches: 0, goals: 0, assists: 0, pressing: false, vx: 0, vy: 0
     };
   }
   function dedupeNumbers(players) {
@@ -3481,7 +3539,10 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     state.holdElapsed = 0; state.receiveGrace = 0.7;
     var coach = state.teams[player.team].coach;
     var urgency = state.minute > 75 && state.score[player.team] < state.score[other(player.team)] ? 0.75 : 1;
-    state.holdTimer = Math.max(0.35, coach.holdTime * (0.65 + state.rng() * 0.8) * urgency);
+    // First touch + composure: clean technicians release on the coach's
+    // tempo, heavy touches need an extra beat (and invite the press).
+    var control = 1.14 - eff(player, 'dribbling') / 420 - eff(player, 'mental') / 900;
+    state.holdTimer = Math.max(0.35, coach.holdTime * (0.65 + state.rng() * 0.8) * urgency * control);
     var inCounter = state.phase === 'counter' && state.counter && state.counter.team === player.team;
     if (inCounter) {
       // A counter dies if each receiver dwells: release quickly, carry far.
@@ -3687,7 +3748,9 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
           success: successPct(52 + user.attrs.passing * 0.36, [pressureMod, habitPenalty,
             coach.id === 'one-two-touch' ? 7 : 0]) },
         { id: 'dribble', label: 'Lewati penjagamu satu lawan satu', type: 'dribble', risk: 0.65,
-          success: successPct(36 + user.attrs.dribbling * 0.42, [pressureMod, staminaMod, habitPenalty]) },
+          success: successPct(20 + user.attrs.dribbling * 0.42 +
+            (near.player ? (1 - duelProbability(near.player, user)) * 22 : 11),
+            [pressureMod, staminaMod, habitPenalty]) },
         { id: 'recycle', label: 'Putar bola, jaga penguasaan', type: 'recycle', risk: 0.12,
           success: successPct(68 + user.attrs.passing * 0.24 + user.personality.discipline * 0.08,
             [coach.recycle * 12, coach.id === 'direct' ? -6 : 0]) }
@@ -3798,10 +3861,11 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     }
     if (option.type === 'dribble') {
       if (success) {
-        user.x = clamp(user.x + dirOf(user.team) * 9, 2, 98);
-        user.y = clamp(user.y + (state.rng() - 0.5) * 8, 3, 61);
-        state.ball.x = user.x; state.ball.y = user.y;
-        state.holdTimer = 1.2; state.holdElapsed = 0;
+        var burst = 5 + eff(user, 'pace') / 14;
+        state.carryX = clamp(user.x + dirOf(user.team) * burst, 2, 98);
+        state.carryY = clamp(user.y + (state.rng() - 0.5) * 8, 3, 61);
+        state.holdTimer = Math.max(0.7, burst / Math.max(3, topSpeed(user, true)));
+        state.holdElapsed = 0;
         pushAudio(state, 'crowd', 0.65);
         pushEvent(state, 'dribble', user, {});
       } else {
@@ -3885,7 +3949,9 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     var worst = 0, culprit = null;
     onPitch(state, other(from.team)).forEach(function (p) {
       var d = segDist(p.x, p.y, from.x, from.y, to.x, to.y);
-      var risk = clamp(1 - d / 11, 0, 1) * (0.5 + p.attrs.defending / 140);
+      var reach = 8 + eff(p, 'pace') / 14; // quick defenders close lanes from further
+      var risk = clamp(1 - d / reach, 0, 1) *
+        (0.3 + eff(p, 'defending') / 125 + eff(p, 'mental') / 700);
       if (risk > worst) { worst = risk; culprit = p; }
     });
     return { risk: worst, interceptor: culprit };
@@ -3898,15 +3964,19 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     var pressure = clamp(1 - nearestOpponent(state, from).distance / 12, 0, 1);
     var adapt = state.adaptation[other(from.team)];
     var flank = to.y < 21 ? 'left' : to.y > 43 ? 'right' : 'center';
+    // Passing accuracy is a first-order term now: 90 vs 50 passing swings
+    // interception odds by ~4.4 points per pass, before lane/pressure.
     var interceptP = 0.006 + lane.risk * 0.065 + pressure * 0.028 + (progress(from.team, to.x) > 78 ? 0.04 : progress(from.team, to.x) > 72 ? 0.015 : 0) + length / 1600 +
-      coach.passRisk * 0.05 - from.attrs.passing / 900 + adapt.interceptBonus * (adapt.note === flank ? 1 : 0.3);
+      coach.passRisk * 0.05 - (eff(from, 'passing') - 70) * 0.0011 +
+      (62 - eff(to, 'dribbling')) * 0.00035 +
+      adapt.interceptBonus * (adapt.note === flank ? 1 : 0.3);
     if (length > 25 && progress(from.team, to.x) > progress(from.team, from.x)) {
       interceptP += (length - 25) / 900; // long forward balls hang in the air
     }
     if (from.isUser) interceptP += adapt.pressUserBonus * 0.5;
     if (state.phase === 'counter' && state.counter && state.counter.team === from.team &&
         progress(from.team, to.x) > progress(from.team, from.x)) {
-      interceptP -= 0.012 + Math.max(0, state.counter.advantage) * 0.004;
+      interceptP -= 0.02 + Math.max(0, state.counter.advantage) * 0.006;
     }
     interceptP = clamp(interceptP, 0.003, 0.18);
     state.stats[from.team].passes++;
@@ -3977,8 +4047,8 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     var counterBonus = (state.phase === 'counter' && state.counter &&
       state.counter.team === player.team)
       ? clamp(0.02 + state.counter.advantage * 0.015, 0, 0.06) : 0;
-    return clamp(0.01 + distFactor * distFactor * 0.42 * (0.35 + angle * 0.65) +
-      (player.attrs.shooting - 70) * 0.003 + counterBonus, 0.01, 0.85);
+    return clamp(0.01 + distFactor * distFactor * 0.36 * (0.35 + angle * 0.65) +
+      (eff(player, 'shooting') - 70) * 0.0045 + (eff(player, 'composure') - 70) * 0.001 + counterBonus, 0.01, 0.85);
   }
   function shoot(state, player, forceOnTarget) {
     var xg = expectedGoals(state, player);
@@ -3991,12 +4061,15 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     state.ball.targetX = player.team === 'red' ? 100 : 0;
     state.ball.targetY = 32 + (state.rng() - 0.5) * 10;
     var gk = onPitch(state, other(player.team)).filter(function (p) { return p.role === 'GK'; })[0];
-    var gkSkill = gk ? (gk.attrs.composure + gk.attrs.defending) / 2 : 65;
-    var goalP = clamp(xg * (0.78 - gkSkill / 320) + (player.attrs.composure - 70) * 0.002, 0.01, 0.92);
+    var gkS = gkSkill(gk);
+    var goalP = clamp(xg * (0.82 - gkS / 300) + (eff(player, 'composure') - 70) * 0.002, 0.01, 0.92);
+    // On-target share follows shooting technique; saves follow GK stats.
+    var onTargetP = clamp(0.34 + (eff(player, 'shooting') - 70) * 0.004, 0.18, 0.6);
     var roll = state.rng();
     if (forceOnTarget === false) roll = Math.max(roll, goalP + 0.01);
     state.ball.outcome = roll < goalP ? 'goal'
-      : roll < goalP + 0.34 ? 'save' : roll < goalP + 0.44 ? 'corner' : 'miss';
+      : roll < goalP + onTargetP * (0.72 + gkS / 320) ? 'save'
+      : roll < goalP + onTargetP + 0.1 ? 'corner' : 'miss';
     if (forceOnTarget === true && state.ball.outcome !== 'goal') state.ball.outcome = 'save';
     state.ball.shooterId = player.id;
   }
@@ -4104,10 +4177,30 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     var prog = progress(sp.team, taker.x);
     if (sp.kind === 'free-kick' && prog > 72 && state.rng() < 0.45) { shoot(state, taker); return; }
     // Corner / free-kick delivery into the box or a short restart.
-    var target = sp.kind === 'corner'
-      ? onPitch(state, sp.team).filter(function (p) { return p.category !== 'GK' && p.id !== taker.id; })
-          .sort(function (a, b) { return progress(sp.team, b.x) - progress(sp.team, a.x); })[0]
-      : bestPassTarget(state, taker, 0.4);
+    if (sp.kind === 'corner') {
+      // Aerial duel: best header attacks the delivery (passing/freeKick
+      // quality of the taker), best opposing header + GK handling defend it.
+      var attackers = onPitch(state, sp.team)
+        .filter(function (p) { return p.category !== 'GK' && p.id !== taker.id; })
+        .sort(function (a, b) { return (eff(b, 'heading') + eff(b, 'physical') * 0.4) -
+          (eff(a, 'heading') + eff(a, 'physical') * 0.4); });
+      var headTarget = attackers[0];
+      var marker = onPitch(state, other(sp.team)).filter(function (p) { return p.role !== 'GK'; })
+        .sort(function (a, b) { return eff(b, 'heading') - eff(a, 'heading'); })[0];
+      var defGk = onPitch(state, other(sp.team)).filter(function (p) { return p.role === 'GK'; })[0];
+      if (headTarget) {
+        headTarget.x = xFromProgress(sp.team, 90); headTarget.y = 32;
+        var atkScore = eff(headTarget, 'heading') * 0.65 + eff(headTarget, 'physical') * 0.35 +
+          (eff(taker, 'passing') - 70) * 0.25;
+        var defScore = (marker ? eff(marker, 'heading') * 0.6 + eff(marker, 'physical') * 0.4 : 65) +
+          (defGk ? (gkSkill(defGk) - 70) * 0.3 : 0);
+        var headP = clamp(1 / (1 + Math.exp(-(atkScore - defScore) / 16)), 0.12, 0.88);
+        pushEvent(state, 'aerial-duel', headTarget, { winPct: Math.round(headP * 100) });
+        if (state.rng() < headP) { state.phase = 'build-up'; shoot(state, headTarget); return; }
+        if (marker) { state.phase = 'build-up'; turnover(state, marker, 'intercept'); return; }
+      }
+    }
+    var target = bestPassTarget(state, taker, 0.4);
     if (target) {
       state.phase = 'build-up';
       startPass(state, taker, target, {});
@@ -4121,7 +4214,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     var convP = clamp(0.38 + taker.attrs.penalty * 0.0032 + taker.attrs.composure * 0.0018 +
       (taker.attrs.confidence - 50) * 0.0008 -
       pressure * (100 - taker.attrs.composure) * 0.0018 -
-      (gk ? (gk.attrs.composure - 65) * 0.0012 : 0), 0.35, 0.92);
+      (gk ? (gkSkill(gk) - 65) * 0.0016 : 0), 0.35, 0.92);
     var scored = forceSuccess != null ? forceSuccess : state.rng() < convP;
     state.stats[team].shots++; state.stats[team].xg += 0.79;
     pushAudio(state, 'kick', 0.85); pushAudio(state, 'gasp', 0.8);
@@ -4202,7 +4295,9 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
       var open = nearestOpponent(state, m).distance;
       var lane = laneRisk(state, holder, m).risk;
       var s = fwd * (0.08 + coach.directness * 0.5)
-        + open * 1.1 - lane * 16 - length * (coach.id === 'one-two-touch' ? 0.30 : 0.18)
+        + open * 1.1 - lane * 16 * clamp(1.25 - eff(holder, 'passing') / 280, 0.75, 1.25)
+        - length * (coach.id === 'one-two-touch' ? 0.30 : 0.18)
+        + (fwd > 4 ? (eff(m, 'pace') - 70) * 0.06 + (eff(m, 'dribbling') - 70) * 0.04 : 0)
         + state.rng() * 9;
       if (coach.longBall > 0.4 && m.category === 'FWD') s += coach.longBall * 26; // target man
       if (coach.recycle > 0.25 && fwd < 0) {
@@ -4251,25 +4346,29 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     if (prog > 78 && near.distance > 9) shootP += 0.04; // clear sight of goal
     if (state.phase === 'counter' && state.counter && state.counter.team === holder.team) {
       var adv = Math.max(0, state.counter.advantage);
-      if (prog > 84) shootP += 0.20 + adv * 0.02;
-      else if (prog > 76) shootP += 0.15 + adv * 0.02;
-      else if (prog > 68) shootP += 0.06 + adv * 0.015;
+      if (prog > 84) shootP += 0.26 + adv * 0.02;
+      else if (prog > 76) shootP += 0.20 + adv * 0.02;
+      else if (prog > 68) shootP += 0.09 + adv * 0.015;
     }
     if (holder.role === 'GK') shootP = 0;
-    shootP *= 0.55; // tactical shape creates entries; finishing stays selective
+    shootP *= 0.55 * clamp(0.72 + eff(holder, 'shooting') / 250, 0.8, 1.12);
+    // tactical shape creates entries; finishing stays selective
     if (state.rng() < shootP) { shoot(state, holder); return; }
     // Carry / dribble when space ahead and system allows holding.
-    var carryP = clamp(0.10 + holder.personality.flair * 0.002 + coach.directness * 0.12 -
-      (coach.id === 'one-two-touch' ? 0.12 : 0) +
+    var duelEdge = near.player ? (1 - duelProbability(near.player, holder)) : 0.5;
+    var carryP = clamp(0.04 + holder.personality.flair * 0.002 + coach.directness * 0.12 -
+      (coach.id === 'one-two-touch' ? 0.12 : 0) + (duelEdge - 0.5) * 0.35 +
+      (eff(holder, 'pace') - 70) * 0.0015 +
       (state.phase === 'counter' && state.counter && state.counter.team === holder.team ? 0.16 : 0),
-      0.02, 0.55);
+      0.02, 0.6);
     if (holder.role !== 'GK' && near.distance > 9 && prog < 84 && state.rng() < carryP) {
-      holder.x = clamp(holder.x + dirOf(holder.team) * (2 + state.rng() * 3), 2, 98);
-      state.carryX = clamp(holder.x + dirOf(holder.team) * 3, 2, 97); state.carryY = holder.y;
-      holder.y = clamp(holder.y + (32 - holder.y) * 0.12 + (state.rng() - 0.5) * 5, 3, 61);
-      state.ball.x = holder.x; state.ball.y = holder.y;
+      // Carry is run, not teleported: the dot travels at its own top speed
+      // (pace, blunted by dribbling), so a slow holder gets caught.
+      var carryLen = 4 + eff(holder, 'pace') / 16 + state.rng() * 3;
+      state.carryX = clamp(holder.x + dirOf(holder.team) * carryLen, 2, 97);
+      state.carryY = clamp(holder.y + (32 - holder.y) * 0.12 + (state.rng() - 0.5) * 5, 3, 61);
       state.holdElapsed = 0;
-      state.holdTimer = Math.max(0.4, coach.holdTime * 0.8);
+      state.holdTimer = Math.max(0.6, carryLen / Math.max(3, topSpeed(holder, true)));
       pushEvent(state, 'carry', holder, {});
       maybeDecision(state, holder);
       return;
@@ -4552,28 +4651,37 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
   }
   function movePlayers(state, dt) {
     var players = onPitch(state);
+    var holderNow = owner(state);
     players.forEach(function (p) {
       var d = dist(p.x, p.y, p.targetX, p.targetY);
-      if (d < 0.05) return;
-      var speed = (2.2 + p.attrs.pace / 16) * (0.55 + p.stamina / 160);
-      if (p.pressing) speed *= 1.45;
-      if (p.tacticalRole === 'recovery' || p.tacticalRole === 'overlap' || p.tacticalRole === 'underlap') speed *= 1.3;
-      if (p.steppingUp) speed *= 1.35; // coordinated line jump (offside trap)
+      var maxSpeed = topSpeed(p, holderNow && p.id === holderNow.id && state.ball.mode === 'held');
+      if (p.pressing) maxSpeed *= 1.28;
+      if (p.tacticalRole === 'recovery' || p.tacticalRole === 'overlap' || p.tacticalRole === 'underlap') maxSpeed *= 1.22;
+      if (p.steppingUp) maxSpeed *= 1.25; // coordinated line jump (offside trap)
       if (state.phase === 'counter' && state.counter) {
         if (p.team === state.counter.team) {
-          speed *= 1.15 + state.teams[p.team].coach.counterSpeed * 0.25; // break at pace
+          maxSpeed *= 1.08 + state.teams[p.team].coach.counterSpeed * 0.16; // break at pace
         } else if (p.category === 'DEF' || p.category === 'MID') {
-          speed *= 1.22;                                                  // recovery run
+          maxSpeed *= 1.18;                                                  // recovery run
         }
       }
-      var step = Math.min(d, speed * dt);
-      p.x += (p.targetX - p.x) / d * step;
-      p.y += (p.targetY - p.y) / d * step;
-      p.x = clamp(p.x, 1, 99); p.y = clamp(p.y, 1, 63);
+      // Desired velocity brakes into the target; acceleration (pace +
+      // physical, blunted by fatigue) limits how fast velocity changes,
+      // so slow defenders genuinely cannot turn and chase a fast winger.
+      var want = d < 0.05 ? 0 : Math.min(maxSpeed, d * 1.6);
+      var dvx = d < 0.05 ? -p.vx : (p.targetX - p.x) / d * want - p.vx;
+      var dvy = d < 0.05 ? -p.vy : (p.targetY - p.y) / d * want - p.vy;
+      var dv = Math.sqrt(dvx * dvx + dvy * dvy), maxDv = acceleration(p) * dt;
+      if (dv > maxDv && dv > 0) { dvx *= maxDv / dv; dvy *= maxDv / dv; }
+      p.vx = (p.vx || 0) + dvx; p.vy = (p.vy || 0) + dvy;
+      var stepX = p.vx * dt, stepY = p.vy * dt;
+      p.x = clamp(p.x + stepX, 1, 99); p.y = clamp(p.y + stepY, 1, 63);
       clampToBoxIfGK(p);
-      // Stamina: pressing and counter-running cost the most.
-      var drain = (p.pressing ? 0.018 : step > 0.4 ? 0.008 : 0.003) * dt *
-        (1.25 - p.attrs.composure / 400);
+      // Stamina: pressing/counter-running at speed costs most; endurance
+      // decides who is still running at minute 85.
+      var effort = Math.sqrt(p.vx * p.vx + p.vy * p.vy) / Math.max(4, maxSpeed);
+      var drain = (p.pressing ? 0.02 : effort > 0.55 ? 0.01 : effort > 0.2 ? 0.005 : 0.002) * dt *
+        clamp(1.45 - eff(p, 'endurance') / 110, 0.5, 1.3);
       if (state.phase === 'counter' && state.counter && p.team === state.counter.team) drain *= 1.6;
       p.stamina = clamp(p.stamina - drain, 18, 100);
     });
@@ -4722,10 +4830,14 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
         var support = onPitch(state, holder.team).filter(function (p) {
           return p.id !== holder.id && dist(p.x, p.y, holder.x, holder.y) < 15;
         }).length;
+        // Strategy creates the press (intensity/support/dwell); stats
+        // decide the duel inside it (defending/physical/pace vs
+        // dribbling/physical/composure, plus raw pace escape).
         var winP = (0.002 + defCoach.pressIntensity * 0.006) * state.difficulty *
           clamp(1.12 - support * 0.07, 0.7, 1.12) *
           (0.55 + dwell * 0.65) *
-          (1 + (presser.attrs.defending - holder.attrs.composure) / 160) *
+          clamp(duelProbability(presser, holder) / 0.5, 0.35, 1.9) *
+          clamp(1 - (eff(holder, 'pace') - eff(presser, 'pace')) / 220, 0.8, 1.2) *
           (holder.isUser ? 1 + state.adaptation[defTeam].pressUserBonus * 2.2 : 1) *
           (1.15 - holder.stamina / 300);
         if (state.rng() < winP * dt * 2) {
@@ -4966,6 +5078,8 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     drainAudioCues: drainAudioCues, createRNG: createRNG,
     getTextSummary: getTextSummary, describeMatch: getTextSummary,
     labelName: labelName, PHASE_LABELS: PHASE_LABELS, ROLE_LABELS: ROLE_LABELS,
+    topSpeed: topSpeed, acceleration: acceleration, duelProbability: duelProbability,
+    effectiveAttr: eff, gkSkill: gkSkill,
     normalizeCoach: normalizeCoach,
     FORMATIONS: FORMATIONS, COACH_IDENTITIES: COACH_IDENTITIES,
     AUDIO_CUES: AUDIO_CUES, PHASES: PHASES, COMMENTARY: COMMENTARY
@@ -7477,7 +7591,7 @@ function startDotMatch(nxt,exhibition){
     teams:{blue:{name:myName,formation:myFormation,coach:myCoach,quality:myQ},
            red:{name:oppName,formation:oppFormation,coach:oppCoach,quality:oppQ}},
     userTeam:'blue',userRole:C().position,userName:C().name,
-    userAttrs:{shooting:S().teknik,passing:S().teknik,composure:S().mental,pace:S().kecepatan},
+    userAttrs:{shooting:S().teknik,passing:S().teknik,dribbling:S().teknik,defending:S().teknik,composure:S().mental,mental:S().mental,pace:S().kecepatan,physical:S().stamina,endurance:S().stamina},
     userPersonality:{selfish:40,teamwork:70,discipline:70},
     coachTrust:PRO.player.coachTrust,
     stadiumSize:homeInfo.capacity?clamp(homeInfo.capacity/80000,0.25,1):0.6,
