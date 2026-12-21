@@ -189,3 +189,121 @@ test('substitutions and offside line work', () => {
   striker.x = 40;
   assert.equal(M.checkOffside(s, striker), false);
 });
+
+test('commentary, coach and decision labels are Indonesian', () => {
+  const templates = Object.values(M.COMMENTARY).flat().join(' ');
+  assert.doesNotMatch(templates, /\b(the|and|with|ball|keeper|whistle|penalty|chance)\b/i);
+  assert.match(templates, /GOOOL|serangan balik|tendangan bebas/);
+  for (const coach of Object.values(M.COACH_IDENTITIES)) {
+    assert.doesNotMatch(coach.label, /touch|block|possession|counter-attack|target man/i);
+  }
+  const s = M.createMatch({ seed: 5 });
+  for (const kind of ['penalty', 'distribution', 'defend', 'counter', 'final-third']) {
+    const d = M.generateDecision(s, kind);
+    assert.ok(d.prompt && /[a-z]/i.test(d.prompt), `${kind} prompt`);
+    for (const o of d.options) {
+      assert.doesNotMatch(o.label, /\b(shoot|pass|recycle|tackle|jockey|drop|place|blast|launch|square|drive|slow)\b/i,
+        `${kind}: ${o.label}`);
+    }
+    s.decision = null;
+  }
+  const counter = M.generateDecision(s, 'counter');
+  assert.match(counter.options.map(o => o.label).join(' '), /serangan balik|Umpan mendatar/);
+});
+
+test('dot labels are short, prioritised and rarely collide', () => {
+  assert.equal(M.labelName('Yoga Firmansyah'), 'Yoga');
+  assert.equal(M.labelName('Raka Pratama'), 'Pratama');
+  assert.ok(M.labelName('Alexander Firmansyah').length <= 9);
+  let frames = 0, overlapPairs = 0, visible = 0;
+  for (const seed of [42, 7]) {
+    const s = M.createMatch({ seed, decisionFrequency: 0 });
+    for (let i = 0; i < 2000; i++) {
+      M.tick(s, 0.5);
+      if (i % 25) continue;
+      frames++;
+      const r = M.getRenderState(s, 'portrait');
+      const boxes = [];
+      for (const d of r.dots) {
+        assert.ok(d.labelName.length <= 9, d.labelName);
+        assert.ok(['center', 'left', 'right'].includes(d.labelAnchor));
+        assert.ok(Math.abs(d.labelDx - (d.labelX - d.x)) < 1e-9);
+        assert.ok(Math.abs(d.labelDy - (d.labelY - d.y)) < 1e-9);
+        if (d.isUser || d.hasBall) assert.equal(d.labelVisible, true, 'user/ball label hidden');
+        if (d.isUser) assert.equal(d.labelPriority, 100);
+        if (!d.labelVisible) continue;
+        visible++;
+        const w = d.label.width, h = d.label.height;
+        const x0 = d.labelAnchor === 'center' ? d.labelX - w / 2
+          : d.labelAnchor === 'left' ? d.labelX : d.labelX - w;
+        boxes.push({ x0, x1: x0 + w, y0: d.labelY - h / 2, y1: d.labelY + h / 2 });
+      }
+      for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) {
+        const ox = Math.max(0, Math.min(boxes[a].x1, boxes[b].x1) - Math.max(boxes[a].x0, boxes[b].x0));
+        const oy = Math.max(0, Math.min(boxes[a].y1, boxes[b].y1) - Math.max(boxes[a].y0, boxes[b].y0));
+        if (ox * oy > 0.05) overlapPairs++;
+      }
+    }
+  }
+  assert.ok(visible / frames > 20, `only ${(visible / frames).toFixed(1)} labels visible/frame`);
+  assert.ok(overlapPairs / frames < 0.5, `${(overlapPairs / frames).toFixed(2)} label overlaps/frame`);
+});
+
+test('textual match state is aria-ready and names the decision', () => {
+  const s = M.createMatch({ seed: 42 });
+  M.simulate(s, 300, 0.5);
+  const summary = M.getTextSummary(s);
+  assert.match(summary, /Menit \d+/);
+  assert.match(summary, /penguasaan bola .* persen/i);
+  assert.match(summary, /Kamu .+ nomor \d+/);
+  const r = M.getRenderState(s, 'portrait');
+  assert.equal(r.ariaSummary, r.textSummary);
+  assert.equal(r.liveRegion.text, r.textSummary);
+  assert.equal(r.liveRegion.ariaAtomic, true);
+  assert.ok(r.dots.every(d => /Nomor \d+, .+, tim /.test(d.ariaLabel)));
+  assert.ok(r.dots.some(d => d.ariaLabel.includes('ini kamu')));
+  const d = M.generateDecision(s, 'final-third');
+  const withDecision = M.getRenderState(s, 'portrait');
+  assert.equal(withDecision.liveRegion.ariaLive, 'assertive');
+  assert.match(withDecision.decision.ariaLabel, /persen berhasil/);
+  assert.match(M.getTextSummary(s), /keputusanmu dalam/i);
+  assert.ok(d.options.every(o => o.label.length > 0));
+});
+test('offside is rare but real, counters are dangerous, styles are balanced', () => {
+  // Equal quality/formation, sides alternated to cancel red/blue asymmetry.
+  let directWins = 0, possessionWins = 0, directGoals = 0, possessionGoals = 0;
+  let offsides = 0, counters = 0, counterShots = 0;
+  const matches = 12;
+  for (let i = 0; i < matches; i++) {
+    const swap = i % 2 === 1;
+    const s = M.createMatch({ seed: 10000 + i, decisionFrequency: 0, teams: {
+      red: { coach: swap ? 'possession' : 'direct', formation: '4-3-3', quality: 72 },
+      blue: { coach: swap ? 'direct' : 'possession', formation: '4-3-3', quality: 72 } } });
+    let guard = 0;
+    while (!s.finished && guard++ < 30000) M.tick(s, 0.5);
+    const dTeam = swap ? 'blue' : 'red', pTeam = swap ? 'red' : 'blue';
+    directGoals += s.score[dTeam]; possessionGoals += s.score[pTeam];
+    if (s.score[dTeam] > s.score[pTeam]) directWins++;
+    if (s.score[pTeam] > s.score[dTeam]) possessionWins++;
+    offsides += s.stats.red.offsides + s.stats.blue.offsides;
+    counters += s.stats.red.counters + s.stats.blue.counters;
+    const ev = s.events;
+    for (let j = 0; j < ev.length; j++) {
+      if (ev[j].type !== 'counter') continue;
+      assert.ok('advantage' in ev[j], 'counter event carries numbers advantage');
+      for (let k = j + 1; k < ev.length && ev[k].tick - ev[j].tick <= 70; k++) {
+        if (ev[k].type === 'shot' && ev[k].team === ev[j].team) { counterShots++; break; }
+        if ((ev[k].type === 'interception' || ev[k].type === 'tackle') && ev[k].team !== ev[j].team) break;
+      }
+    }
+  }
+  assert.ok(offsides >= 2 && offsides / matches <= 5,
+    `offsides ${offsides} in ${matches} matches is not rare-but-real`);
+  assert.ok(counters >= matches, `only ${counters} counters in ${matches} matches`);
+  assert.ok(counterShots / counters >= 0.12,
+    `only ${counterShots}/${counters} counters reached a shot`);
+  assert.ok(directWins >= 1 && possessionWins >= 1,
+    `one style never wins: direct ${directWins}, possession ${possessionWins}`);
+  assert.ok(Math.abs(directGoals - possessionGoals) / matches < 1.2,
+    `goal gap too large: direct ${directGoals}, possession ${possessionGoals}`);
+});

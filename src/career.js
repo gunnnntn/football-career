@@ -95,6 +95,82 @@
     return ASSIST_SHARE[positionGroup(p)];
   }
 
+  /* ---------------- OVR: position-weighted attributes ----------------
+     EA-style weighted sum on ONE global scale (88+ world class, same
+     number in every league; league strength scales proof/opportunity,
+     never inflates the rating itself). Weights sum to 1 per position:
+     ST finishing-led, CB defending/physical-led, wings pace/dribbling,
+     CAM passing/dribbling, GK specialised (defending=shot-stopping/
+     handling proxy, mental=positioning/composure). */
+  var ATTRIBUTE_KEYS_EARLY = ['pace','shooting','passing','dribbling','defending','physical','mental'];
+  var POSITION_WEIGHTS = {
+    GK:  { pace:.04, shooting:.01, passing:.16, dribbling:.05, defending:.38, physical:.16, mental:.20 },
+    CB:  { pace:.10, shooting:.03, passing:.12, dribbling:.05, defending:.40, physical:.26, mental:.04 },
+    LB:  { pace:.20, shooting:.03, passing:.16, dribbling:.12, defending:.30, physical:.12, mental:.07 },
+    RB:  { pace:.20, shooting:.03, passing:.16, dribbling:.12, defending:.30, physical:.12, mental:.07 },
+    LWB: { pace:.22, shooting:.04, passing:.17, dribbling:.14, defending:.24, physical:.12, mental:.07 },
+    RWB: { pace:.22, shooting:.04, passing:.17, dribbling:.14, defending:.24, physical:.12, mental:.07 },
+    DM:  { pace:.08, shooting:.05, passing:.24, dribbling:.10, defending:.30, physical:.16, mental:.07 },
+    CM:  { pace:.10, shooting:.10, passing:.30, dribbling:.18, defending:.14, physical:.10, mental:.08 },
+    CAM: { pace:.12, shooting:.16, passing:.30, dribbling:.26, defending:.03, physical:.05, mental:.08 },
+    LM:  { pace:.24, shooting:.10, passing:.22, dribbling:.24, defending:.08, physical:.06, mental:.06 },
+    RM:  { pace:.24, shooting:.10, passing:.22, dribbling:.24, defending:.08, physical:.06, mental:.06 },
+    LW:  { pace:.26, shooting:.16, passing:.16, dribbling:.26, defending:.02, physical:.08, mental:.06 },
+    RW:  { pace:.26, shooting:.16, passing:.16, dribbling:.26, defending:.02, physical:.08, mental:.06 },
+    SS:  { pace:.18, shooting:.26, passing:.16, dribbling:.22, defending:.02, physical:.10, mental:.06 },
+    CF:  { pace:.16, shooting:.30, passing:.12, dribbling:.20, defending:.02, physical:.16, mental:.04 },
+    ST:  { pace:.16, shooting:.30, passing:.10, dribbling:.20, defending:.02, physical:.18, mental:.04 }
+  };
+  var GROUP_WEIGHTS = {
+    GK: POSITION_WEIGHTS.GK, DF: POSITION_WEIGHTS.CB,
+    MF: POSITION_WEIGHTS.CM, FW: POSITION_WEIGHTS.ST
+  };
+  function positionWeights(pos) {
+    var p = String(pos || 'CM').toUpperCase();
+    return POSITION_WEIGHTS[p] || GROUP_WEIGHTS[positionGroup(p)];
+  }
+  function overallFromAttributes(attributes, pos) {
+    var w = positionWeights(pos), sum = 0;
+    ATTRIBUTE_KEYS_EARLY.forEach(function (k) {
+      sum += clamp(num(attributes && attributes[k], 50), 1, 99) * w[k];
+    });
+    return round1(sum);
+  }
+  /* Peak ages (research): forwards/wings ~25, fullbacks 23-27, CM 25-30,
+     CB 26-31, GK 28-34 with slow decline. Speed peaks 20-24, strength/
+     tactical 25-29, mental sustains into the early 30s. */
+  var POSITION_PEAK_AGE = { GK:31, CB:29, LB:25, RB:25, LWB:25, RWB:25, SW:29,
+    DM:29, CDM:29, CM:28, CAM:27, AM:27, LM:26, RM:26, LW:25, RW:25,
+    ST:25, CF:25, SS:26 };
+  function positionPeakAge(pos) {
+    var p = String(pos || '').toUpperCase();
+    if (POSITION_PEAK_AGE[p]) return POSITION_PEAK_AGE[p];
+    return { GK:31, DF:28, MF:28, FW:25 }[positionGroup(p)];
+  }
+  /* Age caps: no 99 (or 90, or 80) at debut. A generational potential
+     lifts the cap a little -- a 17yo wonderkid can be ~66-70 OVR, still
+     nowhere near elite. Caps bind gains/creation, never pull an
+     established veteran down. */
+  function ratingCapForAge(age, potential) {
+    var a = num(age, 24);
+    var base = a <= 14 ? 48 : a === 15 ? 52 : a === 16 ? 56 : a === 17 ? 60
+      : a === 18 ? 64 : a === 19 ? 68 : a === 20 ? 72 : a === 21 ? 75
+      : a === 22 ? 78 : a === 23 ? 81 : a === 24 ? 84 : a === 25 ? 86
+      : a === 26 ? 88 : a === 27 ? 89 : a === 28 ? 90 : a === 29 ? 91 : 92;
+    var lift = clamp((num(potential, 75) - 82) * 0.35, 0, 5);
+    return round1(base + (a <= 23 ? lift : lift * 0.5));
+  }
+  var ATTR_AGE_OFFSET = { pace:7, shooting:3, passing:3, dribbling:5,
+    defending:2, physical:0, mental:-2 };
+  function attributeCapForAge(age, key, potential) {
+    var a = num(age, 24);
+    var cap = ratingCapForAge(a, potential) + (ATTR_AGE_OFFSET[key] || 0);
+    if (key === 'pace' && a >= 30) cap -= (a - 29) * 2.2;      /* speed goes first */
+    if (key === 'physical' && a >= 32) cap -= (a - 31) * 1.1;
+    if (key === 'mental' && a >= 27) cap += Math.min(4, a - 26); /* game IQ lasts */
+    return round1(clamp(cap, 30, 97));
+  }
+
   /* ---------------- era / money ---------------- */
   /* Fees & wages by era: 2000 ≈ 0.23x of 2026, growth continues after. */
   function eraInflation(year) {
@@ -271,7 +347,8 @@
     var idx = INDEX_CACHE.get(db);
     if (idx && idx.clubCount === db.clubs.length && idx.leagueCount === db.leagues.length) return idx;
     idx = { clubCount: db.clubs.length, leagueCount: db.leagues.length,
-      clubById: {}, clubBySlug: {}, leagueById: {}, leagueBySlug: {} };
+      clubById: {}, clubBySlug: {}, leagueById: {}, leagueBySlug: {},
+      clubsByLeague: null, leagueVersion: -1 };
     db.clubs.forEach(function (c) { idx.clubById[c.id] = c; if (!idx.clubBySlug[slug(c.name)]) idx.clubBySlug[slug(c.name)] = c; });
     db.leagues.forEach(function (l) { idx.leagueById[l.id] = l; idx.leagueBySlug[slug(l.name)] = l; });
     INDEX_CACHE.set(db, idx);
@@ -305,8 +382,24 @@
     var club = getClub(career);
     return club ? findLeague(career, club.leagueId) : null;
   }
+  /* Lazily built league->clubs index (single-file friendly: no extra
+     loading, just no repeated 1,600-club scans). Invalidated by a
+     version counter bumped wherever a club changes league. */
   function leagueClubs(career, leagueId) {
-    return career.db.clubs.filter(function (c) { return c.leagueId === leagueId; });
+    var idx = dbIndexes(career.db);
+    if (!idx) return career.db.clubs.filter(function (c) { return c.leagueId === leagueId; });
+    var version = career.db._leagueVersion || 0;
+    if (!idx.clubsByLeague || idx.leagueVersion !== version) {
+      idx.clubsByLeague = {};
+      career.db.clubs.forEach(function (c) {
+        (idx.clubsByLeague[c.leagueId] = idx.clubsByLeague[c.leagueId] || []).push(c);
+      });
+      idx.leagueVersion = version;
+    }
+    return (idx.clubsByLeague[leagueId] || []).slice();
+  }
+  function bumpLeagueVersion(career) {
+    career.db._leagueVersion = (career.db._leagueVersion || 0) + 1;
   }
 
   /* Pad a thin league to its real team count (db seed is tiered: e.g. 8 of
@@ -331,7 +424,7 @@
 
   /* ---------------- career creation ---------------- */
   var ATTRIBUTE_KEYS = ['pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical', 'mental'];
-  function deriveAttributes(player, rating, rngState) {
+  function deriveAttributes(player, rating, rngState, age, potential) {
     var given = player.attributes || player.attrs || {};
     var pos = String(player.position || 'CM').toUpperCase(), g = positionGroup(pos);
     var bias = {
@@ -342,7 +435,11 @@
     }[g];
     var out = {};
     ATTRIBUTE_KEYS.forEach(function (k) {
-      out[k] = clamp(Math.round(num(given[k], rating + bias[k] + (nextRandom(rngState) * 8 - 4))), 15, 99);
+      /* Even hand-supplied 99s are age-capped: no 99 technique/mental
+         at debut, whatever the input claims. */
+      var cap = attributeCapForAge(age != null ? age : num(player.age, 24), k,
+        potential != null ? potential : num(player.potential, rating));
+      out[k] = clamp(Math.round(num(given[k], rating + bias[k] + (nextRandom(rngState) * 8 - 4))), 15, cap);
     });
     return out;
   }
@@ -396,10 +493,12 @@
     var homeLeague = findLeague(career, club.leagueId);
     ensureLeagueSize(career, homeLeague);
 
+    var rawPotential = clamp(round1(num(player.potential, NaN)), 25, 97);
     var rating = clamp(round1(num(player.rating != null ? player.rating : player.overall,
-      clamp(club.strength - 8 + rRange(career, -3, 3), 35, 80))), 25, 97);
-    var potential = clamp(round1(num(player.potential,
-      rating + clamp(26 - age, 0, 14) * rRange(career, 0.5, 1.1))), rating, 97);
+      clamp(club.strength - 8 + rRange(career, -3, 3), 35, 80))), 25,
+      ratingCapForAge(age, isNum(rawPotential) ? rawPotential : 80));
+    var potential = isNum(rawPotential) ? Math.max(rawPotential, rating)
+      : clamp(round1(rating + clamp(26 - age, 0, 14) * rRange(career, 0.5, 1.1)), rating, 97);
     var countryId = player.countryId != null ? String(player.countryId)
       : (player.nationality ? String(player.nationality)
         : (player.country ? String(player.country) : club.countryId));
@@ -420,7 +519,7 @@
       heightCm: Math.round(num(player.heightCm != null ? player.heightCm : player.height, 175)),
       foot: player.foot || 'right',
       rating: rating, potential: potential, peakRating: rating,
-      attributes: deriveAttributes(player, rating, career),
+      attributes: deriveAttributes(player, rating, career, age, potential),
       professionalism: clamp(Math.round(num(player.professionalism, rRange(career, 45, 85))), 5, 99),
       durability: clamp(Math.round(num(player.durability, rRange(career, 45, 85))), 5, 99),
       injuryProneness: clamp(Math.round(num(player.injuryProneness, rRange(career, 15, 55))), 0, 95),
@@ -614,11 +713,14 @@
       var points = effIntensity * quality * ageFactor * (0.7 + p.professionalism / 130);
       p.trainingPoints += points;
       TRAINING_FOCUS[focus].forEach(function (k) {
+        var cap = attributeCapForAge(p.age, k, p.potential);
+        var headroom = Math.pow(clamp((cap - p.attributes[k]) / 18, 0, 1), 0.7);
         var gain = points * (0.16 / TRAINING_FOCUS[focus].length * (focus==='balanced'?1.4:1))
-          * clamp((p.potential + 6 - p.attributes[k]) / 30, 0, 1);
-        if (gain > 0) {
-          p.attributes[k] = clamp(round1(p.attributes[k] + gain), 15, 99);
-          gains[k] = round2((gains[k] || 0) + gain);
+          * clamp((p.potential + 6 - p.attributes[k]) / 30, 0, 1) * headroom;
+        if (gain > 0 && p.attributes[k] < cap) {
+          var beforeAttr = p.attributes[k];
+          p.attributes[k] = clamp(round1(p.attributes[k] + gain), 15, Math.max(cap, beforeAttr));
+          gains[k] = round2((gains[k] || 0) + (p.attributes[k] - beforeAttr));
         }
       });
       if (injured) p.injuredWeeks = Math.max(0, p.injuredWeeks - 1);
@@ -633,22 +735,27 @@
   }
 
   /* ---------------- development: age curve + proof cap ---------------- */
-  function ageCurveFactor(age, group) {
-    var peak = group === 'GK' ? 31 : group === 'DF' ? 29 : group === 'MF' ? 28 : 27;
-    if (age <= 17) return 1.5;
+  /* Growth is fastest 18-24 (FM CA/PA doctrine: the CA-PA gap plus
+     minutes, personality/professionalism, environment and league level
+     drive it -- all factors in applyDevelopment), then tapers to the
+     position peak: FW/wing ~25, FB 23-27, CM 25-30, CB 26-31, GK 28-34. */
+  function ageCurveFactor(age, groupOrPos) {
+    var peak = positionPeakAge(groupOrPos);
+    if (age <= 17) return 1.35;
     if (age <= 20) return 1.3;
     if (age <= 23) return 1.0;
-    if (age <= 25) return 0.65;
-    if (age <= peak) return 0.4;
-    if (age <= peak + 2) return 0.18;
+    if (age <= peak - 2) return 0.62;
+    if (age <= peak) return 0.38;
+    if (age <= peak + 2) return 0.16;
     return 0; /* decline handled separately */
   }
-  function declineRate(age, group, professionalism, durability) {
-    var start = group === 'GK' ? 33 : group === 'DF' ? 31 : group === 'MF' ? 30 : 29;
+  function declineRate(age, groupOrPos, professionalism, durability) {
+    var start = positionPeakAge(groupOrPos) + 3; /* GK 34, CB 32, CM 31, FW 28 */
     if (age < start) return 0;
-    var base = 0.45 + (age - start) * 0.28;
+    var base = 0.4 + (age - start) * 0.26;
     base *= 1.25 - professionalism / 220 - durability / 260;
-    return clamp(base, 0.15, 3.2);
+    if (positionGroup(groupOrPos) === 'GK') base *= 0.6; /* keepers fade slowly */
+    return clamp(base, 0.12, 3.2);
   }
   /* Proof bonus: national caps / awards let a player sit slightly above the
      league cap — never a world-class jump from a small league. */
@@ -669,27 +776,46 @@
     var perfFactor = seasonStats && seasonStats.apps > 0
       ? clamp(0.62 + (seasonStats.avgRating - 6.8) * 0.65, 0.5, 1.35) : 0.7;
     var trainFactor = clamp(0.7 + p.trainingPoints / 45, 0.7, 1.25);
-    var ceiling = Math.min(p.potential, cap);
+    var ceiling = Math.min(p.potential, cap, ratingCapForAge(p.age + 1, p.potential));
     var delta = 0;
     if (p.rating < ceiling) {
       var gap = ceiling - p.rating;
       var effectiveGap = 12 * (1 - Math.exp(-gap / 12)); /* saturates: no 5-point jumps */
       var maxDelta = p.age <= 20 ? 2.6 : p.age <= 23 ? 2.2 : p.age <= 26 ? 1.5 : 0.9;
-      delta = Math.min(gap, maxDelta, effectiveGap * 0.34 * ageCurveFactor(p.age, p.positionGroup)
+      delta = Math.min(gap, maxDelta, effectiveGap * 0.34 * ageCurveFactor(p.age, p.position)
         * minutesFactor * leagueWeight * perfFactor * trainFactor
         + (p.age <= 20 ? 0.3 * minutesFactor : 0));
     }
-    delta -= declineRate(p.age, p.positionGroup, p.professionalism, p.durability)
+    delta -= declineRate(p.age, p.position, p.professionalism, p.durability)
       * (seasonStats && seasonStats.minutes < 600 ? 1.3 : 1);
     if (p.rating > cap + 2) delta -= Math.min(0.8, (p.rating - cap - 2) * 0.18); /* unproven level regresses */
     if (seasonStats && seasonStats.majorInjuryWeeks >= 20) delta -= 0.7;
     p.rating = clamp(round1(p.rating + delta), 25, 97);
-    if (p.age >= 29) p.potential = Math.max(p.rating, round1(p.potential - declineRate(p.age, p.positionGroup, p.professionalism, p.durability) * 0.8));
+    /* Potential (PA) is a ceiling, not a promise: a breakout young
+       season can revise it up slightly; from the mid-20s an unclosed
+       CA-PA gap decays toward current ability. */
+    if (p.age <= 23 && seasonStats && seasonStats.minutes >= 1800
+        && seasonStats.avgRating >= 7.4 && p.potential - p.rating <= 4) {
+      p.potential = clamp(round1(p.potential + 0.5), p.rating, 97);
+    } else if (p.age >= 25 && p.potential > p.rating + 2) {
+      p.potential = Math.max(p.rating, round1(p.potential
+        - (p.potential - p.rating - 2) * 0.12
+        - declineRate(p.age, p.position, p.professionalism, p.durability) * 0.5));
+    }
     p.peakRating = Math.max(p.peakRating, p.rating);
-    /* attributes drift with rating; pace fades first */
+    /* Attributes drift with rating, age-capped; pace fades first
+       (peaks 20-24), strength/tactical hold to the late 20s, mental
+       can still inch up into the early 30s even as OVR declines. */
     ATTRIBUTE_KEYS.forEach(function (k) {
-      var d = delta * (k === 'pace' && p.age >= 29 ? 1.7 : k === 'mental' ? 0.45 : 0.9);
-      p.attributes[k] = clamp(round1(p.attributes[k] + d), 15, 99);
+      var d = delta * (k === 'pace' && p.age >= 27 ? 1.7 : k === 'mental' ? 0.5 : 0.9);
+      if (k === 'pace' && p.age >= 28 && d > 0) d *= 0.25;
+      if (k === 'mental' && p.age >= 27 && p.age <= 33 && p.professionalism >= 55) d += 0.12;
+      if (k === 'physical' && p.age >= 31 && d > 0) d *= 0.4;
+      var capK = attributeCapForAge(p.age + 1, k, p.potential);
+      var cur = p.attributes[k];
+      p.attributes[k] = d > 0
+        ? clamp(round1(cur + d), 15, Math.max(capK, cur))
+        : clamp(round1(cur + d), 15, 99);
     });
     p.trainingPoints = 0;
     return { before: before, after: p.rating, delta: round2(p.rating - before),
@@ -836,10 +962,12 @@
     /* a club also won't sign far below its level, youth potential aside */
     var youthUpside = p.age <= 21 ? clamp(p.potential - p.rating, 0, 14) * 0.7 : 0;
     var scored = [];
+    var leagueStrengthById = {};
+    career.db.leagues.forEach(function (l) { leagueStrengthById[l.id] = l.strength; });
     career.db.clubs.forEach(function (club) {
       if (club.id === p.clubId || club.id === p.parentClubId) return;
-      var cl = findLeague(career, club.leagueId);
-      var ls = cl ? cl.strength : club.strength;
+      var ls = leagueStrengthById[club.leagueId] != null
+        ? leagueStrengthById[club.leagueId] : club.strength;
       if (club.strength > maxClubStrength) return;          /* proof gate */
       if (ls > maxLeagueStrength) return;                   /* league-jump gate */
       if (p.rating + youthUpside < club.strength - 13) return; /* below their level */
@@ -1140,6 +1268,7 @@
         var upClubs = leagueClubs(career, below.id).sort(function(a,b){return b.strength-a.strength;}).slice(0, relSpots);
         downIds.forEach(function(id){ var c=findClub(career,id); if(c) c.leagueId = below.id; });
         upClubs.forEach(function(c){ c.leagueId = league.id; });
+        bumpLeagueVersion(career);
         if (club && downIds.indexOf(club.id) >= 0) events.relegated = true;
       }
     }
@@ -1150,6 +1279,7 @@
         var downClubs = leagueClubs(career, above.id).sort(function(a,b){return a.strength-b.strength;}).slice(0, proSpots);
         upIds.forEach(function(id){ var c=findClub(career,id); if(c) c.leagueId = above.id; });
         downClubs.forEach(function(c){ c.leagueId = league.id; });
+        bumpLeagueVersion(career);
         if (club && upIds.indexOf(club.id) >= 0) events.promoted = true;
       }
     }
@@ -1435,7 +1565,7 @@
       var pl = career.player;
       pl.national = pl.national || { countryId: pl.country || null, caps: 0, goals: 0, tournaments: 0 };
       pl.injuryHistory = pl.injuryHistory || [];
-      pl.attributes = pl.attributes || deriveAttributes(pl, pl.rating || 60, career);
+      pl.attributes = pl.attributes || deriveAttributes(pl, pl.rating || 60, career, pl.age, pl.potential);
       pl.energy = isNum(pl.energy) ? pl.energy : 100;
       pl.injuredWeeks = pl.injuredWeeks || 0;
       pl.trainingPoints = pl.trainingPoints || 0;
@@ -1458,6 +1588,7 @@
         if (c) c.leagueId = pair[1];
       });
       (st.fillerClubs || []).forEach(function (c) { career.db.clubs.push(c); });
+      bumpLeagueVersion(career);
       delete career.dbState;
       career._dbIndex = null;
     }
@@ -1478,6 +1609,10 @@
     stepAllowance: stepAllowance, marketValueEUR: marketValueEUR,
     wageForRating: wageForRating, eraInflation: eraInflation,
     leagueProofCap: leagueProofCap, ageCurveFactor: ageCurveFactor,
+    declineRate: declineRate, positionWeights: positionWeights,
+    overallFromAttributes: overallFromAttributes,
+    positionPeakAge: positionPeakAge, ratingCapForAge: ratingCapForAge,
+    attributeCapForAge: attributeCapForAge,
     projectRetirement: projectRetirement, legacyEnding: legacyEnding,
     estimatePacing: estimatePacing,
     serializeCareer: serializeCareer, deserializeCareer: deserializeCareer,

@@ -282,4 +282,68 @@ test('fallback db + prototype-shaped player still work', () => {
   assert.ok(report.stats.apps >= 0);
 });
 
+
+
+test('OVR position weights: ST finishing-led, CB defending-led, GK specialised', () => {
+  for (const pos of ['GK','CB','LB','DM','CM','CAM','LW','ST']) {
+    const w = F.positionWeights(pos);
+    const sum = Object.values(w).reduce((a, b) => a + b, 0);
+    assert.ok(Math.abs(sum - 1) < 1e-9, `${pos} weights sum ${sum}`);
+  }
+  assert.ok(F.positionWeights('ST').shooting >= 0.3);
+  assert.ok(F.positionWeights('CB').defending >= 0.4);
+  assert.ok(F.positionWeights('CB').physical >= 0.26);
+  assert.ok(F.positionWeights('LW').pace > F.positionWeights('CB').pace);
+  assert.ok(F.positionWeights('CAM').passing >= 0.3);
+  const attrs = { pace: 80, shooting: 40, passing: 60, dribbling: 60, defending: 90, physical: 85, mental: 70 };
+  assert.ok(F.overallFromAttributes(attrs, 'CB') > F.overallFromAttributes(attrs, 'ST'),
+    'same attributes, different position OVR');
+  assert.equal(F.positionPeakAge('ST'), 25);
+  assert.ok(F.positionPeakAge('GK') > F.positionPeakAge('CB'));
+  assert.ok(F.positionPeakAge('CB') > F.positionPeakAge('LW'));
+  assert.ok(F.declineRate(36, 'GK', 80, 80) < F.declineRate(36, 'ST', 80, 80));
+});
+
+test('no 99 at debut: age caps bind creation, training, development', () => {
+  for (const age of [15, 17, 18, 20]) {
+    const c = F.createCareer(prospect({ age, rating: 99, potential: 97,
+      attributes: { pace:99, shooting:99, passing:99, dribbling:99, defending:99, physical:99, mental:99 } }),
+      worldDb(), { seed: 1, startYear: 2025 });
+    assert.ok(c.player.rating <= F.ratingCapForAge(age, 97), `age${age} rating ${c.player.rating}`);
+    assert.ok(c.player.rating < 80, `age${age} debut rating ${c.player.rating}`);
+    for (const [k, v] of Object.entries(c.player.attributes))
+      assert.ok(v <= F.attributeCapForAge(age, k, 97), `age${age} ${k}=${v}`);
+    assert.ok(c.player.attributes.mental < 80, 'mental not maxed young');
+  }
+  assert.ok(F.ratingCapForAge(17, 97) > F.ratingCapForAge(17, 70), 'wonderkid lift');
+  assert.ok(F.ratingCapForAge(17, 97) <= 66, 'even generational 17yo capped');
+  assert.ok(F.attributeCapForAge(20, 'pace', 90) > F.attributeCapForAge(20, 'mental', 90),
+    'speed matures before mental');
+  assert.ok(F.attributeCapForAge(34, 'pace', 90) < F.attributeCapForAge(24, 'pace', 90));
+  assert.ok(F.attributeCapForAge(32, 'mental', 90) >= F.attributeCapForAge(27, 'mental', 90));
+  // training grind cannot break the cap
+  const c = F.createCareer(prospect({ age: 18, rating: 60, potential: 95 }), worldDb(), { seed: 2, startYear: 2025 });
+  for (let i = 0; i < 12; i++) F.train(c, { focus: 'technical', intensity: 1, weeks: 8 });
+  assert.ok(c.player.attributes.shooting <= F.attributeCapForAge(18, 'shooting', 95),
+    'shooting ' + c.player.attributes.shooting);
+});
+
+test('simulation evidence: debut-age percentiles across seeds, league proof scaling', () => {
+  const at20 = [], peaks = [];
+  for (let seed = 0; seed < 60; seed++) {
+    const c = F.createCareer(prospect({ age: 17, rating: 56, potential: 90 }), worldDb(),
+      { seed, startYear: 2026 });
+    for (let i = 0; i < 3; i++) F.simulateSeason(c, { autoAcceptTransfer: true });
+    at20.push(c.player.rating);
+    F.simulateCareer(c, { maxSeasons: 30 });
+    peaks.push(c.player.peakRating);
+  }
+  at20.sort((a, b) => a - b); peaks.sort((a, b) => a - b);
+  console.log(`   (rating@20 p50=${at20[30]} p95=${at20[57]} max=${at20[59]}; peak p50=${peaks[30]} p95=${peaks[57]} max=${peaks[59]})`);
+  assert.ok(at20[59] <= F.ratingCapForAge(20, 90) + 0.01, 'max@20 ' + at20[59]);
+  assert.ok(at20[30] >= 55 && at20[30] <= 72, 'p50@20 ' + at20[30]);
+  assert.ok(peaks[59] <= 93, 'peak max ' + peaks[59]);
+  assert.ok(peaks[30] > at20[30], 'careers still grow after debut');
+});
+
 console.log(`\n${passed} tests passed`);

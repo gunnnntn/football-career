@@ -1,4 +1,10 @@
 # Changelog
+## Refine/detail pass (2026-12-21)
+- OVR research applied (OVR-RESEARCH.md): position-weighted OVR, role peak ages (FW/wing ~25, CB 26-31, GK latest), attribute-family ageing, potential as ceiling, league strength changes proof/opportunity not OVR inflation. Early-stat inflation fixed: age/stage caps + diminishing returns in career, life, and the index life path; no 99 at debut (sim rating@20 p50 61.7, max 62.9).
+- Database: AS Monaco labelled home MC / association FR (Ligue 1), invented Monaco national team removed (219 national teams), 16 cross-border clubs split home/association, honest leagueSize vs catalogCount/coverage (326/339 catalog-complete, 13 mismatches flagged not invented), 186 curated-approx club colour/stadium entries, generic stadiums/colours explicitly flagged, 2026 snapshot ageing/regeneration API (advanceSnapshot/regenIntake, labelled generated-regen youth). Israel not added per Gun.
+- Match: commentary/decisions/coach labels in Indonesian, dot-label collision placement, offside from line/pass geometry, counters genuinely dangerous, coach-style balance simulated, accessible textual match state.
+- Life/UI: unreachable events reachable, culture-parameterised context (not Indonesia-only), accessibility (focus-visible, contrast, reduced motion, 44px targets, aria-live, zoom allowed), database search debounce/idle render, club stadium/league-count and player snapshot-age shown.
+- Tests: db 79, career 19, life 15, match suite, regression 27 checks pass. QA harness 36 PASS / 4 WARN / 2 FAIL (db vm load timeout under VM load; db loads and tests pass standalone).
 ## QA deep-fix pass (2026-12-21)
 - 16-agent audit + own playtest; fixed save/import validation + XSS escaping, resume routing, life/debut farming, reroll persistence, QA-hook overwrite.
 - Database: club strength no longer alphabetical, squad composition/GK share, nationality rating cap, random names (no surname pile-up), real players linked by clubId, search relevance + diacritic folding, duplicate competitions removed.

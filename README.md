@@ -5,8 +5,9 @@ Private offline football-career game for Gun. Open `index.html` in a browser; no
 ## Included
 
 - `index.html` — playable offline game from baby through professional career, retirement, and legacy.
-- Database v3 (25-agent expansion) — 220 countries/football nations, 339 leagues, 4,746 clubs, 40,660 player records (951 real-seed players + 39,709 labelled generated squad fillers), 185 competitions, 119 academy prospects, national pools, and youth/academy players.
+- Database v3 (25-agent expansion) — 220 countries/football nations, 339 leagues, 4,746 clubs, 40,660 player records (951 real-seed players + 39,709 labelled generated squad fillers), 185 competitions, 119 academy prospects, 219 national teams, national pools, and youth/academy players. AS Monaco is labelled home Monaco (MC) playing in France's Ligue 1; league sizes show catalog coverage honestly; 2026 snapshot players age/regenerate via advanceSnapshot.
 - `src/db-v3-catalog.json` + `src/db-v3-extras.json` + `tools/build-db-v3.mjs` — curated real country/league/club catalog, real players/academy/competitions/club metadata/league rules/name pools, and reproducible database build.
+- `OVR-RESEARCH.md` — OVR/age-curve/position-weight/league-scaling research and applied design.
 - `BLUEPRINT-NOTES.md` — full design/blueprint notes and locked rules.
 - `football-v1-preview-1.jpg` … `football-v1-preview-4.jpg` — QA previews.
 

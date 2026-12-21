@@ -47,4 +47,28 @@ ok(crash.finished, 'seed 2689 match finishes (no kickoff crash)');
 // Life
 const npcs = L.createNPCs({ father: 'Bapak Tes', mother: 'Ibu Tes' });
 ok(JSON.stringify(npcs).includes('Bapak Tes'), 'NPC father alias wired');
+// Scope C: early-stat inflation / reachability / culture / CSS a11y
+const inflated = F.createCareer({ name:'X', age:18, position:'ST', country:'Indonesia', rating:99, potential:97,
+  attributes:{pace:99,shooting:99,passing:99,dribbling:99,defending:99,physical:99,mental:99}, clubId:persibId }, db, { seed:1 });
+ok(inflated.player.rating < 75 && Math.max(...Object.values(inflated.player.attributes)) < 85,
+  'no 99 rating/attributes at debut age 18');
+ok(Math.abs(Object.values(F.positionWeights('CB')).reduce((a,b)=>a+b,0) - 1) < 1e-9, 'CB OVR weights sum to 1');
+const lifeState = { stats:L.defaultStats(), flags:{}, seen:{}, turn:0, npcs:L.createNPCs({}) };
+let metPartner = false;
+for (let i = 0; i < 25 && !metPartner; i++) {
+  const ev = L.pickEvent(lifeState, 'debut', L.mulberry32(i + 3));
+  lifeState.turn++; L.applyChoice(lifeState, ev.id, ev.choices[0].id);
+  metPartner = L.partnerMet(lifeState);
+}
+ok(metPartner, 'partner reachable from debut-only hub');
+ok(!/posyandu|angkot/.test(L.renderText('posyandu angkot', { country:'England' })), 'culture swaps ID props');
+import { readFileSync } from 'node:fs';
+const css = readFileSync(new URL('./ui.css', import.meta.url), 'utf8');
+ok(css.includes('focus-visible') && css.includes('prefers-reduced-motion')
+  && css.includes('forced-colors') && css.includes('prefers-contrast'), 'ui.css a11y blocks present');
+
+const indexHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+ok(indexHtml.includes('STAGE_STAT_CAPS') && indexHtml.includes('teknik:[38,44,53,59,63,68,72]'),
+  'index life path stage caps prevent 99 at debut');
+ok(indexHtml.includes('16+c.talent*0.26'), 'child starting stats scaled, talent is not adult rating');
 console.log('\n' + n + ' regression tests passed');

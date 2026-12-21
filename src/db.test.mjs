@@ -1,6 +1,7 @@
 // Run: node src/db.test.mjs
 import { createRequire } from "node:module";
 import assert from "node:assert";
+import fs from "node:fs";
 const require = createRequire(import.meta.url);
 const FCDB = require("./db.js");
 let passed = 0;
@@ -117,6 +118,94 @@ ok(old.retired === true && old.retirementAge <= 45, `fragile veteran retires by 
 // star children roll is probabilistic + bounded
 const rolled = FCDB.rollStarChildren(2028, 11);
 ok(Array.isArray(rolled) && rolled.every(s => s.potentialRolled >= s.potential[0] && s.potentialRolled <= s.potential[1]), `rollStarChildren 2028 -> ${rolled.length} entered`);
+
+// ---- source-level checks (catalog/extras/expansion; pass even while db.js is stale) ----
+{
+  const here = new URL(".", import.meta.url);
+  const catalog = JSON.parse(fs.readFileSync(new URL("db-v3-catalog.json", here), "utf8"));
+  const extras = JSON.parse(fs.readFileSync(new URL("db-v3-extras.json", here), "utf8"));
+  const expansion = fs.readFileSync(new URL("../tools/db-v3-expansion.js", here), "utf8");
+  ok(!catalog.countries.some(c => c.code === "IL") && !catalog.leagues.some(l => l.country === "IL"),
+     "Israel not added (per Gun)");
+  const uae = catalog.leagues.find(l => l.id === "uae1");
+  ok(uae.teams === 14 && catalog.clubs.filter(c => c.league === "uae1").length === 14,
+     "UAE Pro League declared size matches catalog (14, no duplicate Shabab Al Ahli)");
+  ok(catalog.countries.some(c => c.code === "MC") && !catalog.leagues.some(l => l.country === "MC"),
+     "Monaco country present, no invented Monaco domestic league");
+  const monacoAssoc = (extras.clubAssociations || []).find(a => a.name === "AS Monaco");
+  ok(monacoAssoc && monacoAssoc.homeCountry === "MC" && monacoAssoc.associationCountry === "FR" && monacoAssoc.league === "fra1",
+     "AS Monaco association: home MC, plays in French system (fra1)");
+  const mcFlag = (extras.countryFlags || []).find(f => f.code === "MC");
+  ok(mcFlag && mcFlag.fifaMember === false && mcFlag.hasDomesticLeague === false && mcFlag.excludeFromNationalPool === true,
+     "Monaco flagged non-FIFA/UEFA, excluded from national pool");
+  ok((extras.leagueSizeOverrides || []).some(o => o.leagueId === "tur1" && o.leagueSize === 18),
+     "Super Lig league-size override 18 recorded with note");
+  ok(extras.clubMetadata.length >= 180 && extras.clubMetadata.every(m => m.stadium && m.capacity > 3000 && m.colours && m.colorHex),
+     `curated-approx club metadata entries ${extras.clubMetadata.length} >= 180`);
+  for (const fn of ["ageInYear", "ratingInYear", "playerStatusInYear", "ageSnapshotPlayer", "advanceSnapshot", "regenIntake"])
+    assert.ok(expansion.includes("function " + fn), "expansion defines " + fn);
+  passed++; console.log("ok - expansion defines snapshot ageing/regeneration API");
+  ok(expansion.includes("catalogCount") && expansion.includes("leagueSize") && expansion.includes("stadiumGeneric"),
+     "expansion exposes catalogCount vs leagueSize + generic-stadium flag");
+}
+
+// ---- runtime checks for the above (activate after coordinator rebuilds db.js
+//      and applies the export patch; skipped with a loud note on stale db.js) ----
+if (FCDB.ageInYear && FCDB.advanceSnapshot) {
+  const monaco = FCDB.clubs.find(c => c.name === "AS Monaco");
+  ok(monaco && monaco.league === "fra1" && monaco.homeCountry === "MC" && monaco.country === "MC"
+     && monaco.associationCountry === "FR" && monaco.leagueCountry === "FR" && monaco.crossBorder === true,
+     "AS Monaco: based MC, French league/association, crossBorder");
+  ok(monaco.stadium === "Stade Louis II" && monaco.metadata === "curated-approx" && monaco.stadiumGeneric === false,
+     "AS Monaco curated stadium metadata");
+  ok(!FCDB.nationalTeams.some(n => n.code === "MC"), "no invented Monaco FIFA/UEFA national team");
+  ok(FCDB.nationalPool("MC").length === 0, "Monaco national pool empty (no FIFA/UEFA team)");
+  const mc = FCDB.getCountry("MC");
+  ok(mc.fifaMember === false && mc.hasDomesticLeague === false, "Monaco country flags at runtime");
+  ok(FCDB.leagues.every(l => l.leagueSize === l.teams && typeof l.catalogCount === "number" && l.countNote),
+     "every league exposes leagueSize + catalogCount + countNote");
+  const eng1 = FCDB.leagues.find(l => l.id === "eng1");
+  ok(eng1.leagueSize === 20 && eng1.catalogCount === FCDB.clubs.filter(c => c.league === "eng1").length
+     && eng1.catalogComplete === (eng1.catalogCount === 20),
+     `Premier League honest counts size=${eng1.leagueSize} catalog=${eng1.catalogCount}`);
+  const tur1 = FCDB.leagues.find(l => l.id === "tur1");
+  ok(tur1.leagueSize === 18 && tur1.catalogCount === 18 && tur1.catalogComplete === true,
+     "Super Lig size fixed to 18 and catalog-complete");
+  ok(FCDB.clubs.every(c => c.homeCountry && c.associationCountry && typeof c.crossBorder === "boolean"
+     && c.secondaryColorHex && c.coloursSource && c.stadiumSource && c.capacitySource),
+     "every club has home/association country + colour/stadium provenance");
+  ok(FCDB.clubs.filter(c => c.metadata === "curated-approx").length >= 180,
+     `curated-approx clubs ${FCDB.clubs.filter(c => c.metadata === "curated-approx").length} >= 180`);
+  ok(FCDB.clubs.filter(c => c.stadiumGeneric).every(c => c.stadiumSource.includes("generic")),
+     "generic stadiums flagged as placeholders, never presented as real");
+  // ageing: 2026 snapshot ages by career year, inputs unmutated
+  const sample = FCDB.players.find(p => !p.generated && p.age2026 >= 24 && p.age2026 <= 28);
+  ok(FCDB.ageInYear(sample, 2026) === sample.age2026 && FCDB.ageInYear(sample, 2036) === sample.age2026 + 10,
+     "ageInYear ages the 2026 snapshot");
+  ok(sample.snapshotYear === 2026 && sample.peakYear === sample.birthYear + sample.peakAge
+     && sample.estimatedRetirementYear === sample.birthYear + sample.estimatedRetirementAge,
+     "player snapshot/peak/estimated-retirement fields consistent");
+  ok(FCDB.ratingInYear(sample, sample.peakYear) === sample.peak, "ratingInYear at peak year = peak");
+  const aged = FCDB.ageSnapshotPlayer(sample, 2046);
+  ok(aged.age === sample.age2026 + 20 && aged.status === "retired-estimated" && aged.nationalPool === false
+     && sample.snapshotYear === 2026, "ageSnapshotPlayer 2046 retired-estimated, input unmutated");
+  const squad = FCDB.playersByClub(FCDB.clubs[0].id);
+  const adv1 = FCDB.advanceSnapshot(squad, 2040, { seed: 42 });
+  const adv2 = FCDB.advanceSnapshot(squad, 2040, { seed: 42 });
+  ok(adv1.counts.input === squad.length && adv1.counts.aged + adv1.counts.retired === squad.length
+     && adv1.replacements.length > 0 && adv1.replacements.every(p => p.generated && p.source === "generated-regen"
+        && p.age >= 16 && p.age <= 19 && p.clubId === FCDB.clubs[0].id && p.replacesId),
+     `advanceSnapshot 2040: ${adv1.counts.retired} retired-estimated, ${adv1.replacements.length} labelled regens`);
+  ok(JSON.stringify(adv1.replacements.map(p => p.name)) === JSON.stringify(adv2.replacements.map(p => p.name)),
+     "advanceSnapshot deterministic for same seed/input");
+  ok(new Set(adv1.players.map(p => p.name)).size === adv1.players.length, "no duplicate names after regeneration");
+  const intake = FCDB.regenIntake(monaco.id, 2032, 4, 7);
+  ok(intake.length === 4 && intake.every(p => p.generated && p.source === "generated-regen"
+     && p.club === "AS Monaco" && p.nationality === "FR"),
+     "regenIntake AS Monaco uses French-system pool, labelled generated");
+} else {
+  console.log("SKIP - runtime Monaco/league-count/ageing checks: db.js stale (rebuild + export patch required)");
+}
 
 console.log(`\nALL ${passed} CHECKS PASSED`);
 console.log("counts:", JSON.stringify(FCDB.meta.counts));

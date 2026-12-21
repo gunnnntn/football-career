@@ -91,6 +91,65 @@
   function isUnlocked(stageId, feature) {
     return unlocksForStage(stageId).indexOf(feature) !== -1;
   }
+  /* Age/stage stat caps on ONE global scale (88+ = world class).
+     Performance stats (teknik/kecepatan/fisik/mental/fokus/kepercayaan/
+     reputasi) cannot be maxed as a child: a baby choice is not senior
+     proof. Speed is allowed highest young (it peaks ~20-24); strength
+     and mental/tactical understanding mature later (mid/late 20s, mental
+     sustaining into the early 30s). Social/health/school stats may run
+     higher earlier -- they do not feed OVR directly. Caps are ceilings
+     for GAINS: a legacy save above cap is not pulled down, it just
+     cannot grow further until the stage catches up. */
+  var PERF_KEYS = ['teknik','kecepatan','fisik','mental','fokus','kepercayaan','reputasi'];
+  var STAT_STAGE_CAPS = {
+    baby:    { teknik:30, kecepatan:36, fisik:30, mental:36, fokus:32, kepercayaan:28, reputasi:10, kesehatan:85, sekolah:30, hubungan:80, keluarga:90 },
+    toddler: { teknik:38, kecepatan:44, fisik:38, mental:42, fokus:38, kepercayaan:34, reputasi:14, kesehatan:88, sekolah:40, hubungan:84, keluarga:92 },
+    primary: { teknik:44, kecepatan:52, fisik:44, mental:46, fokus:44, kepercayaan:40, reputasi:24, kesehatan:92, sekolah:80, hubungan:88, keluarga:94 },
+    junior:  { teknik:53, kecepatan:62, fisik:53, mental:54, fokus:52, kepercayaan:48, reputasi:34, kesehatan:94, sekolah:88, hubungan:90, keluarga:95 },
+    senior:  { teknik:59, kecepatan:68, fisik:59, mental:60, fokus:58, kepercayaan:54, reputasi:42, kesehatan:96, sekolah:94, hubungan:92, keluarga:96 },
+    academy: { teknik:63, kecepatan:72, fisik:63, mental:64, fokus:62, kepercayaan:58, reputasi:48, kesehatan:97, sekolah:96, hubungan:94, keluarga:97 },
+    debut:   { teknik:68, kecepatan:76, fisik:67, mental:68, fokus:67, kepercayaan:63, reputasi:56, kesehatan:98, sekolah:97, hubungan:95, keluarga:98 },
+    pro:     { teknik:84, kecepatan:88, fisik:84, mental:84, fokus:84, kepercayaan:82, reputasi:84, kesehatan:99, sekolah:98, hubungan:97, keluarga:99 },
+    peak:    { teknik:93, kecepatan:92, fisik:91, mental:93, fokus:92, kepercayaan:92, reputasi:96, kesehatan:99, sekolah:99, hubungan:98, keluarga:99 },
+    veteran: { teknik:90, kecepatan:84, fisik:86, mental:94, fokus:92, kepercayaan:92, reputasi:97, kesehatan:96, sekolah:99, hubungan:98, keluarga:99 },
+    retired: { teknik:84, kecepatan:72, fisik:78, mental:94, fokus:90, kepercayaan:90, reputasi:98, kesehatan:94, sekolah:99, hubungan:99, keluarga:100 }
+  };
+  function statCapFor(stageId, key) {
+    if (key === 'uang') return 9999;
+    var caps = STAT_STAGE_CAPS[stageId] || STAT_STAGE_CAPS.pro;
+    return caps[key] != null ? caps[key] : 100;
+  }
+  /* Diminishing returns: full value far from the cap, fading to zero at
+     it. This is the anti-inflation core -- grinding the same choice
+     cannot push a debutant to 99. */
+  function diminishingFactor(current, cap) {
+    var headroom = cap - current;
+    if (headroom <= 0) return 0;
+    return Math.pow(clamp(headroom / 16, 0, 1), 0.7);
+  }
+  /* One childhood event represents months-to-years of development, so
+     authored fx (+3..+5) is scaled up pre-debut; the stage cap +
+     diminishing returns still bind, so exhaustive grinding stops at
+     the debut ceiling instead of 99. Adult events are single-season
+     moments: no multiplier. */
+  var STAGE_GROWTH = { baby:1.7, toddler:1.8, primary:2.1, junior:2.0,
+    senior:1.7, academy:1.5, debut:1.25, pro:1, peak:0.85, veteran:0.6, retired:0.5 };
+  function stageForState(state, age) {
+    if (state && (state.retired || state.status === 'retired')) return stageById('retired');
+    return stageForAge(age != null ? age : (state && state.age));
+  }
+  /* School-system labels are culture-specific; SMP/SMA is Indonesian. */
+  var STAGE_LABELS_INTL = {
+    baby:'Baby', toddler:'Toddler', primary:'Primary School', junior:'Junior High',
+    senior:'High School', academy:'Academy', debut:'Senior Debut', pro:'Professional',
+    peak:'Peak Years', veteran:'Veteran', retired:'Retired'
+  };
+  function stageLabel(stageId, country) {
+    var st = stageById(stageId);
+    if (!st) return stageId;
+    if (!country || /indonesia/i.test(country)) return st.label;
+    return STAGE_LABELS_INTL[stageId] || st.label;
+  }
 
   /* ---------- choice events (>=80) ----------
      ev(id, stage, category, title, text, npcRole|null,
@@ -117,7 +176,7 @@
     'ibu',[
     ['Tendang lagi, lagi, lagi',{teknik:3,mental:2},'sukaBola','“Baru bisa duduk udah nendang-nendang aja kerjaannya.”'],
     ['Pegang bolanya erat-erat',{fokus:2,keluarga:2},'bolaKesayangan','“Itu bola jangan sampai hilang ya, Nak.”'],
-    ['Merangkak mengejar bola ke mana pun',{kecepatan:2,fisik:2},null,'“Aduh, itu anak ngejar bola kayak ngejar utang.”']]),
+    ['Merangkak mengejar bola ke mana pun',{kecepatan:3,fisik:2},null,'“Aduh, itu anak ngejar bola kayak ngejar utang.”']]),
   ev('baby-parents-shift','baby','pengorbanan-ortu','Lembur Ayah',
     '{father} mengambil giliran malam ekstra minggu ini. Uangnya untuk susu, popok, dan tabungan kecil atas namamu.',
     'ayah',[
@@ -149,7 +208,7 @@
   ev('toddler-barefoot','toddler','tumbuh','Nyeker di Lapangan Tanah',
     'Anak-anak besar main di lapangan tanah. Kamu ikut nyeker; kerikil kecil menusuk telapak kaki.',
     'teman',[
-    ['Terus main, kaki lama-lama kebal',{fisik:3,mental:3},'kakiKebal','“Wih, kecil-kecil berani nyeker di sini.”'],
+    ['Terus main, kaki lama-lama kebal',{fisik:3,mental:3,kecepatan:2},'kakiKebal','“Wih, kecil-kecil berani nyeker di sini.”'],
     ['Minta pulang ambil sandal',{kesehatan:2,teknik:1},null,'“Sandal dulu sana, nanti balik lagi ya.”']]),
   ev('toddler-first-boots','toddler','pengorbanan-ortu','Sepatu Kecil dari Pasar',
     '{mother} pulang membawa sepatu bola anak bekas yang masih bagus. Dia bilang itu dari sisa uang belanja yang dia kumpulkan diam-diam.',
@@ -159,7 +218,7 @@
   ev('toddler-older-kids','toddler','bola','Ikut Anak Besar',
     'Anak-anak yang jauh lebih besar membiarkanmu ikut, asal jadi penjaga gawang dadakan dari sandal.',
     'rival',[
-    ['Berani hadapi tendangan mereka',{mental:4,fisik:2},'beraniBola','“Kecil gitu berani nahan tendanganku. Oke juga.”'],
+    ['Berani hadapi tendangan mereka',{mental:4,fisik:2,kecepatan:2},'beraniBola','“Kecil gitu berani nahan tendanganku. Oke juga.”'],
     ['Minta main di depan saja',{teknik:3,hubungan:1},null,'“Maunya di depan terus. Dasar penyerang.”']]),
   ev('toddler-fall','toddler','kesehatan','Jatuh Pertama yang Sakit',
     'Kamu tersandung dan lututmu lecet berdarah sedikit. Tangismu kencang, tapi bola masih di dekat kakimu.',
@@ -193,12 +252,12 @@
   ev('primary-village-cup','primary','bola','Turnamen Antar-Gang',
     'Turnamen antar-gang hadiahnya es teh dan gengsi. {rival} dari gang sebelah menatapmu seperti final dunia.',
     'rival',[
-    ['Main untuk tim, umpan ke yang kosong',{teknik:3,hubungan:3},'mainTim','“Kamu ngumpan? Aku kira bakal nendang sendiri.”'],
+    ['Main untuk tim, umpan ke yang kosong',{teknik:3,hubungan:3,kecepatan:2},'mainTim','“Kamu ngumpan? Aku kira bakal nendang sendiri.”'],
     ['Coba solo melewati semua orang',{teknik:4,mental:1,hubungan:-1},null,'“Sok jago. Tapi… memang jago sih.”']]),
   ev('primary-friend-rival','primary','npc','Teman dan Saingan',
     '{friend} selalu mengumpan padamu; {rival} selalu ingin membuktikan dia lebih baik. Keduanya membuatmu berkembang.',
     'teman',[
-    ['Latihan tambahan bareng {friend}',{teknik:4,hubungan:3},'latihanBareng','“Gas. Sampai magrib juga ayo.”'],
+    ['Latihan tambahan bareng {friend}',{teknik:4,hubungan:3,kecepatan:2,fisik:2},'latihanBareng','“Gas. Sampai magrib juga ayo.”'],
     ['Tantang {rival} adu penalti tiap sore',{teknik:3,mental:3},'aduPenalti','“Jangan nangis kalau kalah terus ya.”']]),
   ev('primary-scout-school','primary','scout','Orang Asing di Pinggir Lapangan',
     'Seorang pria membawa buku catatan menonton pertandingan sekolahmu dari awal sampai akhir. Dia mencatat sesuatu setiap kamu menyentuh bola.',
@@ -227,7 +286,7 @@
   ev('junior-trial-invite','junior','trial','Undangan Seleksi',
     'Surat undangan seleksi akademi {club} sampai ke sekolah. {mother} membacanya tiga kali.',
     'ibu',[
-    ['Siapkan diri seminggu penuh',{teknik:3,fokus:3,kesehatan:1},'siapTrial','“Ibu doakan. Kamu yang usaha di lapangan.”'],
+    ['Siapkan diri seminggu penuh',{teknik:3,fokus:3,kesehatan:1,kecepatan:2,fisik:2},'siapTrial','“Ibu doakan. Kamu yang usaha di lapangan.”'],
     ['Santai saja, bakat yang bicara',{mental:2,fokus:-2},null,'“Santai boleh, meremehkan jangan.”']]),
   ev('junior-scout-reject','junior','scout','Ditolak, Disuruh Kembali',
     'Scout bilang: “Belum sekarang. Perbaiki kaki lemahmu, kembali tahun depan.” Kata-katanya menempel di kepala.',
@@ -317,7 +376,7 @@
   ev('senior-loan-offer','senior','karier','Tawaran Pinjaman',
     'Klub divisi bawah menawarkan pinjaman semusim: menit bermain nyata, jauh dari rumah.',
     'pelatih',[
-    ['Ambil, menit bermain adalah guru terbaik',{teknik:4,fisik:3,mental:2},'ambilPinjaman','“Di sana kamu belajar sepak bola orang dewasa.”'],
+    ['Ambil, menit bermain adalah guru terbaik',{teknik:4,fisik:3,mental:2,kecepatan:2},'ambilPinjaman','“Di sana kamu belajar sepak bola orang dewasa.”'],
     ['Bertahan dan rebut tempat di sini',{kepercayaan:2,mental:2},null,'“Berani juga. Tapi menit main jangan sampai nol.”']]),
   ev('senior-rumour-low','senior','rumor','Rumor yang Hampir Pasti Bohong',
     'Akun gosip bola bilang klub raksasa mengincarmu. Tidak ada yang menghubungimu. Teman-teman sudah heboh duluan.',
@@ -344,7 +403,7 @@
   ev('academy-release-warning','academy','akademi','Peringatan Terakhir',
     'Evaluasi tengah musim: namamu di zona merah. Tiga bulan untuk membuktikan diri.',
     'pelatih',[
-    ['Latihan ekstra + jaga tidur dan makan',{teknik:4,kesehatan:3,fokus:3},'lolosEvaluasi','“Ini baru respon pemain profesional.”'],
+    ['Latihan ekstra + jaga tidur dan makan',{teknik:4,kesehatan:3,fokus:3,kecepatan:2,fisik:2},'lolosEvaluasi','“Ini baru respon pemain profesional.”'],
     ['Cari klub cadangan diam-diam',{mental:1,fokus:-2},null,'“Fokusmu pecah. Itu kelihatan di lapangan.”']]),
   ev('academy-comeback-release','academy','akademi','Jalan Pulang yang Panjang',
     'Setelah dilepas, klub kecil memberimu panggung. Scout klub lamamu mulai datang menonton lagi.',
@@ -379,7 +438,7 @@
   ev('academy-trial-abroad','academy','trial','Trial di Luar Negeri',
     'Trial dua minggu di luar negeri: bahasa asing, makanan asing, tempo latihan jauh lebih cepat. Izin kerja juga belum tentu mudah.',
     'pelatih',[
-    ['Berangkat, belajar bahasa tiap malam',{teknik:4,mental:4,hubungan:1},'trialLuar','“Berani keluar zona nyaman. Itu modal besar.”'],
+    ['Berangkat, belajar bahasa tiap malam',{teknik:4,mental:4,hubungan:1,kecepatan:2},'trialLuar','“Berani keluar zona nyaman. Itu modal besar.”'],
     ['Tolak, bangun karier dari rumah dulu',{fokus:2,mental:1},null,'“Nggak salah. Tapi pintu nggak selalu terbuka dua kali.”']]),
 
   /* ===== DEBUT (8) ===== */
@@ -590,15 +649,63 @@
   ];
 
   var EVENT_BY_ID = {};
-  EVENTS.forEach(function (e) { EVENT_BY_ID[e.id] = e; });
+  var EVENTS_BY_STAGE = {}; /* pre-indexed: no full scan per pick */
+  EVENTS.forEach(function (e) {
+    EVENT_BY_ID[e.id] = e;
+    (EVENTS_BY_STAGE[e.stage] = EVENTS_BY_STAGE[e.stage] || []).push(e);
+  });
 
-  function eventsForStage(stageId, state) {
+  function partnerMet(state) {
+    var f = (state && state.flags) || {};
+    return !!(f.ketemuPasangan || f.kenalPasangan || f.meetPartner || f.menikah);
+  }
+  function eventEligible(e, state) {
     var flags = (state && state.flags) || {};
-    return EVENTS.filter(function (e) {
-      if (e.stage !== stageId) return false;
-      if (e.requires && !flags[e.requires]) return false;
-      if (e.excludes && flags[e.excludes]) return false;
-      return true;
+    if (e.requires && !flags[e.requires]) return false;
+    if (e.excludes && flags[e.excludes]) return false;
+    return true;
+  }
+  function eventsForStage(stageId, state) {
+    return (EVENTS_BY_STAGE[stageId] || []).filter(function (e) {
+      return eventEligible(e, state);
+    });
+  }
+  /* Reachability audit (hub/stage gating). Hubs typically call one stage
+     per season (debut<20, pro<28, peak<35, veteran, retired), so an
+     event is only reachable if its stage is called AND its flag gate can
+     be opened before that stage ends. Two gates used to be dead ends:
+       - pasangan events: the only meet event lives in 'senior', which a
+         debut-first hub never calls -> every partner event was gated
+         forever. Fix: the meet event carries over into debut/pro.
+       - academy-comeback-release requires comebackMulai from a 'senior'
+         event. Fix: that release event carries over into 'academy'.
+       - 'retired' events need state.retired (see stageForState);
+         age alone never selects retired, by design.
+     carryoverEvents() implements both fixes inside pickEvent. */
+  function carryoverEvents(state, stageId) {
+    var out = [], idx = STAGE_INDEX[stageId];
+    var seen = (state && state.seen && !Array.isArray(state.seen)) ? state.seen : {};
+    if (!partnerMet(state) && idx >= STAGE_INDEX.debut && idx <= STAGE_INDEX.peak
+        && seen['senior-meet-partner'] == null) {
+      out.push(EVENT_BY_ID['senior-meet-partner']);
+    }
+    if (stageId === 'academy' && !(state && state.flags && state.flags.comebackMulai)
+        && seen['senior-academy-release'] == null) {
+      out.push(EVENT_BY_ID['senior-academy-release']);
+    }
+    return out.filter(Boolean);
+  }
+  function auditReachability() {
+    var flagSetters = {};
+    EVENTS.forEach(function (e) {
+      e.choices.forEach(function (c) { if (c.flag) flagSetters[c.flag] = e.id; });
+    });
+    return EVENTS.map(function (e) {
+      var gate = e.requires || null;
+      return { id: e.id, stage: e.stage, requires: gate,
+        gateSetBy: gate ? (flagSetters[gate] || null) : null,
+        reachable: !gate || !!flagSetters[gate],
+        carryover: e.id === 'senior-meet-partner' || e.id === 'senior-academy-release' };
     });
   }
   function eventCounts() {
@@ -614,10 +721,12 @@
      event twice in a row when an alternative exists. state.seen = {id:turn}. */
   function pickEvent(state, stageId, rng) {
     state = state || {};
-    var pool = eventsForStage(stageId || state.stage || 'baby', state);
-    /* partner events only after meeting partner (or senior stage) */
-    var partnerMet = state.flags && (state.flags.ketemuPasangan || state.flags.meetPartner);
-    if (!partnerMet && stageId !== 'senior') {
+    if (state.retired || state.status === 'retired') stageId = 'retired';
+    stageId = stageId || state.stage || 'baby';
+    var pool = eventsForStage(stageId, state).concat(carryoverEvents(state, stageId));
+    /* partner events only after meeting the partner; the meet event
+       itself (incl. its debut/pro carryover) is always allowed. */
+    if (!partnerMet(state)) {
       var gated = pool.filter(function(e){ return e.npc !== 'pasangan' || /meet|ketemu/i.test(e.id); });
       if (gated.length) pool = gated;
     }
@@ -636,17 +745,106 @@
     state.lastEventId = chosen.id;
     return chosen;
   }
-  function defaultStats() {
-    var s = {};
-    STAT_KEYS.forEach(function (k) { s[k] = k === 'uang' ? 5 : 40; });
-    s.kesehatan = 70; s.hubungan = 55; s.keluarga = 65;
-    return s;
+  /* Overlapping stage ages (senior 15-17 / academy 16-19 / debut 17-21,
+     pro 20-27 / peak 26-32 / veteran 31+) mean a single-stage hub skips
+     most events. pickEventForAge pools every stage whose age range
+     covers the player, so all of them stay reachable. */
+  function pickEventForAge(state, age, rng) {
+    state = state || {};
+    if (state.retired || state.status === 'retired') return pickEvent(state, 'retired', rng);
+    var stages = STAGES.filter(function (st) {
+      return st.id !== 'retired' && age >= st.age[0] && age <= st.age[1];
+    });
+    if (!stages.length) return pickEvent(state, stageForAge(age).id, rng);
+    var pool = [];
+    stages.forEach(function (st) { pool = pool.concat(eventsForStage(st.id, state)); });
+    pool = pool.concat(carryoverEvents(state, stages[stages.length - 1].id));
+    if (!partnerMet(state)) {
+      var gated = pool.filter(function (e) { return e.npc !== 'pasangan' || /meet|ketemu/i.test(e.id); });
+      if (gated.length) pool = gated;
+    }
+    if (!pool.length) return null;
+    var seen = (state.seen && !Array.isArray(state.seen)) ? state.seen : {};
+    var fresh = pool.filter(function (e) { return seen[e.id] == null; });
+    var candidates = fresh.length ? fresh : pool.slice().sort(function (a, b) {
+      return (seen[a.id] || 0) - (seen[b.id] || 0);
+    }).slice(0, Math.max(2, Math.ceil(pool.length / 2)));
+    if (candidates.length > 1 && state.lastEventId) {
+      var filtered = candidates.filter(function (e) { return e.id !== state.lastEventId; });
+      if (filtered.length) candidates = filtered;
+    }
+    var chosen = pick(rng, candidates);
+    state.seen = seen; seen[chosen.id] = state.turn || 0;
+    state.lastEventId = chosen.id;
+    return chosen;
   }
+  /* Starting stats are a small child's, not a 40-everywhere academy
+     player: performance starts low and must be earned stage by stage. */
+  function defaultStats() {
+    return { teknik: 24, kecepatan: 30, fisik: 24, mental: 30, fokus: 28,
+      kesehatan: 70, sekolah: 38, hubungan: 55, keluarga: 65,
+      kepercayaan: 28, reputasi: 5, uang: 5 };
+  }
+  /* Culture context: event text is written in Indonesian (the game's
+     language) but its everyday props used to be Indonesia-only for every
+     birth country. When ctx.country is not Indonesia, known props are
+     swapped for local equivalents; placeholders {transport} {market}
+     {streetFood} {currency} {school} also resolve from the culture. */
+  var CULTURE_CONTEXTS = {
+    Indonesia:   { transport:'angkot', market:'warung', streetFood:'es teh', currency:'rupiah', school:'sekolah', alley:'gang', hometown:'kampung halaman', clinic:'posyandu', vehicle:'motor' },
+    England:     { transport:'bus kota', market:'toko di sudut jalan', streetFood:'minuman dingin', currency:'pound', school:'sekolah', alley:'jalan kecil perumahan', hometown:'kota asal', clinic:'klinik anak', vehicle:'mobil keluarga' },
+    Netherlands: { transport:'tram', market:'toko kelontong', streetFood:'minuman dingin', currency:'euro', school:'sekolah', alley:'jalan kecil', hometown:'kota asal', clinic:'klinik anak', vehicle:'sepeda keluarga' },
+    Spain:       { transport:'bus kota', market:'toko kelontong', streetFood:'minuman dingin', currency:'euro', school:'sekolah', alley:'jalan kecil', hometown:'kota asal', clinic:'klinik anak', vehicle:'mobil keluarga' },
+    Brazil:      { transport:'bus kota', market:'warung kecil', streetFood:'jus buah dingin', currency:'real', school:'sekolah', alley:'jalan kecil favela', hometown:'kota asal', clinic:'klinik anak', vehicle:'motor' },
+    Japan:       { transport:'kereta lokal', market:'konbini', streetFood:'teh dingin kemasan', currency:'yen', school:'sekolah', alley:'jalan kecil', hometown:'kota asal', clinic:'klinik anak', vehicle:'sepeda keluarga' },
+    Nigeria:     { transport:'bus kota', market:'kios pinggir jalan', streetFood:'minuman dingin', currency:'naira', school:'sekolah', alley:'jalan tanah', hometown:'kota asal', clinic:'klinik anak', vehicle:'motor' },
+    Germany:     { transport:'tram', market:'toko kelontong', streetFood:'minuman dingin', currency:'euro', school:'sekolah', alley:'jalan kecil', hometown:'kota asal', clinic:'klinik anak', vehicle:'mobil keluarga' },
+    France:      { transport:'bus kota', market:'toko kelontong', streetFood:'minuman dingin', currency:'euro', school:'sekolah', alley:'jalan kecil', hometown:'kota asal', clinic:'klinik anak', vehicle:'mobil keluarga' },
+    Argentina:   { transport:'bus kota', market:'kios pinggir jalan', streetFood:'minuman dingin', currency:'peso', school:'sekolah', alley:'jalan kecil barrio', hometown:'kota asal', clinic:'klinik anak', vehicle:'motor' },
+    Morocco:     { transport:'bus kota', market:'souk kecil', streetFood:'jus jeruk', currency:'dirham', school:'sekolah', alley:'derb sempit', hometown:'kota asal', clinic:'klinik anak', vehicle:'motor' },
+    Iceland:     { transport:'bus kota', market:'toko kelontong', streetFood:'minuman dingin', currency:'krona', school:'sekolah', alley:'jalan kecil', hometown:'kota asal', clinic:'klinik anak', vehicle:'mobil keluarga' }
+  };
+  var GENERIC_CULTURE = { transport:'bus kota', market:'toko kecil', streetFood:'minuman dingin',
+    currency:'mata uang lokal', school:'sekolah', alley:'jalan kecil', hometown:'kota asal',
+    clinic:'klinik anak', vehicle:'kendaraan keluarga' };
+  function cultureContext(country) {
+    if (!country) return CULTURE_CONTEXTS.Indonesia;
+    if (CULTURE_CONTEXTS[country]) return CULTURE_CONTEXTS[country];
+    var keys = Object.keys(CULTURE_CONTEXTS);
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i].toLowerCase() === String(country).toLowerCase()) return CULTURE_CONTEXTS[keys[i]];
+    }
+    return GENERIC_CULTURE; /* unknown country: neutral, not Indonesia */
+  }
+  var ID_PROP_SWAPS = [
+    [/posyandu/gi, 'clinic'], [/warung/gi, 'market'], [/angkot/gi, 'transport'],
+    [/es teh/gi, 'streetFood'], [/kampung halaman/gi, 'hometown'],
+    [/antar-gang/gi, 'antar-alley'], [/anak gang/gi, 'anak alley'],
+    [/\bgang\b/gi, 'alley'], [/sampai magrib/gi, 'sampai matahari terbenam'],
+    [/Motor Ayah/g, 'Vehicle Ayah'], [/motornya/g, 'vehicle-nya'], [/\bmotor\b/gi, 'vehicle']
+  ];
   function renderText(text, ctx) {
     ctx = ctx || {};
-    return String(text || '').replace(/\{(\w+)\}/g, function (m, k) {
-      return ctx[k] != null ? ctx[k] : m;
+    var culture = cultureContext(ctx.country || ctx.culture);
+    var merged = {};
+    Object.keys(culture).forEach(function (k) { merged[k] = culture[k]; });
+    Object.keys(ctx).forEach(function (k) { merged[k] = ctx[k]; });
+    var out = String(text || '').replace(/\{(\w+)\}/g, function (m, k) {
+      return merged[k] != null ? merged[k] : m;
     });
+    var isIndonesia = !ctx.country && !ctx.culture
+      || /indonesia/i.test(ctx.country || ctx.culture || '');
+    if (!isIndonesia) {
+      ID_PROP_SWAPS.forEach(function (swap) {
+        var val = swap[1] === 'antar-alley' ? 'antar-' + culture.alley
+          : swap[1] === 'anak alley' ? 'anak ' + culture.alley
+          : swap[1] === 'Vehicle Ayah' ? culture.vehicle.charAt(0).toUpperCase() + culture.vehicle.slice(1) + ' Ayah'
+          : swap[1] === 'vehicle-nya' ? culture.vehicle + 'nya'
+          : culture[swap[1]] || swap[1];
+        out = out.replace(swap[0], val);
+      });
+    }
+    return out;
   }
   /* Apply a choice: stats clamped (uang may go negative = debt pressure),
      flag recorded, NPC memory updated. Returns a result summary. */
@@ -667,11 +865,30 @@
     state.turn = (state.turn || 0) + 1;
     if (e.npc === 'pasangan' && state.npcs && state.npcs.pasangan) state.npcs.pasangan.met = true;
     if (choice.flag && /pasangan|partner/i.test(choice.flag)) state.flags.ketemuPasangan = true;
+    /* Gains shrink as a stat nears its stage cap and stop at the cap;
+       losses stay full-strength. result.fx is the EFFECTIVE change so
+       the UI never promises +5 and delivers +0.4; fxRaw keeps the
+       authored value. Stage comes from the event (carryover events keep
+       their own stage cap) unless state.stage is ahead of it. */
+    var stageId = e.stage;
+    if (state.stage && STAGE_INDEX[state.stage] > STAGE_INDEX[stageId]) stageId = state.stage;
+    if (state.retired || state.status === 'retired') stageId = 'retired';
+    var effectiveFx = {};
     Object.keys(choice.fx).forEach(function (k) {
-      var cur = state.stats[k] == null ? 40 : state.stats[k];
-      state.stats[k] = k === 'uang'
-        ? clamp(cur + choice.fx[k], -50, 9999)
-        : clamp(cur + choice.fx[k], 0, 100);
+      var cur = state.stats[k] == null ? defaultStats()[k] : state.stats[k];
+      var raw = choice.fx[k];
+      if (k === 'uang') {
+        state.stats[k] = clamp(cur + raw, -50, 9999);
+        effectiveFx[k] = Math.round((state.stats[k] - cur) * 10) / 10;
+        return;
+      }
+      var cap = statCapFor(stageId, k);
+      var growth = PERF_KEYS.indexOf(k) !== -1 ? (STAGE_GROWTH[stageId] || 1) : 1;
+      var delta = raw > 0 ? raw * growth * diminishingFactor(cur, cap) : raw;
+      var next = clamp(cur + delta, 0, Math.max(cap, cur)); /* never pull a legacy save down */
+      if (raw > 0) next = Math.min(next, Math.max(cap, cur));
+      state.stats[k] = Math.round(next * 10) / 10;
+      effectiveFx[k] = Math.round((state.stats[k] - cur) * 10) / 10;
     });
     if (choice.flag) state.flags[choice.flag] = true;
     var npcDelta = 0;
@@ -680,8 +897,9 @@
                  (choice.fx.kepercayaan || 0);
       remember(state.npcs[e.npc], choice.flag || e.id, npcDelta);
     }
-    return { event: e, choice: choice, fx: choice.fx, flag: choice.flag,
-             reply: choice.reply, npc: e.npc, npcDelta: npcDelta,
+    return { event: e, choice: choice, fx: effectiveFx, fxRaw: choice.fx,
+             flag: choice.flag, reply: choice.reply, npc: e.npc,
+             npcDelta: npcDelta, stage: stageId,
              stats: state.stats, flags: state.flags };
   }
   function rumourTruthLabel(truth) {
@@ -781,6 +999,7 @@
     pendiam: ['', ' Itu saja.', ' Kamu paham maksudku.'],
     setia: ['', ' Aku selalu di pihakmu.', ' Apa pun hasilnya, kita hadapi bareng.']
   };
+  var DIALOGUE_CACHE = {}; /* lazy: combo tables built on first use */
   function ageBand(age) {
     if (age == null || age < 12) return 'anak';
     if (age < 20) return 'remaja';
@@ -795,17 +1014,22 @@
     var band = ageBand(context.age);
     var personality = (npc && npc.personality) || 'hangat';
     var tails = PERSONALITY_TAILS[personality] || PERSONALITY_TAILS.hangat;
-    var combos = [];
-    base.forEach(function (line) {
-      AGE_OPENERS[band].forEach(function (op) {
-        tails.forEach(function (tail) {
-          var text = (op && line.charAt(0) === line.charAt(0).toUpperCase() && op.trim().slice(-1) === ',')
-            ? op + line.charAt(0).toLowerCase() + line.slice(1) + tail
-            : op + line + tail;
-          combos.push(text);
+    var cacheKey = role + '|' + mood + '|' + band + '|' + personality;
+    var combos = DIALOGUE_CACHE[cacheKey];
+    if (!combos) {
+      combos = [];
+      base.forEach(function (line) {
+        AGE_OPENERS[band].forEach(function (op) {
+          tails.forEach(function (tail) {
+            var text = (op && line.charAt(0) === line.charAt(0).toUpperCase() && op.trim().slice(-1) === ',')
+              ? op + line.charAt(0).toLowerCase() + line.slice(1) + tail
+              : op + line + tail;
+            combos.push(text);
+          });
         });
       });
-    });
+      DIALOGUE_CACHE[cacheKey] = combos;
+    }
     var recent = (npc && npc.memory && npc.memory.recentLines) || [];
     var fresh = combos.filter(function (c) { return recent.indexOf(c) === -1; });
     var chosen = pick(rng, fresh.length ? fresh : combos);
@@ -851,12 +1075,21 @@
       family: ['Martin','Bernard','Dubois','Thomas','Robert','Richard','Petit','Durand','Leroy','Moreau'] },
     Argentina: { male: ['Mateo','Benjamín','Santiago','Thiago','Lautaro','Joaquín','Felipe','Valentino','Bautista','Dante'],
       female: ['Sofía','Valentina','Isabella','Catalina','Emma','Martina','Olivia','Delfina','Julia','Renata'],
-      family: ['González','Rodríguez','Gómez','Fernández','López','Martínez','Pérez','García','Sánchez','Romero'] }
+      family: ['González','Rodríguez','Gómez','Fernández','López','Martínez','Pérez','García','Sánchez','Romero'] },
+    Morocco: { male: ['Youssef','Omar','Adam','Rayan','Amine','Mehdi','Sofiane','Bilal','Hamza','Anas'],
+      female: ['Fatima','Maryam','Salma','Khadija','Yasmine','Imane','Sara','Nour','Hiba','Aya'],
+      family: ['Benali','El Amrani','Haddad','Benjelloun','El Fassi','Alaoui','Berrada','Tazi','Idrissi','Chraibi'] },
+    Iceland: { male: ['Jón','Sigurður','Guðmundur','Gunnar','Ólafur','Einar','Kristján','Magnús','Stefán','Jóhann'],
+      female: ['Anna','María','Sigríður','Guðrún','Kristín','Helga','Ingibjörg','Jóhanna','Þuríður','Elín'],
+      family: ['Jónsson','Sigurðsson','Guðmundsson','Gunnarsson','Ólafsson','Einarsdóttir','Jónsdóttir','Sigurðardóttir','Guðmundsdóttir','Gunnarsdóttir'] },
+    International: { male: ['Alex','Sam','Leo','Max','Noah','Adam','Lucas','Elias','Ryan','David'],
+      female: ['Anna','Mia','Emma','Sofia','Lena','Nora','Eva','Lina','Maya','Sara'],
+      family: ['Novak','Khan','Ali','Costa','Rossi','Kim','Park','Haddad','Silva','Meyer'] }
   };
   function ancestryName(input, rng) {
     input = input || {};
     rng = rng || Math.random;
-    var birth = NAME_POOLS[input.birthCountry] ? input.birthCountry : 'Indonesia';
+    var birth = NAME_POOLS[input.birthCountry] ? input.birthCountry : 'International';
     var father = NAME_POOLS[input.fatherOrigin] ? input.fatherOrigin : birth;
     var mother = NAME_POOLS[input.motherOrigin] ? input.motherOrigin : birth;
     var sex = input.sex === 'female' ? 'female' : 'male';
@@ -951,9 +1184,15 @@
     NPC_ROLES: NPC_ROLES, PERSONALITIES: PERSONALITIES,
     NAME_POOLS: NAME_POOLS,
     mulberry32: mulberry32, stageById: stageById, stageForAge: stageForAge,
+    stageForState: stageForState, stageLabel: stageLabel,
     unlocksForStage: unlocksForStage, isUnlocked: isUnlocked,
+    STAT_STAGE_CAPS: STAT_STAGE_CAPS, PERF_KEYS: PERF_KEYS,
+    statCapFor: statCapFor, diminishingFactor: diminishingFactor, STAGE_GROWTH: STAGE_GROWTH,
+    CULTURE_CONTEXTS: CULTURE_CONTEXTS, cultureContext: cultureContext,
     eventsForStage: eventsForStage, eventCounts: eventCounts,
-    pickEvent: pickEvent, applyChoice: applyChoice, defaultStats: defaultStats,
+    auditReachability: auditReachability, partnerMet: partnerMet,
+    pickEvent: pickEvent, pickEventForAge: pickEventForAge,
+    applyChoice: applyChoice, defaultStats: defaultStats,
     renderText: renderText, rumourTruthLabel: rumourTruthLabel,
     createNPCs: createNPCs, makeNPC: makeNPC, remember: remember,
     npcRemembers: npcRemembers, dialogue: dialogue, ageBand: ageBand,

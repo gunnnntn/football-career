@@ -25,7 +25,7 @@ db = db.replace(/\/\* FCDB V3 START[\s\S]*?\/\* FCDB V3 END \*\/\n?/, "");
 db = db.replace("const FCDB={", block + "const FCDB={");
 db = db.replace(
   "  eraForYear,wageForRating,feeEstimate,rollStarChildren,mulberry32};",
-  "  eraForYear,wageForRating,feeEstimate,rollStarChildren,mulberry32,\n  searchPlayers,searchClubs,playersByClub,nationalPool,counts:V3_COUNTS};"
+  "  eraForYear,wageForRating,feeEstimate,rollStarChildren,mulberry32,\n  searchPlayers,searchClubs,playersByClub,nationalPool,counts:V3_COUNTS,ageInYear,ratingInYear,playerStatusInYear,ageSnapshotPlayer,advanceSnapshot,regenIntake};"
 );
 db = db.replace("Football Career database (src/db.js) — tiered, offline, plain JS.",
   "Football Career database v3 (src/db.js) — 100+ countries, 800+ clubs, 10,000+ player records, offline plain JS.");
@@ -55,6 +55,11 @@ const lStartMarker = "<script>/* FC v2 life.js */\n(function(){\n";
 const lStart = html.indexOf(lStartMarker);
 const lEnd = html.indexOf(endMarker, lStart);
 if (lStart >= 0 && lEnd >= 0) html = html.slice(0, lStart + lStartMarker.length) + life + html.slice(lEnd);
+const uiCss = fs.readFileSync(path.join(root, "src/ui.css"), "utf8");
+const uMarker = "/* FC v2 ui.css */\n";
+const uStart = html.indexOf(uMarker);
+const uEnd = html.indexOf("</style>", uStart);
+if (uStart >= 0 && uEnd >= 0) html = html.slice(0, uStart + uMarker.length) + uiCss.trimEnd() + "\n" + html.slice(uEnd);
 fs.writeFileSync(path.join(root, "index.html"), html);
 console.log(`catalog: ${countries.length} countries, ${leagues.length} leagues, ${clubs.length} clubs injected`);
 console.log(`src/db.js ${(db.length/1024).toFixed(0)} KB, index.html ${(html.length/1024).toFixed(0)} KB`);
