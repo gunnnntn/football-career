@@ -369,7 +369,10 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
 .dotbigscore span{color:var(--accent,#ffd23f);font-weight:900;font-size:14px}
 .dotmeta{color:var(--muted);font-size:12px;margin:2px 0 8px;overflow-wrap:anywhere}
 .dotpitchbox{position:relative}
-.dotevent{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:rgba(5,18,11,.72);border:1px solid rgba(255,210,63,.75);color:#fff;border-radius:12px;padding:5px 12px;font-size:13px;pointer-events:none;max-width:82%;text-align:center;line-height:1.3;z-index:3}
+/* Toast peristiwa: strip tetap DI ATAS lapangan (ruang dipesan, tidak
+   melompat, tidak menutup dot di kotak penalti). */
+.dotevent{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;min-height:36px;margin:0 0 6px;background:rgba(5,18,11,.72);border:1px solid rgba(255,210,63,.75);color:#fff;border-radius:12px;padding:5px 12px;font-size:13px;pointer-events:none;text-align:center;line-height:1.3}
+.dotevent.hidden{display:flex!important;visibility:hidden}
 .dotreplay{position:absolute;bottom:10px;right:10px;background:#ffd23f;color:#201600;font-weight:900;border-radius:8px;padding:5px 10px;pointer-events:none;z-index:3}
 .dotwalkout{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(4,16,10,.9);border-radius:16px;pointer-events:none;animation:dotwalk 2.6s ease forwards;text-align:center;padding:16px}
 .dotwalkrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;font-size:19px}
@@ -7824,8 +7827,8 @@ function startDotMatch(nxt,exhibition){
     +' · '+esc(weather)+' · '+esc(referee)+' · Pelatih: '+esc(KEYMATCH.teams.blue.coach.label)+' vs '+esc(KEYMATCH.teams.red.coach.label)+'</p>'
      +'<div class="dotpitchbox"><div class="dotwalkout" id="dotWalkout"><div class="dotwalkrow">'+crest(clubInfo(homeName,'#2f7bff'))
     +'<b>'+esc(homeName)+'</b><span>VS</span><b>'+esc(awayName)+'</b>'+crest(clubInfo(awayName,'#e63946'))+'</div>'
-    +'<small>'+esc(stadium)+' · '+esc(weather)+' · '+esc(referee)+'</small></div><canvas id="keyPitch" role="img" aria-label="Lapangan taktik DOT, dot bernomor warna klub dengan nama pemain" width="'+(land?880:540)+'" height="'+(land?600:768)+'"></canvas>'
-    +'<div class="dotevent hidden" id="dotEvent" aria-live="polite"></div>'
+    +'<small>'+esc(stadium)+' · '+esc(weather)+' · '+esc(referee)+'</small></div>'
+    +'<div class="dotevent hidden" id="dotEvent" aria-live="polite"></div><canvas id="keyPitch" role="img" aria-label="Lapangan taktik DOT, dot bernomor warna klub dengan nama pemain" width="'+(land?880:540)+'" height="'+(land?600:768)+'"></canvas>'
     +'<div class="dotreplay hidden" id="dotReplayBadge">▶ REPLAY</div></div>'
     +'<div id="keyDecision"></div>'
     +'<div class="dotcontrols">'
@@ -7953,11 +7956,11 @@ function advanceReplay(){
     if(KEYMATCH&&KEYMATCH.finished)finishDotMatch();
   }
 }
-const DOT_EVENT_LABEL={'goal':'⚽ GOL','penalty-goal':'⚽ GOL PENALTI','yellow-card':'🟨 Kartu kuning',
-  'red-card':'🟥 Kartu merah','substitution':'🔁 Substitusi','halftime':'⏸ Turun minum',
-  'fulltime':'🏁 Peluit panjang','offside':'🚩 Offside','penalty-awarded':'🎯 Penalti',
-  'counter':'⚡ Serangan balik','third-man':'🔺 Third-man','save':'🧤 Penyelamatan',
-  'corner':'⛳ Sepak pojok','foul':'⚠️ Pelanggaran','setpiece':'🎯 Bola mati'};
+const DOT_EVENT_LABEL={'goal':'GOL','penalty-goal':'GOL PENALTI','yellow-card':'Kartu kuning',
+  'red-card':'Kartu merah','substitution':'Substitusi','halftime':'Turun minum',
+  'fulltime':'Peluit panjang','offside':'Offside','penalty-awarded':'Penalti',
+  'counter':'Serangan balik','third-man':'Third-man','save':'Penyelamatan',
+  'corner':'Sepak pojok','foul':'Pelanggaran','setpiece':'Bola mati'};
 function showEventCard(ev){
   const box=$('dotEvent');if(!box)return;
   const teamName=ev.team?KEYMATCH.teams[ev.team].name:'';
@@ -8328,14 +8331,49 @@ function tacticalGroups(placed){
   }
   return {poss,defT,phase,pressPhase,attack,defence};
 }
-function drawGroupLabel(x,pts,text,fg,bg,below){
-  if(!pts.length)return;
-  let cx=pts.reduce((s,p)=>s+p.px,0)/pts.length;
-  const cy=clamp(below?Math.max(...pts.map(p=>p.py))+46:Math.min(...pts.map(p=>p.py))-50,42,x.canvas.height-42);
-  x.font='bold 12px Arial';const tw=x.measureText(text).width+16;
-  cx=clamp(cx,tw/2+6,x.canvas.width-tw/2-6);
-  x.fillStyle=bg;x.beginPath();x.roundRect(cx-tw/2,cy-11,tw,20,10);x.fill();
-  x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(text,cx,cy);
+/* Label grup anti-tabrakan: coba banyak posisi di sekitar grup (atas/bawah/
+   kiri/kanan, makin jauh), pilih yang paling sedikit menimpa dot pemain,
+   label nama, dan label grup lain. Di kotak penalti yang rapat label
+   bergeser keluar kerumunan + garis penunjuk ke grupnya, bukan menimpa dot. */
+function drawGroupLabel(x,pts,text,fg,bg,below,obstacles){
+  if(!pts.length)return null;
+  const W=x.canvas.width,H=x.canvas.height;
+  x.font='bold 16px Arial';const tw=x.measureText(text).width+20,th=26;
+  const gx=pts.reduce((s,p)=>s+p.px,0)/pts.length;
+  const gy=pts.reduce((s,p)=>s+p.py,0)/pts.length;
+  const minY=Math.min(...pts.map(p=>p.py)),maxY=Math.max(...pts.map(p=>p.py));
+  const dots=(obstacles&&obstacles.dots)||[];
+  const rects=(obstacles&&obstacles.rects)||[];
+  const candX=[gx,gx-120,gx+120,gx-200,gx+200];
+  const candY=[minY-34,maxY+34,minY-66,maxY+66,minY-98,maxY+98,gy];
+  let best=null;
+  for(const rawY of candY)for(const rawX of candX){
+    const cx=clamp(rawX,tw/2+4,W-tw/2-4),cy=clamp(rawY,th/2+4,H-th/2-4);
+    let score=Math.hypot(cx-gx,cy-gy)*0.35;
+    if(below&&cy<gy)score+=90; if(!below&&cy>gy)score+=90;
+    for(const d of dots){
+      const ox=tw/2+16-Math.abs(cx-d.px),oy=th/2+16-Math.abs(cy-d.py);
+      if(ox>0&&oy>0)score+=ox*oy*3;
+    }
+    for(const r of rects){
+      const ox=(tw+r.w)/2-Math.abs(cx-(r.x+r.w/2));
+      const oy=(th+r.h)/2-Math.abs(cy-(r.y+r.h/2));
+      if(ox>0&&oy>0)score+=ox*oy*2.5;
+    }
+    if(!best||score<best.score)best={cx,cy,score};
+  }
+  const {cx,cy}=best;
+  // garis penunjuk bila label terpaksa jauh dari grupnya
+  let near=pts[0],nd=1e9;
+  for(const p of pts){const dd=Math.hypot(p.px-cx,p.py-cy);if(dd<nd){nd=dd;near=p;}}
+  if(nd>58){
+    x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=1.6;x.setLineDash([4,4]);
+    x.beginPath();x.moveTo(cx,cy);x.lineTo(near.px,near.py);x.stroke();x.setLineDash([]);
+  }
+  x.fillStyle=bg;x.beginPath();x.roundRect(cx-tw/2,cy-th/2,tw,th,13);x.fill();
+  x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1.2;x.stroke();
+  x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(text,cx,cy+1);
+  return {x:cx-tw/2,y:cy-th/2,w:tw,h:th};
 }
 function drawTacticalLines(x,placed,ms,replayFrame){
   if(ms.lineMode==='off'||replayFrame||!KEYMATCH)return;
@@ -8547,6 +8585,7 @@ function drawKeyMatch(){
   for(let i=0;i<5;i++){const a=i/5*Math.PI*2+0.5;
     x.beginPath();x.arc(bs.x+Math.cos(a)*6.6,bs.y+Math.sin(a)*6.6,1.7,0,7);x.fill();}
   // labels with pixel-space collision solving (no close/overlapping names)
+  SEASON_UI._nameRects=[];
   if(ms.showLabels){
     x.font='bold 13.5px Arial';x.textBaseline='middle';
     const carrier=placed.find(d=>d.hasBall);
@@ -8570,11 +8609,17 @@ function drawKeyMatch(){
       labels.forEach(l=>{placed.forEach(d=>{if(d===l.d)return;
         const dx=l.lx-d.px,dy=l.ly-d.py;
         if(Math.abs(dx)<l.w/2+R*0.7&&Math.abs(dy)<R+9){
-          l.ly+=dy>=0?7:-7;moved=true;}});});
+          // di tepi lapangan ly mentok clamp: geser menyamping, jangan
+          // tetap menimpa dot di kotak penalti
+          if(l.ly<=pad+14||l.ly>=H-pad-14)l.lx+=dx>=0?9:-9;
+          else l.ly+=dy>=0?7:-7;
+          moved=true;}});});
       labels.forEach(l=>{l.lx=clamp(l.lx,pad+l.w/2,W-pad-l.w/2);
         l.ly=clamp(l.ly,pad+12,H-pad-12);});
       if(!moved)break;
     }
+    // rect label nama jadi rintangan untuk label grup (digambar sesudahnya)
+    SEASON_UI._nameRects=labels.map(l=>({x:l.lx-l.w/2,y:l.ly-10,w:l.w,h:20}));
     labels.forEach(l=>{
       if(Math.abs(l.ly-(l.d.py-R-15))>16||Math.abs(l.lx-l.d.px)>22){
         x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=1.2;
@@ -8595,14 +8640,14 @@ function drawKeyMatch(){
     });
   }
   if(SEASON_UI.pendingGroupLabels&&!replayFrame){
-    SEASON_UI.pendingGroupLabels.forEach(g=>drawGroupLabel(x,g.pts,g.text,g.fg,g.bg,g.below));
+    const placedRects=[];
+    SEASON_UI.pendingGroupLabels.forEach(g=>{
+      const r=drawGroupLabel(x,g.pts,g.text,g.fg,g.bg,g.below,
+        {dots:placed,rects:(SEASON_UI._nameRects||[]).concat(placedRects)});
+      if(r)placedRects.push(r);});
     SEASON_UI.pendingGroupLabels=null;}
-  // walkout fade handled by CSS; replay minute badge
-  if(replayFrame){
-    x.fillStyle='rgba(5,18,11,.72)';x.beginPath();x.roundRect(pad+8,pad+8,168,34,9);x.fill();
-    x.fillStyle='#ffd23f';x.font='bold 16px Arial';x.textAlign='left';x.textBaseline='middle';
-    x.fillText('↺ REPLAY '+Math.floor(replayFrame.minute)+'\'  '+replayFrame.score.blue+'–'+replayFrame.score.red,pad+18,pad+26);
-  }
+  // Badge REPLAY cukup satu (HTML .dotreplay); badge canvas lama duplikat
+  // dan tertutup toast, sudah dihapus.
 }
 function clearKeyDecisionBox(){
   const box=$('keyDecision');if(!box)return;
