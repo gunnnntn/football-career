@@ -7396,9 +7396,9 @@ function startDotMatch(nxt,exhibition){
   const oppQ=exhibition?72:dotQuality(nxt.opponentStrength);
   const seed=exhibition?(Date.now()%100000)
     :(PRO.seasonYear*1000+nxt.round*37+(PRO.player.age*131))%100000;
-  const myInfo=clubInfo(myName,'#2f7bff');let oppInfo=clubInfo(oppName,'#e63946');
-  if(colorDist(myInfo.primary,oppInfo.primary)<95){ // kit clash: away colours
-    oppInfo={...oppInfo,primary:colorDist(myInfo.primary,oppInfo.secondary)>95?oppInfo.secondary:'#e63946',stripes:false};}
+  // DOT bersih: biru solid = timmu, merah solid = lawan. Tanpa corak jersey/warna klub.
+  const myInfo={...clubInfo(myName,'#2563eb'),primary:'#2563eb',secondary:'#2563eb',stripes:false};
+  const oppInfo={...clubInfo(oppName,'#dc2626'),primary:'#dc2626',secondary:'#dc2626',stripes:false};
   const homeInfo=clubInfo(homeName,'#2f7bff');
   const weather=pickByHash(['Cerah 24°C','Berawan 21°C','Hujan ringan 19°C','Malam sejuk 18°C','Angin kencang 22°C','Panas lembap 29°C'],seed+'w');
   const referee=pickByHash(['Wasit: A. Prasetyo','Wasit: D. Hartawan','Wasit: R. Saputra','Wasit: M. Ilham','Wasit: F. Nugraha','Wasit: B. Wijaya'],seed+'r');
@@ -7894,7 +7894,7 @@ function drawTacticalLines(x,placed,ms,replayFrame){
   const poss=KEYMATCH.possessionTeam,defT=poss==='blue'?'red':'blue';
   const phase=KEYMATCH.phase;
   const pressPhase=['press','transition','counter'].includes(phase);
-  const COL={blue:'rgba(110,180,255,',red:'rgba(255,140,120,'};
+  const COL={blue:'rgba(110,180,255,',red:'rgba(255,105,105,'};
   const pulse=0.82+Math.sin(Date.now()/650)*0.18;
   const unitLine=(team,unit,alpha,width)=>{
     const pts=placed.filter(d=>d.team===team&&dotUnit(d.role)===unit)
@@ -7973,7 +7973,7 @@ function tacticExplanationHtml(rs){
     :'Timmu bertahan blok '+esc(rs.shape.blue.block)+', jarak antar lini '+rs.shape.blue.lineGap+'. Bentuk: <b>'+esc(myShapes.join(' · ')||K.teams.blue.formation)+'</b>. Garis biru = lini belakang & tengahmu.';
   const opLine=!mine
     ?'Lawan pegang bola: '+phaseTxt+'. Bentuk terdeteksi: <b>'+esc(opShapes.join(' · ')||K.teams.red.formation)+'</b>.'
-    :'Lawan bertahan blok '+esc(rs.shape.red.block)+', jarak antar lini '+rs.shape.red.lineGap+'. Bentuk: <b>'+esc(opShapes.join(' · ')||K.teams.red.formation)+'</b>. Garis merah muda = lini belakang & tengah lawan.';
+    :'Lawan bertahan blok '+esc(rs.shape.red.block)+', jarak antar lini '+rs.shape.red.lineGap+'. Bentuk: <b>'+esc(opShapes.join(' · ')||K.teams.red.formation)+'</b>. Garis merah = lini belakang & tengah lawan.';
   const press=K.pressTrigger?' Pemicu pressing: <b>'+esc(K.pressTrigger)+'</b> — garis oranye = pemain yang menekan pembawa bola.':'';
   const modeTxt=ms.lineMode==='off'?'Garis taktik mati (pengaturan).'
     :ms.lineMode==='always'?'Garis taktik selalu tampil.'
@@ -8089,7 +8089,6 @@ function drawKeyMatch(){
     x.fillStyle='rgba(255,255,255,'+(i/SEASON_UI.ballTrail.length*0.35)+')';
     x.beginPath();x.arc(t.x,t.y,3+i*0.25,0,7);x.fill();});
   placed.forEach(d=>{
-    const info=d.team==='blue'?SEASON_UI.myInfo:SEASON_UI.oppInfo;
     // shadow
     x.fillStyle='rgba(0,0,0,.32)';
     x.beginPath();x.ellipse(d.px+3,d.py+R*0.82,R*0.92,R*0.34,0,0,7);x.fill();
@@ -8100,17 +8099,10 @@ function drawKeyMatch(){
     if(d.pressing){x.fillStyle='#ffdf6b';
       x.beginPath();x.moveTo(d.px,d.py-R-11);x.lineTo(d.px-6,d.py-R-20);x.lineTo(d.px+6,d.py-R-20);
       x.closePath();x.fill();}
-    // body: club colour, stripes clipped if patterned
-    x.save();x.beginPath();x.arc(d.px,d.py,R,0,7);x.clip();
-    x.fillStyle=d.isUser?'#ffd23f':info.primary;x.fillRect(d.px-R,d.py-R,R*2,R*2);
-    if(!d.isUser&&info.stripes){x.fillStyle=info.secondary;
-      for(let sx=-R+3;sx<R;sx+=13)x.fillRect(d.px+sx,d.py-R,4,R*2);}
-    const grad=x.createRadialGradient(d.px-R*0.4,d.py-R*0.45,2,d.px,d.py,R*1.25);
-    grad.addColorStop(0,'rgba(255,255,255,.34)');grad.addColorStop(0.55,'rgba(255,255,255,0)');
-    grad.addColorStop(1,'rgba(0,0,0,.28)');
-    x.fillStyle=grad;x.fillRect(d.px-R,d.py-R,R*2,R*2);
-    x.restore();
-    x.strokeStyle=d.isUser?'#fff3b0':'rgba(255,255,255,.92)';x.lineWidth=d.isUser?3.5:2.5;
+    // body: solid bersih — biru timmu, merah lawan, tanpa corak jersey
+    x.fillStyle=d.team==='blue'?'#2563eb':'#dc2626';
+    x.beginPath();x.arc(d.px,d.py,R,0,7);x.fill();
+    x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=2.5;
     x.beginPath();x.arc(d.px,d.py,R,0,7);x.stroke();
     if(d.isUser){x.strokeStyle='#ffd23f';x.lineWidth=3;
       x.beginPath();x.arc(d.px,d.py,R+6,0,7);x.stroke();}
@@ -8118,13 +8110,9 @@ function drawKeyMatch(){
     if(d.stamina!=null){x.strokeStyle=d.stamina>55?'rgba(80,230,140,.9)':'rgba(255,170,60,.95)';
       x.lineWidth=3;x.beginPath();
       x.arc(d.px,d.py,R+2.5,-Math.PI/2,-Math.PI/2+Math.PI*2*d.stamina/100);x.stroke();}
-    // number
-    x.fillStyle=d.isUser?'#201600':textOn(info.primary);
-    if(!d.isUser&&info.stripes&&textOn(info.secondary)!==textOn(info.primary))
-      x.fillStyle='rgba(10,16,24,.92)';
+    // number: putih polos di atas biru/merah solid
+    x.fillStyle='#ffffff';
     x.font='bold 15px Arial';x.textAlign='center';x.textBaseline='middle';
-    if(!d.isUser&&info.stripes){x.fillStyle='rgba(255,255,255,.88)';
-      x.beginPath();x.arc(d.px,d.py,10.5,0,7);x.fill();x.fillStyle='#16202e';}
     x.fillText(d.number,d.px,d.py+1);
     if(d.yellow){x.fillStyle='#ffd23f';x.strokeStyle='rgba(0,0,0,.5)';x.lineWidth=1;
       x.fillRect(d.px+R-4,d.py-R-3,8,11);x.strokeRect(d.px+R-4,d.py-R-3,8,11);}
