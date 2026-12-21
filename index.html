@@ -7888,74 +7888,85 @@ function segBlocked(a,b,opps){
     const dx=o.rawX-(a.rawX+vx*t),dy=o.rawY-(a.rawY+vy*t);
     return dx*dx+dy*dy<16;});
 }
-function drawTacticalLines(x,placed,ms,replayFrame){
-  if(ms.lineMode==='off'||replayFrame||!KEYMATCH)return;
-  const always=ms.lineMode==='always';
+/* Gun rule: NEVER line everything. One group per team at a time.
+   Attacking team: ball carrier + likely receivers only (so when the ball
+   moves bek -> mid/penyerang, the lines follow that exact group).
+   Defending team: ONE line only — antar bek, OR antar mid, OR antar
+   striker — whichever line is facing the ball, or the pressing group.
+   Each group is labelled with how many people are running the tactic. */
+function tacticalGroups(placed){
   const poss=KEYMATCH.possessionTeam,defT=poss==='blue'?'red':'blue';
   const phase=KEYMATCH.phase;
   const pressPhase=['press','transition','counter'].includes(phase);
+  const carrier=placed.find(d=>d.hasBall)
+    ||placed.filter(d=>d.team===poss).sort((a,b)=>
+      ((a.rawX-KEYMATCH.ball.x)**2+(a.rawY-KEYMATCH.ball.y)**2)
+      -((b.rawX-KEYMATCH.ball.x)**2+(b.rawY-KEYMATCH.ball.y)**2))[0];
+  const opps=placed.filter(d=>d.team===defT);
+  const unitRank={GK:0,DEF:1,MID:2,FWD:3};
+  const cUnit=dotUnit(carrier.role);
+  // likely receivers: open lane, close, and progressing to the next line
+  const receivers=placed.filter(d=>d.team===poss&&d.id!==carrier.id&&dotUnit(d.role)!=='GK')
+    .map(d=>{
+      const dist=Math.hypot(d.rawX-carrier.rawX,d.rawY-carrier.rawY);
+      const open=!segBlocked(carrier,d,opps);
+      const prog=dotProg(d)-dotProg(carrier);
+      const nextLine=unitRank[dotUnit(d.role)]>unitRank[cUnit]?14:0;
+      const score=(open?30:0)+nextLine+Math.max(-8,Math.min(16,prog*0.7))-dist*0.85;
+      return {d,open,score};
+    }).sort((a,b)=>b.score-a.score).slice(0,2);
+  const atkLabel={'build-up':'BUILD-UP','block':'SERANG BLOK','press':'LEPAS PRESSING',
+    'transition':'TRANSISI','counter':'SERANGAN BALIK','setpiece':'BOLA MATI'}[phase]||'MENYERANG';
+  const attack={team:poss,carrier,receivers,pts:[carrier].concat(receivers.map(r=>r.d)),
+    label:atkLabel};
+  // defending group: pressing group, else the single line facing the ball
+  const ballP=poss==='red'?KEYMATCH.ball.x:100-KEYMATCH.ball.x;
+  const pressers=opps.filter(d=>d.pressing).slice(0,3);
+  let defence;
+  if(pressPhase&&pressers.length>=2){
+    defence={team:defT,pts:pressers,pressing:true,
+      label:'PRESSING '+pressers.length+' ORANG'};
+  }else{
+    const unit=ballP<38?'FWD':ballP<68?'MID':'DEF';
+    const pts=opps.filter(d=>dotUnit(d.role)===unit).sort((a,b)=>a.rawY-b.rawY);
+    const unitName={DEF:'BEK',MID:'GELANDANG',FWD:'PENYERANG'}[unit];
+    const blockName=unit==='DEF'?'BLOK RENDAH':unit==='MID'?'BLOK TENGAH':'PRESSING DEPAN';
+    defence={team:defT,pts,unit,pressing:false,
+      label:pts.length+' '+unitName+' • '+blockName};
+  }
+  return {poss,defT,phase,pressPhase,attack,defence};
+}
+function drawGroupLabel(x,pts,text,fg,bg,below){
+  if(!pts.length)return;
+  const cx=pts.reduce((s,p)=>s+p.px,0)/pts.length;
+  const cy=below?Math.max(...pts.map(p=>p.py))+30:Math.min(...pts.map(p=>p.py))-34;
+  x.font='bold 10px Arial';const tw=x.measureText(text).width+14;
+  x.fillStyle=bg;x.beginPath();x.roundRect(cx-tw/2,cy-10,tw,18,9);x.fill();
+  x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(text,cx,cy);
+}
+function drawTacticalLines(x,placed,ms,replayFrame){
+  if(ms.lineMode==='off'||replayFrame||!KEYMATCH)return;
+  const G=tacticalGroups(placed);
   const COL={blue:'rgba(110,180,255,',red:'rgba(255,105,105,'};
-  const pulse=0.82+Math.sin(Date.now()/650)*0.18;
-  const unitLine=(team,unit,alpha,width)=>{
-    const pts=placed.filter(d=>d.team===team&&dotUnit(d.role)===unit)
-      .sort((a,b)=>a.rawY-b.rawY);
-    for(let i=0;i<pts.length-1;i++)
-      drawSeg(x,pts[i],pts[i+1],COL[team]+(alpha*pulse)+')',width||2.6);
-  };
-  // team shape polygon (always mode, or possession team in auto build-up)
-  ['blue','red'].forEach(team=>{
-    if(always||(!pressPhase&&team===poss)){
-      const hull=convexHull(placed.filter(d=>d.team===team&&dotUnit(d.role)!=='GK'));
-      drawPoly(x,hull,COL[team]+'0.20)','rgba(255,255,255,0.025)',1.6,[5,7]);
-    }
+  const pulse=0.85+Math.sin(Date.now()/650)*0.15;
+  // DEFENDING team: one line only (antar bek / antar mid / antar striker),
+  // or the pressing group linked to the carrier. Nothing else.
+  const def=G.defence;
+  for(let i=0;i<def.pts.length-1;i++)
+    drawSeg(x,def.pts[i],def.pts[i+1],COL[def.team]+(0.85*pulse)+')',3);
+  if(def.pressing)
+    def.pts.forEach(p=>drawSeg(x,p,G.attack.carrier,'rgba(255,150,60,'+(0.8*pulse)+')',2.4,[3,5]));
+  drawGroupLabel(x,def.pts,def.label,'#fff','rgba(10,20,40,.78)',true);
+  // ATTACKING team: carrier + likely receivers only. Lines follow the ball:
+  // bek pegang bola -> garis ke mid/penyerang calon penerima, dst.
+  const atk=G.attack;
+  atk.receivers.forEach(r=>{
+    drawSeg(x,atk.carrier,r.d,r.open?'rgba(255,225,120,'+(0.9*pulse)+')':'rgba(255,255,255,0.18)',
+      r.open?3:1.6,[7,6]);
   });
-  // defensive + midfield lines of the defending team; both teams if always
-  unitLine(defT,'DEF',0.9,3.2);
-  unitLine(defT,'MID',0.65,2.6);
-  if(always){unitLine(poss,'DEF',0.45,2.4);unitLine(poss,'MID',0.4,2.2);
-    unitLine(poss,'FWD',0.35,2.2);unitLine(defT,'FWD',0.3,2.2);}
-  // detected shapes: focus shape highlighted gold, next ones soft
-  const shapes=detectShapes(placed,poss).concat(detectShapes(placed,defT))
-    .sort((a,b)=>b.prio-a.prio);
-  const shown=always?shapes.slice(0,3):shapes.slice(0,2);
-  shown.forEach((sh,i)=>{
-    const focus=i===0;
-    drawPoly(x,sh.pts,focus?'rgba(255,210,63,'+(0.9*pulse)+')':COL[sh.team]+'0.45)',
-      focus?'rgba(255,210,63,0.07)':null,focus?3.2:2.2,focus?[]:[6,5]);
-    if(focus){
-      const cx=sh.pts.reduce((s,p)=>s+p.px,0)/sh.pts.length;
-      const cy=sh.pts.reduce((s,p)=>s+p.py,0)/sh.pts.length;
-      const label=sh.label.toUpperCase();
-      x.font='bold 11px Arial';const tw=x.measureText(label).width+14;
-      x.fillStyle=focus?'rgba(60,44,0,.82)':'rgba(5,24,14,.72)';
-      x.beginPath();x.roundRect(cx-tw/2,cy-38,tw,20,9);x.fill();
-      x.fillStyle=focus?'#ffe27a':'rgba(255,255,255,.9)';
-      x.textAlign='center';x.textBaseline='middle';x.fillText(label,cx,cy-27);
-    }
-  });
-  // passing lanes from carrier to nearest teammates (open = gold, blocked = faint)
-  const carrier=placed.find(d=>d.hasBall);
-  if(carrier&&(!pressPhase||always)){
-    const mates=placed.filter(d=>d.team===poss&&d.id!==carrier.id)
-      .sort((a,b)=>((a.rawX-carrier.rawX)**2+(a.rawY-carrier.rawY)**2)
-                  -((b.rawX-carrier.rawX)**2+(b.rawY-carrier.rawY)**2))
-      .slice(0,always?4:3);
-    const opps=placed.filter(d=>d.team===defT);
-    mates.forEach(m=>{
-      const open=!segBlocked(carrier,m,opps);
-      drawSeg(x,carrier,m,open?'rgba(255,225,120,'+(0.75*pulse)+')':'rgba(255,255,255,0.16)',
-        open?2.6:1.6,[7,6]);
-    });
-    // spacing triangle carrier + two nearest
-    if(mates.length>=2)
-      drawPoly(x,[carrier,mates[0],mates[1]],'rgba(140,255,190,0.4)',
-        'rgba(140,255,190,0.045)',1.8,[4,5]);
-  }
-  // pressing links pressers -> carrier
-  if(carrier&&(pressPhase||always)){
-    placed.filter(d=>d.pressing).forEach(p=>
-      drawSeg(x,p,carrier,'rgba(255,150,60,'+(0.85*pulse)+')',2.8,[3,5]));
-  }
+  if(atk.receivers.length>=2)
+    drawSeg(x,atk.receivers[0].d,atk.receivers[1].d,'rgba(140,255,190,0.45)',1.8,[4,5]);
+  drawGroupLabel(x,atk.pts,atk.pts.length+' ORANG • '+atk.label,'#ffe27a','rgba(60,44,0,.82)');
 }
 function tacticExplanationHtml(rs){
   if(!KEYMATCH||!SEASON_UI)return '';
@@ -7968,16 +7979,17 @@ function tacticExplanationHtml(rs){
   const phaseTxt={'build-up':'membangun serangan dari belakang','block':'menyerang blok pertahanan lawan',
     'press':'ditekan pressing lawan','transition':'transisi cepat','counter':'serangan balik',
     'setpiece':'bola mati'}[K.phase]||rs.phaseLabel;
-  const myLine=mine
-    ?'Timmu pegang bola: '+phaseTxt+'. Bentuk terdeteksi: <b>'+esc(myShapes.join(' · ')||K.teams.blue.formation)+'</b>. Jalur emas = opsi umpan terbuka, segitiga hijau = jarak dukungan.'
-    :'Timmu bertahan blok '+esc(rs.shape.blue.block)+', jarak antar lini '+rs.shape.blue.lineGap+'. Bentuk: <b>'+esc(myShapes.join(' · ')||K.teams.blue.formation)+'</b>. Garis biru = lini belakang & tengahmu.';
-  const opLine=!mine
-    ?'Lawan pegang bola: '+phaseTxt+'. Bentuk terdeteksi: <b>'+esc(opShapes.join(' · ')||K.teams.red.formation)+'</b>.'
-    :'Lawan bertahan blok '+esc(rs.shape.red.block)+', jarak antar lini '+rs.shape.red.lineGap+'. Bentuk: <b>'+esc(opShapes.join(' · ')||K.teams.red.formation)+'</b>. Garis merah = lini belakang & tengah lawan.';
+  const TG=tacticalGroups(rsDots);
+  const atkNames=TG.attack.pts.map(d=>esc(d.name||d.role)).join(' → ');
+  const defNames=TG.defence.pts.map(d=>esc(d.name||d.role)).join(', ');
+  const atkLine=(mine?'Timmu':'Lawan')+' menyerang ('+phaseTxt+'): <b>'+TG.attack.pts.length+' orang</b> jalanin taktik — '+atkNames+'. Garis emas = calon penerima umpan dari pembawa bola.';
+  const defLine=(mine?'Lawan':'Timmu')+' bertahan: <b>'+esc(TG.defence.label.toLowerCase())+'</b> ('+defNames+'). Hanya grup itu yang digaris, bukan semua pemain.';
+  const myLine=mine?atkLine:defLine;
+  const opLine=mine?defLine:atkLine;
   const press=K.pressTrigger?' Pemicu pressing: <b>'+esc(K.pressTrigger)+'</b> — garis oranye = pemain yang menekan pembawa bola.':'';
   const modeTxt=ms.lineMode==='off'?'Garis taktik mati (pengaturan).'
-    :ms.lineMode==='always'?'Garis taktik selalu tampil.'
-    :'Garis taktik otomatis: muncul sesuai situasi, bentuk terpenting disorot emas.';
+    :ms.lineMode==='always'?'Garis taktik selalu tampil: satu grup per tim saja.'
+    :'Garis taktik otomatis: satu grup per tim, mengikuti bola & lini yang menghadapi bola.';
   return '<small><b>'+esc(K.teams.blue.name)+'</b> '+esc(K.teams.blue.formation)+' · '+esc(K.teams.blue.coach.label)
     +' vs <b>'+esc(K.teams.red.name)+'</b> '+esc(K.teams.red.formation)+' · '+esc(K.teams.red.coach.label)+'<br>'
     +myLine+'<br>'+opLine+press+'<br>'+modeTxt+'</small>';
