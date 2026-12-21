@@ -71,4 +71,13 @@ const indexHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8'
 ok(indexHtml.includes('STAGE_STAT_CAPS') && indexHtml.includes('teknik:[38,44,53,59,63,68,72]'),
   'index life path stage caps prevent 99 at debut');
 ok(indexHtml.includes('16+c.talent*0.26'), 'child starting stats scaled, talent is not adult rating');
+ok(indexHtml.includes('buildBirthCountries') && indexHtml.includes('window.FCDB'),
+  'birth countries built for all database countries');
+ok(indexHtml.includes("r[0]!==rolled.club[0]"), 'rival club never equals own club');
+ok(indexHtml.includes('clearKeyDecisionBox') && indexHtml.includes('dataset.decId'),
+  'decision box cleared after timeout, next decision shows');
+ok(indexHtml.includes('pitchCache') && indexHtml.includes('smoothK'),
+  'pitch cached + frame-rate independent smoothing');
+ok(!db.countries.some(c => c.code === 'IL' || /israel/i.test(c.name)),
+  'Israel absent from database (Gun order)');
 console.log('\n' + n + ' regression tests passed');

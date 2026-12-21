@@ -333,6 +333,8 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
 .v2grid b{display:block;font-size:20px}.v2grid small{color:var(--muted)}
 .v2table{width:100%;border-collapse:collapse;font-size:13px}
 .v2table td,.v2table th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}
+.v2table td:last-child{white-space:nowrap;font-weight:800;text-align:right}
+@media (max-width:480px){.v2table{font-size:12px}.v2table td:nth-child(2){display:none}}
 .setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr));gap:10px;margin:10px 0}
 .setgrid label{font-size:13px;color:var(--muted);min-width:0}
 .setgrid select{width:100%;min-height:48px;padding:10px;margin-top:4px;border-radius:10px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);font:inherit}
@@ -358,7 +360,7 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
 .dotwrap{position:relative}
 .dotscore{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;min-width:0}
 .dotteam{display:flex;align-items:center;gap:9px;min-width:0;font-weight:800;flex:1 1 0;font-size:15px;line-height:1.2}
-.dotteam span{min-width:0;overflow-wrap:anywhere}
+.dotteam>span{min-width:0;overflow-wrap:break-word;line-height:1.15}
 .dotteam small{display:block;color:var(--muted);font-weight:600;font-size:11px}
 .dotteamr{text-align:right;justify-content:flex-end}
 .dotcrest{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;font-weight:900;font-size:13px;border:2px solid rgba(255,255,255,.35)}
@@ -367,7 +369,7 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
 .dotbigscore span{color:var(--accent,#ffd23f);font-weight:900;font-size:14px}
 .dotmeta{color:var(--muted);font-size:12px;margin:2px 0 8px;overflow-wrap:anywhere}
 .dotpitchbox{position:relative}
-.dotevent{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(5,18,11,.88);border:1px solid #ffd23f;color:#fff;border-radius:999px;padding:8px 16px;font-size:15px;pointer-events:none;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;z-index:3}
+.dotevent{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(5,18,11,.88);border:1px solid #ffd23f;color:#fff;border-radius:16px;padding:8px 16px;font-size:15px;pointer-events:none;max-width:94%;text-align:center;line-height:1.3;z-index:3}
 .dotreplay{position:absolute;bottom:10px;right:10px;background:#ffd23f;color:#201600;font-weight:900;border-radius:8px;padding:5px 10px;pointer-events:none;z-index:3}
 .dotwalkout{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(4,16,10,.9);border-radius:16px;pointer-events:none;animation:dotwalk 2.6s ease forwards;text-align:center;padding:16px}
 .dotwalkrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;font-size:19px}
@@ -395,7 +397,7 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
 .dotfull.dotland canvas{width:min(100%,calc((100dvh - 330px)*1.47));max-height:calc(100dvh - 330px)}
 .dotwrap:fullscreen{overflow:auto}
 .dotwrap:fullscreen canvas{max-height:calc(100dvh - 330px)}
-@media (max-width:480px){.dotbigscore b{font-size:27px}.dotcrest{width:36px;height:36px;font-size:11px}.dotteam{font-size:13px}}
+@media (max-width:480px){.dotbigscore b{font-size:26px}.dotcrest{width:34px;height:34px;font-size:10px;border-radius:10px}.dotteam{font-size:12.5px;gap:6px}.dotscore{gap:6px;padding:9px}}
 
 </style>
 </head>
@@ -4580,8 +4582,8 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
       for (var j = i + 1; j < players.length; j++) {
         var a = players[i], b = players[j];
         var d2 = dist(a.x, a.y, b.x, b.y);
-        if (d2 > 0.01 && d2 < 2.1) {
-          var push = (2.1 - d2) / 2;
+        if (d2 > 0.01 && d2 < 2.6) {
+          var push = (2.6 - d2) / 2;
           var ux = (b.x - a.x) / d2, uy = (b.y - a.y) / d2;
           a.x -= ux * push; a.y -= uy * push; b.x += ux * push; b.y += uy * push;
           clampToBoxIfGK(a); clampToBoxIfGK(b);
@@ -6323,6 +6325,68 @@ const DIASPORA={
  Nigeria:['England','Morocco'],Morocco:['Spain','Netherlands','Nigeria'],
  Iceland:['Netherlands','England'],England:['Nigeria','Indonesia','Morocco','Japan'],
  Spain:['Morocco','Argentina','Brazil'],Argentina:['Spain','Brazil','Indonesia']};
+
+/* Negara lahir: 10 profil kurasi di atas + semua negara database (220)
+   dibuat dari data FCDB (kota, klub terkuat, bintang nyata, nama leluhur,
+   tinggi/kulit/rambut). Israel memang tidak ada di database (perintah Gun). */
+(function buildBirthCountries(){
+  try{
+    const db=window.FCDB;if(!db||!db.countries)return;
+    const FEMALE={euro:['Anna','Maria','Sofia','Emma','Julia','Laura','Elena','Mia'],
+      latin:['Maria','Ana','Lucia','Valentina','Camila','Sofia','Isabella','Carmen'],
+      asia:['Mei','Ayu','Sari','Yuki','Hana','Linh','Priya','Niran'],
+      africa:['Amina','Fatima','Grace','Blessing','Zainab','Aisha','Nia','Zuri'],
+      arab:['Fatima','Maryam','Noor','Layla','Aisha','Hana','Sara','Yasmin'],
+      oceania:['Emma','Olivia','Ava','Mia','Isla','Ruby','Ella','Grace']};
+    const femaleFor=(anc,confed)=>{
+      if(/arab|saudi|persian|turkish|northAfrican|egyptian|westAsian/.test(anc))return FEMALE.arab;
+      if(/javanese|sundanese|malay|thai|vietnamese|chinese|japanese|korean|southAsian|southeastAsian|eastAsian|filipino|centralAsian/.test(anc))return FEMALE.asia;
+      if(/westAfrican|senegalese|southAfrican|eastAfrican|centralAfrican|southernAfrican|caribbean|portugueseAfrican/.test(anc))return FEMALE.africa;
+      if(/brazilian|argentine|mexican|colombian|spanish|portuguese|italian|centralAmerican|andean|hispanicCaribbean/.test(anc))return FEMALE.latin;
+      if(anc==='oceania'||anc==='australian')return FEMALE.oceania;
+      return FEMALE.euro;};
+    const clubsByCountry={},playersByNat={},leagueById={};
+    db.leagues.forEach(l=>leagueById[l.id]=l);
+    db.clubs.forEach(c=>{const cc=c.homeCountry||c.country||(leagueById[c.league]||{}).country;
+      (clubsByCountry[cc]=clubsByCountry[cc]||[]).push(c);});
+    Object.values(clubsByCountry).forEach(a=>a.sort((x,y)=>(y.strength||0)-(x.strength||0)));
+    db.players.forEach(pl=>{if(pl.generated)return;
+      (playersByNat[pl.nationality]=playersByNat[pl.nationality]||[]).push(pl);});
+    Object.values(playersByNat).forEach(a=>a.sort((x,y)=>((y.rating||y.peak||0)-(x.rating||x.peak||0))));
+    const skinLabels=['putih','putih kecokelatan','kuning langsat','sawo matang','cokelat','cokelat gelap'];
+    const hairLabels={black:'hitam',brown:'cokelat',blond:'pirang',red:'merah'};
+    const nameByCode={};
+    db.countries.forEach(c=>nameByCode[c.code]=c.name);
+    db.countries.forEach(c=>{
+      if(COUNTRIES[c.name])return;
+      const ancKey=Object.entries(c.ancestries||{}).sort((a,b)=>b[1]-a[1])[0]?.[0]||'english';
+      const anc=db.ancestries[ancKey]||db.ancestries.english||{first:['Alex'],last:['Smith']};
+      const clubs=(clubsByCountry[c.code]||[]).slice(0,8)
+        .map(cl=>[cl.name,cl.initials||cl.name.slice(0,3).toUpperCase(),cl.colorHex||'#2456c8']);
+      while(clubs.length<3)clubs.push(['Klub '+c.name,'FC','#2456c8'],['United '+c.name,'UTD','#c8102e'],['City '+c.name,'CTY','#0a7a42']);
+      const stars=(playersByNat[c.code]||[]).slice(0,10).map(pl=>pl.name);
+      while(stars.length<5)stars.push(anc.first[stars.length%anc.first.length]+' '+anc.last[stars.length%anc.last.length]);
+      const skinPool=[];(c.skin||[]).forEach((w,i)=>{for(let k=0;k<Math.round(w*20);k++)skinPool.push(skinLabels[i]);});
+      const hairPool=[];Object.entries(c.hair||{black:1}).forEach(([k,w])=>{
+        for(let i=0;i<Math.round(w*20);i++)hairPool.push(hairLabels[k]||k);});
+      const topLeague=db.leagues.filter(l=>l.country===c.code).sort((a,b)=>a.tier-b.tier)[0];
+      COUNTRIES[c.name]={
+        cities:(c.cities&&c.cities.length?c.cities:(clubsByCountry[c.code]||[]).map(cl=>cl.city).filter(Boolean).slice(0,8).length
+          ?(clubsByCountry[c.code]||[]).map(cl=>cl.city).filter(Boolean).slice(0,8):[c.name]),
+        male:anc.first,female:femaleFor(ancKey,c.confed),surnames:anc.last,
+        clubs:clubs.slice(0,5),rivals:clubs.slice(3,8).length?clubs.slice(3,8):clubs.slice(0,3),
+        stars,oppStars:stars.slice(5).concat(stars.slice(0,5)),
+        height:[c.heightMean||172,c.heightSd||6],
+        skin:skinPool.length?skinPool:['sawo matang'],hair:hairPool.length?hairPool:['hitam'],
+        jobs:['guru','petani','pedagang','sopir','perawat','montir','pegawai','nelayan','tukang bangunan','penjual makanan'],
+        lang:'bahasa setempat ('+c.name+')',league:topLeague?topLeague.name:'Liga '+c.name,
+        currency:'mata uang lokal'};
+      const dias=Object.keys(c.diaspora||{}).map(code=>nameByCode[code]).filter(n=>n&&n!==c.name);
+      if(dias.length)DIASPORA[c.name]=dias.slice(0,4);
+    });
+  }catch(e){console.warn('buildBirthCountries',e);}
+})();
+
 function originPool(country){
   const pool=[{c:country,w:72}];
   (DIASPORA[country]||[]).forEach((c,i)=>pool.push({c,w:[14,9,5][i]||4}));
@@ -6409,7 +6473,8 @@ function rollCharacter(){
     position:position.code,positionLabel:position.label,slot:position.slot,
     talent:ri(38,72),speed:ri(40,78),
     personality:pick(PERSONALITIES).code,
-    club:pick(p.clubs),rival:pick(p.rivals),league:p.league,lang:p.lang,currency:p.currency};
+    club:pick(p.clubs),rival:null,league:p.league,lang:p.lang,currency:p.currency};
+  rolled.rival=pick(p.rivals.filter(r=>r[0]!==rolled.club[0]))||pick(p.clubs.filter(r=>r[0]!==rolled.club[0]))||rolled.club;
   showDossier();
 }
 function originLabel(o,country){return o===country?'asli '+country:'keturunan '+o;}
@@ -7194,7 +7259,7 @@ function renderHub(){
     +'<p class="small">Semua match saat kamu <b>starter</b> ditampilkan DOT taktiknya. Semua pemain bergerak otomatis; kamu hanya mengambil keputusan penting.</p>'
     +'<div class="setgrid">'
     +'<label>Mode pertandingan<select id="setMode">'
-    +'<option value="all-starter"'+(ms.mode==='all-starter'?' selected':'')+'>Semua starter tampil DOT</option>'
+    +'<option value="all-starter"'+(ms.mode==='all-starter'?' selected':'')+'>Semua starter DOT</option>'
     +'<option value="key"'+(ms.mode==='key'?' selected':'')+'>Match kunci saja</option>'
     +'<option value="moments"'+(ms.mode==='moments'?' selected':'')+'>Momen penting saja</option>'
     +'<option value="full-sim"'+(ms.mode==='full-sim'?' selected':'')+'>Simulasi penuh semusim</option></select></label>'
@@ -7205,9 +7270,9 @@ function renderHub(){
     +'<option value="inline"'+(ms.display==='inline'?' selected':'')+'>Di dalam halaman</option></select></label>'
     +'<label>Arah lapangan<select id="setOrient">'
     +'<option value="portrait"'+(ms.orientation==='portrait'?' selected':'')+'>Vertikal</option>'
-    +'<option value="landscape"'+(ms.orientation==='landscape'?' selected':'')+'>Horizontal / melebar</option></select></label>'
+    +'<option value="landscape"'+(ms.orientation==='landscape'?' selected':'')+'>Horizontal</option></select></label>'
     +'<label>Garis taktik antar pemain<select id="setLines">'
-    +'<option value="auto"'+(ms.lineMode==='auto'?' selected':'')+'>Otomatis (kadang, sesuai situasi)</option>'
+    +'<option value="auto"'+(ms.lineMode==='auto'?' selected':'')+'>Otomatis (kadang)</option>'
     +'<option value="always"'+(ms.lineMode==='always'?' selected':'')+'>Selalu tampil</option>'
     +'<option value="off"'+(ms.lineMode==='off'?' selected':'')+'>Mati</option></select></label>'
     +'<label>Fokus latihan musim ini<select id="trainFocus">'
@@ -7501,7 +7566,11 @@ function startDotMatch(nxt,exhibition){
   initAudio();applyDotSound();recordSnapshot();drawKeyMatch();updateDotPanels(true);
   clearInterval(keyTimer);
   keyTimer=setInterval(dotTick,200);
+  let lastFrame=performance.now();
   const loop=()=>{if(!KEYMATCH||!SEASON_UI)return;
+    const now=performance.now(),dt=Math.min(100,now-lastFrame);lastFrame=now;
+    // smoothing bebas frame-rate: 0.38/frame @60fps -> faktor per dt nyata
+    SEASON_UI.smoothK=1-Math.pow(1-0.38,dt/16.667);
     if(SEASON_UI.replay)advanceReplay();
     drawKeyMatch();
     SEASON_UI.raf=requestAnimationFrame(loop);};
@@ -7531,7 +7600,7 @@ function autoResolveDecision(){
   try{id=window.FCMatch.chooseTimeoutOption(dec.options,KEYMATCH);}catch(e){}
   if(!id||!dec.options.some(o=>o.id===id))id=dec.options[0].id;
   window.FCMatch.resolveDecision(KEYMATCH,id);
-  const box=$('keyDecision');if(box){box.innerHTML='';delete box.dataset.open;}
+  clearKeyDecisionBox();
 }
 function recordSnapshot(){
   if(!KEYMATCH||!SEASON_UI)return;
@@ -7606,7 +7675,8 @@ function dotTick(){
   const ms=matchSettings();
   if(Date.now()<SEASON_UI.goalPauseUntil)return;
   if(KEYMATCH.decision){
-    if(ms.autoPauseDecisions){window.FCMatch.tick(KEYMATCH,0.2);showKeyDecision();}
+    if(ms.autoPauseDecisions){window.FCMatch.tick(KEYMATCH,0.2);
+      if(KEYMATCH.decision)showKeyDecision();else clearKeyDecisionBox();}
     else autoResolveDecision();
     handleDotEvents();
     if(KEYMATCH&&KEYMATCH.finished&&!SEASON_UI.replay)finishDotMatch();
@@ -7938,9 +8008,10 @@ function tacticalGroups(placed){
 }
 function drawGroupLabel(x,pts,text,fg,bg,below){
   if(!pts.length)return;
-  const cx=pts.reduce((s,p)=>s+p.px,0)/pts.length;
-  const cy=below?Math.max(...pts.map(p=>p.py))+30:Math.min(...pts.map(p=>p.py))-34;
+  let cx=pts.reduce((s,p)=>s+p.px,0)/pts.length;
+  const cy=clamp(below?Math.max(...pts.map(p=>p.py))+30:Math.min(...pts.map(p=>p.py))-34,42,x.canvas.height-42);
   x.font='bold 10px Arial';const tw=x.measureText(text).width+14;
+  cx=clamp(cx,tw/2+6,x.canvas.width-tw/2-6);
   x.fillStyle=bg;x.beginPath();x.roundRect(cx-tw/2,cy-10,tw,18,9);x.fill();
   x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(text,cx,cy);
 }
@@ -7956,7 +8027,7 @@ function drawTacticalLines(x,placed,ms,replayFrame){
     drawSeg(x,def.pts[i],def.pts[i+1],COL[def.team]+(0.85*pulse)+')',3);
   if(def.pressing)
     def.pts.forEach(p=>drawSeg(x,p,G.attack.carrier,'rgba(255,150,60,'+(0.8*pulse)+')',2.4,[3,5]));
-  drawGroupLabel(x,def.pts,def.label,'#fff','rgba(10,20,40,.78)',true);
+  SEASON_UI.pendingGroupLabels=[{pts:def.pts,text:def.label,fg:'#fff',bg:'rgba(10,20,40,.85)',below:true}];
   // ATTACKING team: carrier + likely receivers only. Lines follow the ball:
   // bek pegang bola -> garis ke mid/penyerang calon penerima, dst.
   const atk=G.attack;
@@ -7966,7 +8037,7 @@ function drawTacticalLines(x,placed,ms,replayFrame){
   });
   if(atk.receivers.length>=2)
     drawSeg(x,atk.receivers[0].d,atk.receivers[1].d,'rgba(140,255,190,0.45)',1.8,[4,5]);
-  drawGroupLabel(x,atk.pts,atk.pts.length+' ORANG • '+atk.label,'#ffe27a','rgba(60,44,0,.82)');
+  SEASON_UI.pendingGroupLabels.push({pts:atk.pts,text:atk.pts.length+' ORANG • '+atk.label,fg:'#ffe27a',bg:'rgba(60,44,0,.88)',below:false});
 }
 function tacticExplanationHtml(rs){
   if(!KEYMATCH||!SEASON_UI)return '';
@@ -8003,6 +8074,10 @@ function drawKeyMatch(){
   // map raw pitch coords (x 0..100 length, y 0..64 width) to canvas px
   const PX=(rx,ry)=>land?[pad+rx/100*pw,pad+ry/64*ph]:[pad+ry/64*pw,pad+(100-rx)/100*ph];
   x.clearRect(0,0,W,H);
+  const pitchKey=W+'x'+H;
+  if(SEASON_UI.pitchCache&&SEASON_UI.pitchCache.key===pitchKey&&!ms.showHeat&&!ms.showZones){
+    x.drawImage(SEASON_UI.pitchCache.cv,0,0);
+  }else{
   // surround: stadium apron + crowd speckle
   x.fillStyle='#0b2417';x.fillRect(0,0,W,H);
   for(let i=0;i<260;i++){const hx=dotHash('c'+i)%W,hy=dotHash('d'+i)%H;
@@ -8056,26 +8131,34 @@ function drawKeyMatch(){
   [[0,28.5,0,35.5],[100,28.5,100,35.5]].forEach(([gx1,gy1,gx2,gy2])=>{
     const [ax,ay]=PX(gx1,gy1),[bx,by]=PX(gx2,gy2);
     x.fillRect(Math.min(ax,bx)-3,Math.min(ay,by),Math.abs(bx-ax)+6,Math.abs(by-ay)||6);});
+  if(!ms.showHeat&&!ms.showZones){
+    const pc=document.createElement('canvas');pc.width=W;pc.height=H;
+    pc.getContext('2d').drawImage(cv,0,0);
+    SEASON_UI.pitchCache={key:pitchKey,cv:pc};
+  }
+  }
   // offside line (second-last defender vs possession team)
   if(ms.showOffside&&!replayFrame){
     try{const ol=window.FCMatch.offsideLine(KEYMATCH,KEYMATCH.possessionTeam);
       const prog=KEYMATCH.possessionTeam==='red'?ol:100-ol;
       if(prog>4&&prog<96){x.strokeStyle='rgba(255,210,63,.85)';x.lineWidth=2.5;x.setLineDash([10,6]);
         line(prog,0,prog,64);x.setLineDash([]);
-        const [tx,ty]=PX(prog,3);x.font='bold 12px Arial';x.fillStyle='#ffd23f';
-        x.textAlign='center';x.fillText('OFFSIDE',tx,ty+12);}}catch(e){}
+        const [tx0,ty]=PX(prog,3);x.font='bold 12px Arial';x.fillStyle='#ffd23f';
+        const tx=clamp(tx0,pad+42,W-pad-42);
+        x.textAlign='center';x.fillText('OFFSIDE',tx,clamp(ty+12,pad+14,H-pad-6));}}catch(e){}
   }
   // dots (live smoothed, or replay frame)
   const srcDots=replayFrame?replayFrame.dots.map(d=>({...d,stamina:90,yellow:0,tacticalRole:null}))
     :rs.dots;
-  const R=land?16:17;
+  const R=land?15:15.5;
   const placed=srcDots.map(d=>{
     let px,py;
     if(replayFrame){[px,py]=PX(d.rawX,d.rawY);}
     else{
       const [tx,ty]=PX(d.rawX,d.rawY);
       const sm=SEASON_UI.smooth[d.id]||(SEASON_UI.smooth[d.id]={x:tx,y:ty});
-      sm.x+=(tx-sm.x)*0.38;sm.y+=(ty-sm.y)*0.38;px=sm.x;py=sm.y;
+      const k=SEASON_UI.smoothK||0.38;
+      sm.x+=(tx-sm.x)*k;sm.y+=(ty-sm.y)*k;px=sm.x;py=sm.y;
     }
     return {...d,px,py};
   });
@@ -8083,7 +8166,8 @@ function drawKeyMatch(){
   const ballRaw=replayFrame?replayFrame.ball:{x:KEYMATCH.ball.x,y:KEYMATCH.ball.y};
   const [btx,bty]=PX(ballRaw.x,ballRaw.y);
   if(!SEASON_UI.ballSmooth)SEASON_UI.ballSmooth={x:btx,y:bty};
-  const bs=SEASON_UI.ballSmooth;bs.x+=(btx-bs.x)*0.5;bs.y+=(bty-bs.y)*0.5;
+  const bs=SEASON_UI.ballSmooth;const bk=1-Math.pow(1-0.5,(SEASON_UI.smoothK||0.38)/0.38);
+  bs.x+=(btx-bs.x)*bk;bs.y+=(bty-bs.y)*bk;
   SEASON_UI.ballTrail.push({x:bs.x,y:bs.y});
   if(SEASON_UI.ballTrail.length>14)SEASON_UI.ballTrail.shift();
   drawTacticalLines(x,placed,ms,replayFrame);
@@ -8140,12 +8224,13 @@ function drawKeyMatch(){
     x.beginPath();x.arc(bs.x+Math.cos(a)*6.6,bs.y+Math.sin(a)*6.6,1.7,0,7);x.fill();}
   // labels with pixel-space collision solving (no close/overlapping names)
   if(ms.showLabels){
-    x.font='bold 16px Arial';x.textBaseline='middle';
-    const labels=placed.filter(d=>d.labelName).map(d=>{
-      const w=x.measureText(d.labelName).width+8;
-      return {d,text:d.labelName,w,h:19,
-        lx:clamp(d.px,pad+w/2,W-pad-w/2),ly:d.py-R-15};});
-    for(let iter=0;iter<26;iter++){
+    x.font='bold 15px Arial';x.textBaseline='middle';
+    const labels=placed.filter(d=>d.labelName).map((d,i)=>{
+      const w=x.measureText(d.labelName).width+10;
+      const below=d.py<H*0.16||(i%2===1&&d.py>H*0.8);
+      return {d,text:d.labelName,w,h:20,
+        lx:clamp(d.px,pad+w/2,W-pad-w/2),ly:d.py+(below?R+16:-R-15)};});
+    for(let iter=0;iter<40;iter++){
       let moved=false;
       for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){
         const a=labels[i],b=labels[j];
@@ -8154,8 +8239,13 @@ function drawKeyMatch(){
           if(oy<ox){const push=(oy/2+1)*(a.ly<=b.ly?-1:1);a.ly+=push;b.ly-=push;}
           else{const push=(ox/2+1)*(a.lx<=b.lx?-1:1);a.lx+=push;b.lx-=push;}}
       }
+      // hindari label menimpa dot pemain lain
+      labels.forEach(l=>{placed.forEach(d=>{if(d===l.d)return;
+        const dx=l.lx-d.px,dy=l.ly-d.py;
+        if(Math.abs(dx)<l.w/2+R*0.7&&Math.abs(dy)<R+9){
+          l.ly+=dy>=0?7:-7;moved=true;}});});
       labels.forEach(l=>{l.lx=clamp(l.lx,pad+l.w/2,W-pad-l.w/2);
-        l.ly=clamp(l.ly,pad+10,H-pad-10);});
+        l.ly=clamp(l.ly,pad+12,H-pad-12);});
       if(!moved)break;
     }
     labels.forEach(l=>{
@@ -8163,17 +8253,23 @@ function drawKeyMatch(){
         x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=1.2;
         x.beginPath();x.moveTo(l.d.px,l.d.py-R-2);x.lineTo(l.lx,l.ly+8);x.stroke();}
       x.textAlign='center';
-      x.lineWidth=5;x.strokeStyle='rgba(4,32,18,.92)';x.strokeText(l.text,l.lx,l.ly);
+      x.fillStyle='rgba(4,32,18,.55)';
+      x.beginPath();x.roundRect(l.lx-l.w/2,l.ly-10,l.w,20,9);x.fill();
+      x.lineWidth=4;x.strokeStyle='rgba(4,32,18,.92)';x.strokeText(l.text,l.lx,l.ly);
       x.fillStyle=l.d.isUser?'#ffe27a':'#ffffff';x.fillText(l.text,l.lx,l.ly);
       if(l.d.isUser){
         x.font='bold 12px Arial';
         const tw=x.measureText('KAMU').width+12;
+        const ky=l.ly-30<pad+10?l.ly+24:l.ly-30;
         x.fillStyle='#ffd23f';
-        x.beginPath();x.roundRect(l.lx-tw/2,l.ly-30,tw,17,8);x.fill();
-        x.fillStyle='#201600';x.fillText('KAMU',l.lx,l.ly-21);
-        x.font='bold 16px Arial';}
+        x.beginPath();x.roundRect(clamp(l.lx,pad+tw/2,W-pad-tw/2)-tw/2,ky,tw,17,8);x.fill();
+        x.fillStyle='#201600';x.fillText('KAMU',clamp(l.lx,pad+tw/2,W-pad-tw/2),ky+9);
+        x.font='bold 15px Arial';}
     });
   }
+  if(SEASON_UI.pendingGroupLabels&&!replayFrame){
+    SEASON_UI.pendingGroupLabels.forEach(g=>drawGroupLabel(x,g.pts,g.text,g.fg,g.bg,g.below));
+    SEASON_UI.pendingGroupLabels=null;}
   // walkout fade handled by CSS; replay minute badge
   if(replayFrame){
     x.fillStyle='rgba(5,18,11,.72)';x.beginPath();x.roundRect(pad+8,pad+8,168,34,9);x.fill();
@@ -8181,20 +8277,29 @@ function drawKeyMatch(){
     x.fillText('↺ REPLAY '+Math.floor(replayFrame.minute)+'\'  '+replayFrame.score.blue+'–'+replayFrame.score.red,pad+18,pad+26);
   }
 }
+function clearKeyDecisionBox(){
+  const box=$('keyDecision');if(!box)return;
+  box.innerHTML='';delete box.dataset.open;delete box.dataset.decId;}
 function showKeyDecision(){
-  const box=$('keyDecision');if(!box||box.dataset.open||!KEYMATCH||!KEYMATCH.decision)return;
-  box.dataset.open='1';
+  const box=$('keyDecision');if(!box||!KEYMATCH||!KEYMATCH.decision)return;
+  if(box.dataset.open&&box.dataset.decId===KEYMATCH.decision.id)return;
   const dec=KEYMATCH.decision;
+  box.dataset.open='1';box.dataset.decId=dec.id;
   box.innerHTML='<p style="margin:10px 0 4px"><b>Keputusanmu — 3 detik!</b> '
     +esc(dec.prompt||'')+'</p>'+dec.options.map(o=>
     '<button class="choice" data-kd="'+o.id+'"><span>'+esc(o.label)+' · '+o.success+'%</span></button>').join('');
   box.scrollIntoView({behavior:'smooth',block:'nearest'});
   box.querySelectorAll('[data-kd]').forEach(b=>b.onclick=()=>{
+    if(!KEYMATCH||!KEYMATCH.decision||KEYMATCH.decision.id!==dec.id){clearKeyDecisionBox();return;}
     window.FCMatch.resolveDecision(KEYMATCH,b.dataset.kd);
-    box.innerHTML='';delete box.dataset.open;drawKeyMatch();});
-  setTimeout(()=>{if(KEYMATCH&&KEYMATCH.decision&&box.dataset.open){
-    box.innerHTML='<p class="small">Waktu habis — kepribadianmu yang memilih.</p>';
-    delete box.dataset.open;}},3400);
+    clearKeyDecisionBox();drawKeyMatch();});
+  setTimeout(()=>{if(box.dataset.decId===dec.id){
+    if(KEYMATCH&&KEYMATCH.decision&&KEYMATCH.decision.id===dec.id){
+      box.innerHTML='<p class="small">Waktu habis — kepribadianmu yang memilih.</p>';
+      delete box.dataset.open;delete box.dataset.decId;
+      setTimeout(()=>{if(!KEYMATCH||!KEYMATCH.decision)clearKeyDecisionBox();},1200);
+    }else clearKeyDecisionBox();
+  }},3400);
 }
 function acceptOffer(i){
   const o=(G.offers||[])[i];if(!o)return;

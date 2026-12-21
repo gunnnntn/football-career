@@ -1524,8 +1524,8 @@
       for (var j = i + 1; j < players.length; j++) {
         var a = players[i], b = players[j];
         var d2 = dist(a.x, a.y, b.x, b.y);
-        if (d2 > 0.01 && d2 < 2.1) {
-          var push = (2.1 - d2) / 2;
+        if (d2 > 0.01 && d2 < 2.6) {
+          var push = (2.6 - d2) / 2;
           var ux = (b.x - a.x) / d2, uy = (b.y - a.y) / d2;
           a.x -= ux * push; a.y -= uy * push; b.x += ux * push; b.y += uy * push;
           clampToBoxIfGK(a); clampToBoxIfGK(b);
