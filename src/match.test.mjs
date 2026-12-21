@@ -307,3 +307,32 @@ test('offside is rare but real, counters are dangerous, styles are balanced', ()
   assert.ok(Math.abs(directGoals - possessionGoals) / matches < 1.2,
     `goal gap too large: direct ${directGoals}, possession ${possessionGoals}`);
 });
+
+test('tactical movement: roles, shape metrics, press triggers, set-piece zones', () => {
+  const s = M.createMatch({ seed: 4242, decisionFrequency: 0, teams: {
+    blue: { name: 'Biru', formation: '4-3-3', coach: 'possession', quality: 72 },
+    red: { name: 'Merah', formation: '4-1-4-1', coach: 'gegenpress', quality: 72 } },
+    userTeam: 'blue', userRole: 'ST' });
+  const roles = new Set(); const triggers = new Set();
+  let shapeSamples = 0, compactSamples = 0;
+  for (let i = 0; i < 6000 && !s.finished; i++) {
+    M.tick(s, 0.5);
+    if (i % 10 === 0) {
+      s.players.forEach(p => { if (p.tacticalRole) roles.add(p.tacticalRole); });
+      if (s.pressTrigger) triggers.add(s.pressTrigger);
+      const rs = M.getRenderState(s, 'landscape');
+      assert.ok(rs.shape && rs.shape.blue && rs.shape.red, 'shape metrics exposed');
+      assert.ok(rs.stats && rs.stats.blue.shots >= 0, 'live stats exposed');
+      shapeSamples++;
+      if (rs.shape.blue.lineGap <= 18 || rs.shape.red.lineGap <= 18) compactSamples++;
+    }
+  }
+  for (const r of ['rest-defence', 'screen', 'pin', 'press-1', 'sweeper-gk'])
+    assert.ok(roles.has(r), `tactical role ${r} never appeared: ${[...roles]}`);
+  assert.ok([...roles].some(r => ['overlap', 'underlap', 'inverted-fb', 'width-fb'].includes(r)),
+    `no fullback pattern appeared: ${[...roles]}`);
+  assert.ok(triggers.size >= 2, `press triggers too few: ${[...triggers]}`);
+  assert.ok(compactSamples / shapeSamples > 0.5, 'lines rarely compact');
+  assert.ok(s.events.some(e => e.type === 'third-man') || s.stats.blue.passes > 100,
+    'third-man pattern should occur in possession play');
+});

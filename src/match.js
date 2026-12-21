@@ -65,7 +65,15 @@
     '5-3-2': [['GK',5,32],['LWB',26,7],['LCB',16,19],['CB',14,32],['RCB',16,45],['RWB',26,57],
       ['LCM',40,21],['CM',36,32],['RCM',40,43],['ST',70,25],['ST2',70,39]],
     '3-4-3': [['GK',5,32],['LCB',17,17],['CB',15,32],['RCB',17,47],
-      ['LM',44,8],['LCM',42,24],['RCM',42,40],['RM',44,56],['LW',64,11],['ST',70,32],['RW',64,53]]
+      ['LM',44,8],['LCM',42,24],['RCM',42,40],['RM',44,56],['LW',64,11],['ST',70,32],['RW',64,53]],
+    '4-1-4-1': [['GK',5,32],['LB',22,8],['LCB',16,24],['RCB',16,40],['RB',22,56],
+      ['CM',32,32],['LM',48,9],['LCM',46,22],['RCM',46,42],['RM',48,55],['ST',68,32]],
+    '3-4-2-1': [['GK',5,32],['LCB',17,17],['CB',15,32],['RCB',17,47],
+      ['LWB',42,6],['LCM',40,24],['RCM',40,40],['RWB',42,58],['LAM',56,20],['RAM',56,44],['ST',70,32]],
+    '4-2-2-2': [['GK',5,32],['LB',22,8],['LCB',16,24],['RCB',16,40],['RB',22,56],
+      ['LDM',32,24],['RDM',32,40],['LAM',52,16],['RAM',52,48],['ST',66,25],['ST2',66,39]],
+    '5-4-1': [['GK',5,32],['LWB',24,6],['LCB',16,18],['CB',14,32],['RCB',16,46],['RWB',24,58],
+      ['LM',42,10],['LCM',40,24],['RCM',40,40],['RM',42,54],['ST',64,32]]
   };
   var ROLE_NUMBER = { GK:1, RB:2, RWB:2, RCB:4, CB:5, LCB:6, LB:3, LWB:3, RDM:6, LDM:8,
     RCM:8, LCM:10, CM:8, RM:7, LM:11, RAM:7, LAM:11, CAM:10, RW:7, LW:11, ST:9, ST2:10 };
@@ -350,7 +358,8 @@
                     blue: { shiftY: 0, interceptBonus: 0, pressUserBonus: 0, note: null } },
       stats: { red: freshStats(), blue: freshStats() },
       substitutions: [], finished: false, lastCommentaryKey: null, commentaryCooldown: 0,
-      userPlayerId: options.userPlayerId || null
+      userPlayerId: options.userPlayerId || null,
+      lastTurnover: null, pressTrigger: null, lastPass: null
     };
     function freshStats() {
       return { possessionTicks: 0, passes: 0, passesCompleted: 0, interceptions: 0,
@@ -757,6 +766,7 @@
   // ------------------------------------------------------------- turnovers
   function turnover(state, winner, how) {
     var prevTeam = state.possessionTeam;
+    state.lastTurnover = { loser: prevTeam, winner: winner.team, clock: state.clock, how: how };
     state.stats[winner.team].interceptions += how === 'intercept' ? 1 : 0;
     state.stats[winner.team].tackles += how === 'tackle' ? 1 : 0;
     pushEvent(state, how === 'intercept' ? 'interception' : 'tackle', winner, { fromTeam: prevTeam });
@@ -856,6 +866,9 @@
     state.ball.targetX = to.x; state.ball.targetY = to.y;
     state.ball.timer = clamp(length / 24, 0.3, 2.4); // ball travel time
     pushEvent(state, 'pass', from, { toId: to.id, toName: to.name, length: Math.round(length) });
+    if (state.lastPass && state.lastPass.toId === from.id && to.id !== state.lastPass.fromId &&
+        state.lastPass.progDiff < -2 && progress(from.team, to.x) > progress(from.team, from.x) + 5)
+      pushEvent(state, 'third-man', to, { viaId: from.id });
   }
   function arrivePass(state) {
     var from = byId(state, state.ball.fromId), to = byId(state, state.ball.toId);
@@ -881,7 +894,9 @@
     if (state.commentaryCooldown <= 0 && state.rng() < 0.10) {
       say(state, 'buildup', to, {}); state.commentaryCooldown = 25;
     }
-    state.lastPass = { fromId: from ? from.id : null, toId: to.id, minute: state.minute };
+    state.lastPass = { fromId: from ? from.id : null, toId: to.id, minute: state.minute, clock: state.clock,
+      backward: from ? progress(to.team, to.x) < progress(from.team, from.x) - 3 : false,
+      progDiff: from ? progress(to.team, to.x) - progress(from.team, from.x) : 0 };
     giveBall(state, to);
   }
   function looseBall(state) {
@@ -919,7 +934,7 @@
     state.ball.targetY = 32 + (state.rng() - 0.5) * 10;
     var gk = onPitch(state, other(player.team)).filter(function (p) { return p.role === 'GK'; })[0];
     var gkSkill = gk ? (gk.attrs.composure + gk.attrs.defending) / 2 : 65;
-    var goalP = clamp(xg * (0.94 - gkSkill / 300) + (player.attrs.composure - 70) * 0.002, 0.01, 0.92);
+    var goalP = clamp(xg * (0.78 - gkSkill / 320) + (player.attrs.composure - 70) * 0.002, 0.01, 0.92);
     var roll = state.rng();
     if (forceOnTarget === false) roll = Math.max(roll, goalP + 0.01);
     state.ball.outcome = roll < goalP ? 'goal'
@@ -1151,6 +1166,10 @@
       } else if (fwd > 4 && mProg > line - 2.5 && mProg <= line + 0.5) {
         s += 4 + coach.directness * 6 + (inCounter ? 6 : 0);                      // through ball to the shoulder runner
       }
+      // Third man: holder lays off / plays bounce, runner beyond the line
+      // receives facing forward (A->B->C).
+      if (state.lastPass && state.lastPass.toId === holder.id && fwd > 5 && open > 7 &&
+          m.id !== state.lastPass.fromId && state.lastPass.progDiff < -2) s += 6;
       if (inCounter) {
         s += fwd * 1.15 + open * 0.5;                                              // break forward, find the free man
         if (fwd < -2) s -= 12;                                                     // counters do not go backwards
@@ -1179,6 +1198,7 @@
       else if (prog > 68) shootP += 0.06 + adv * 0.015;
     }
     if (holder.role === 'GK') shootP = 0;
+    shootP *= 0.55; // tactical shape creates entries; finishing stays selective
     if (state.rng() < shootP) { shoot(state, holder); return; }
     // Carry / dribble when space ahead and system allows holding.
     var carryP = clamp(0.10 + holder.personality.flair * 0.002 + coach.directness * 0.12 -
@@ -1208,71 +1228,211 @@
   }
 
   // --------------------------------------------------------------- movement
+  // Tactical model (see TACTICS-RESEARCH.md): five vertical lanes, width +
+  // depth pinning, ball-side shape shift, compact lines (~10-12m between
+  // defence and midfield), pressing triggers + 5s counterpress, low/mid/high
+  // block by coach + game state, build-up 3-2 / 2-3, fullback overlap /
+  // underlap / invert (only one goes), winger width, striker pin vs false-9
+  // drop, midfield rotation, rest defence 3+2, sweeper GK, set-piece zones.
+  function blockType(coach, state, team) {
+    var h = coach.blockHeight;
+    var diff = state.score[team] - state.score[other(team)];
+    if (state.minute > 72 && diff > 0) h -= 8;        // protect a lead: drop
+    if (state.minute > 72 && diff < 0) h += 8;        // chase: push up
+    return h < 30 ? 'low' : h > 42 ? 'high' : 'mid';
+  }
+  function shapeMetrics(state, team) {
+    var ps = onPitch(state, team).filter(function (p) { return p.role !== 'GK'; });
+    var progs = ps.map(function (p) { return progress(team, p.x); });
+    var ys = ps.map(function (p) { return p.y; });
+    var def = ps.filter(function (p) { return p.category === 'DEF'; });
+    var mid = ps.filter(function (p) { return p.category === 'MID'; });
+    var avg = function (a) { return a.length ? a.reduce(function (s, v) { return s + v; }, 0) / a.length : 0; };
+    var defLine = avg(def.map(function (p) { return progress(team, p.x); }));
+    var midLine = avg(mid.map(function (p) { return progress(team, p.x); }));
+    var ballP = progress(team, state.ball.x);
+    var rest = ps.filter(function (p) { return progress(team, p.x) < ballP - 2; }).length;
+    return { length: Math.round(Math.max.apply(null, progs) - Math.min.apply(null, progs)),
+      width: Math.round(Math.max.apply(null, ys) - Math.min.apply(null, ys)),
+      defLine: Math.round(defLine), midLine: Math.round(midLine),
+      lineGap: Math.round(Math.abs(midLine - defLine)), restDefence: rest,
+      block: blockType(state.teams[team].coach, state, team) };
+  }
+  function pressTrigger(state, def, holder) {
+    if (!holder || state.ball.mode !== 'held') return null;
+    var coach = state.teams[def].coach;
+    var ballProgPoss = progress(state.possessionTeam, state.ball.x);
+    var sinceTurnover = state.lastTurnover && state.lastTurnover.loser === def
+      ? state.clock - state.lastTurnover.clock : 99;
+    if (sinceTurnover <= 5 && coach.pressIntensity > 0.45) return 'counterpress';
+    if (holder.role === 'GK') return 'goalkeeper';
+    if (state.ball.y < 10 || state.ball.y > 54) return 'touchline';
+    if (state.lastPass && state.lastPass.backward && state.clock - state.lastPass.clock < 4) return 'backward-pass';
+    if (state.receiveGrace > 0.35 && nearestOpponent(state, holder).distance < 11) return 'heavy-touch';
+    if (ballProgPoss < coach.pressHeight - 22) return 'press-zone';
+    if (state.phase === 'counter') return 'transition';
+    if (coach.id === 'gegenpress' && ballProgPoss < 72) return 'gegenpress';
+    return null;
+  }
+  function setpieceTargets(state) {
+    var sp = state.ball.setpiece; if (!sp) return false;
+    var atk = sp.team, def = other(atk);
+    var nearY = state.ball.y < 32 ? 22 : 42, farY = state.ball.y < 32 ? 42 : 22;
+    var atkSpots = [[93, nearY], [90, 32], [93, farY], [87, 32], [80, 32], [84, nearY], [84, farY]];
+    var ai = 0;
+    onPitch(state).forEach(function (p) {
+      p.pressing = false; p.steppingUp = false;
+      var tP, tY;
+      if (sp.kind === 'penalty') {
+        if (p.id === sp.takerId) { tP = 89; tY = 32; }
+        else if (p.role === 'GK' && p.team === def) { tP = 3; tY = 32; }
+        else { tP = p.team === atk ? 76 + (ai % 3) * 2 : 20 - (ai % 3) * 2; tY = 14 + (ai % 6) * 7; ai++; }
+      } else if (p.team === atk) {
+        if (p.id === sp.takerId) { p.targetX = state.ball.x; p.targetY = state.ball.y; return; }
+        if (p.role === 'GK') { tP = 8; tY = 32; }
+        else if (ai < atkSpots.length && p.category !== 'DEF') { tP = atkSpots[ai][0]; tY = atkSpots[ai][1]; ai++; }
+        else if (p.category === 'DEF' && ai < 9) { tP = 52; tY = ai % 2 ? 20 : 44; ai++; } // rest defence 2+1
+        else { tP = 78; tY = 32; } // edge of box, second ball
+      } else {
+        if (p.role === 'GK') { tP = 5; tY = 32; }
+        else if (p.category === 'DEF') { tP = 9; tY = 16 + (ai % 4) * 10; ai++; } // zonal six-yard line
+        else if (p.category === 'MID' && ai < 8) { tP = 16; tY = 20 + (ai % 3) * 12; ai++; } // markers + edge
+        else { tP = 46; tY = p.homeY; } // counter outlets near halfway
+      }
+      p.targetX = xFromProgress(p.team, clamp(tP, 2, 97));
+      p.targetY = clamp(p.team === atk ? tY : 64 - tY, 2, 62);
+      clampToBoxIfGK(p);
+    });
+    return true;
+  }
   function tacticalTargets(state) {
+    if (state.phase === 'setpiece' && setpieceTargets(state)) return [];
     var poss = state.possessionTeam, def = other(poss);
     var ballProgPoss = progress(poss, state.ball.x);
     var holder = owner(state);
-    // Pressers: nearest defenders to the ball, count/height by coach identity.
     var defCoach = state.teams[def].coach;
+    var trigger = pressTrigger(state, def, holder);
+    state.pressTrigger = trigger;
     var pressers = [];
-    if (holder && state.ball.mode === 'held') {
-      var trigger = ballProgPoss < defCoach.pressHeight + 18 || state.phase === 'counter' ||
-        ballProgPoss > 70 || defCoach.id === 'gegenpress';
-      if (trigger) {
-        pressers = onPitch(state, def)
-          .filter(function (p) { return p.role !== 'GK'; })
-          .sort(function (a, b) {
-            return dist(a.x, a.y, state.ball.x, state.ball.y) -
-                   dist(b.x, b.y, state.ball.x, state.ball.y);
-          }).slice(0, defCoach.pressers);
-      }
+    if (trigger) {
+      var count = trigger === 'counterpress' ? Math.min(3, defCoach.pressers + 1) : defCoach.pressers;
+      if (blockType(defCoach, state, def) === 'low' && trigger !== 'counterpress') count = 1;
+      pressers = onPitch(state, def)
+        .filter(function (p) { return p.role !== 'GK'; })
+        .sort(function (a, b) {
+          return dist(a.x, a.y, state.ball.x, state.ball.y) -
+                 dist(b.x, b.y, state.ball.x, state.ball.y);
+        }).slice(0, count);
     }
+    var ballSideY = state.ball.y;
     onPitch(state).forEach(function (p) {
       p.pressing = pressers.indexOf(p) >= 0;
-      p.steppingUp = false;
+      p.steppingUp = false; p.tacticalRole = null;
       var coach = state.teams[p.team].coach;
       var attacking = p.team === poss;
-      var shift;
+      var ballSide = Math.abs(p.homeY - ballSideY) < Math.abs((64 - p.homeY) - ballSideY) &&
+        Math.abs(p.homeY - 32) > 8;
+      var farSide = Math.abs(p.homeY - 32) > 8 && !ballSide;
+      var shift, targetP, targetY = p.homeY;
       if (attacking) {
-        shift = (ballProgPoss - 42) * (coach.id === 'possession' ? 0.34 : 0.26); // team moves up with the ball
+        // Team advances with the ball; lines stay connected (compact length).
+        shift = (ballProgPoss - 42) * (coach.id === 'possession' ? 0.36 : 0.28);
         if (state.phase === 'counter') {
           shift += 6 * coach.counterSpeed;
-          if (p.category !== 'DEF') shift += 4 * coach.counterSpeed; // support runners flood forward
+          if (p.category !== 'DEF') shift += 4 * coach.counterSpeed;
         }
-        if (p.category === 'DEF') shift *= coach.id === 'possession' ? 0.78 : 0.55; // rest defence (possession squeezes high)
+        if (p.category === 'DEF') shift *= coach.id === 'possession' ? 0.8 : 0.58;
+        targetP = clamp(p.homeProgress + shift, 2, 97);
+        // Five-lane occupation: width holders hug touchlines, interiors take
+        // half-spaces, striker pins centre, nobody shares a lane for long.
+        var laneY = null;
+        if (/^(LW|RW|LM|RM)$/.test(p.role)) laneY = p.homeY < 32 ? 6 : 58;
+        else if (/^(LAM|RAM|LCM|RCM)$/.test(p.role)) laneY = p.homeY < 32 ? 19 : 45;
+        else if (/^(CAM|ST|ST2|CM)$/.test(p.role)) laneY = 32;
+        if (laneY != null && ballProgPoss > 34) targetY = lerp(targetY, laneY, 0.75);
+        if (ballProgPoss < 38) {
+          // Build-up: centre-backs split, pivot drops, one fullback inverts
+          // (3-2), the other holds width; wingers stay high to pin.
+          if (/CB$/.test(p.role) || p.role === 'CB') { targetP = 14; targetY = p.homeY < 32 ? 14 : 50; p.tacticalRole = 'split-cb'; }
+          if (/DM$/.test(p.role) || p.role === 'CM') { targetP = Math.max(targetP, 24); targetY = lerp(targetY, 32, 0.6); p.tacticalRole = 'pivot'; }
+          if (/^(LB|RB|LWB|RWB)$/.test(p.role)) {
+            if (ballSide && (coach.id === 'possession' || coach.id === 'one-two-touch')) {
+              targetP = 34; targetY = lerp(targetY, 32, 0.55); p.tacticalRole = 'inverted-fb';
+            } else { targetP = Math.max(targetP, 30); targetY = p.homeY < 32 ? 7 : 57; p.tacticalRole = 'width-fb'; }
+          }
+          if (p.category === 'FWD') targetP = Math.max(targetP, 58); // pin / outlet
+        } else if (ballProgPoss >= 38) {
+          // Fullbacks: only one goes. Ball-side overlaps (winger inside) or
+          // underlaps (winger wide); far-side tucks in as rest defence.
+          if (/^(LB|RB|LWB|RWB)$/.test(p.role)) {
+            var winger = onPitch(state, p.team).filter(function (w) {
+              return /^(LW|RW|LM|RM)$/.test(w.role) && Math.abs(w.homeY - p.homeY) < 20; })[0];
+            var wingerWide = !winger || Math.abs(winger.y - 32) > 20;
+            if (ballSide && ballProgPoss > 52) {
+              if (wingerWide) { targetP = Math.min(ballProgPoss + 8, 86); targetY = p.homeY < 32 ? 18 : 46; p.tacticalRole = 'underlap'; }
+              else { targetP = Math.min(ballProgPoss + 10, 88); targetY = p.homeY < 32 ? 5 : 59; p.tacticalRole = 'overlap'; }
+            } else if (farSide) {
+              targetP = Math.min(targetP, Math.max(30, ballProgPoss - 18));
+              targetY = lerp(targetY, 32, 0.45); p.tacticalRole = 'rest-defence';
+            }
+          }
+          // Midfield rotation: ball-side 8 jumps into half-space, far 8
+          // tucks beside pivot, pivot screens in front of rest defence.
+          if (/^(LCM|RCM|LAM|RAM)$/.test(p.role)) {
+            if (ballSide) { targetP = Math.max(targetP, ballProgPoss + 6); p.tacticalRole = 'advanced-8'; }
+            else { targetP = Math.min(targetP, ballProgPoss - 4); targetY = lerp(targetY, 32, 0.4); p.tacticalRole = 'tucked-8'; }
+          }
+          if (/DM$/.test(p.role) || p.role === 'CM') {
+            targetP = Math.min(Math.max(targetP, ballProgPoss - 16), ballProgPoss - 6);
+            p.tacticalRole = 'screen';
+          }
+          // Striker: pin both centre-backs on the shoulder; possession
+          // false-9 drops between lines to trigger third-man runners.
+          if (/^ST/.test(p.role)) {
+            if (coach.id === 'possession' && ballProgPoss > 45 && ballProgPoss < 68) {
+              targetP = ballProgPoss + 4; targetY = lerp(targetY, 32, 0.7); p.tacticalRole = 'false-9';
+            } else p.tacticalRole = 'pin';
+          }
+          // Final-third box occupation when ball is wide and deep.
+          if (ballProgPoss > 72 && Math.abs(state.ball.y - 32) > 16) {
+            var nearY = state.ball.y < 32 ? 24 : 40, farY = state.ball.y < 32 ? 44 : 20;
+            if (/^ST/.test(p.role)) { targetP = 90; targetY = nearY; p.tacticalRole = 'near-post'; }
+            else if (/^(LW|RW)$/.test(p.role) && farSide) { targetP = 90; targetY = farY; p.tacticalRole = 'far-post'; }
+            else if (p.role === 'CAM' || /^(LAM|RAM)$/.test(p.role)) { targetP = 84; targetY = 32; p.tacticalRole = 'penalty-spot'; }
+            else if (/^(LCM|RCM|CM)$/.test(p.role) && ballSide) { targetP = 78; targetY = 32; p.tacticalRole = 'cutback-edge'; }
+          }
+        }
+        if (p.category === 'FWD' || p.category === 'MID' || p.tacticalRole === 'overlap' || p.tacticalRole === 'underlap') {
+          var margin = (p.category === 'FWD' ? 0.0 : 1.8) + p.personality.discipline * 0.010 -
+            coach.directness * 1.0 - (state.phase === 'counter' ? 0.65 : 0);
+          var lineNow = offsideLine(state, p.team);
+          if (lineNow < 62 || lineNow > 74) margin += 0.45;
+          if (/^ST/.test(p.role) && ballProgPoss > 48 && p.tacticalRole === 'pin') {
+            targetP = Math.max(targetP, Math.min(lineNow - margin, 76));
+          }
+          // Nobody camps beyond the line; box runners only attack past it
+          // once the ball itself is deep enough to be played back (cutback).
+          var cap = ballProgPoss > 82 ? Math.max(lineNow - margin, ballProgPoss - 2) : lineNow - margin;
+          targetP = Math.min(targetP, cap);
+        }
       } else {
-        // Defensive block: height + compactness + adaptation slide.
-        var blockP = clamp(coach.blockHeight - (ballProgPoss - 50) * 0.55, 8, 62);
-        shift = clamp((blockP - 42) * 0.7, -14, 14);
-        if (coach.id === 'gegenpress') shift += 5;
-        if (p.category === 'DEF') shift *= 0.65;                  // back line drops less
-        if (p.category === 'FWD') shift += 6;                     // forwards screen higher
-        // Line step-up trap: when the passer is pressed or play is squeezed
-        // back toward halfway, the back line jumps up together and can
-        // strand a runner who was hugging the shoulder.
+        // Defensive block: low/mid/high height, lines ~11 apart, horizontal
+        // squeeze to ball side, far winger tucks, striker screens pivot.
+        var bt = blockType(coach, state, p.team);
+        var baseH = bt === 'low' ? 24 : bt === 'high' ? 48 : 36;
+        var lineP = clamp(baseH - (ballProgPoss - 50) * 0.5 - 14, 6, 48);
         p.steppingUp = p.category === 'DEF' && ballProgPoss < 68 &&
-          (state.phase === 'press' ||
-           (holder && nearestOpponent(state, holder).distance < 9));
-        if (p.steppingUp) shift += 1.6 + coach.pressIntensity * 1.6;
-        if (state.phase === 'counter') shift -= p.category === 'DEF' ? 3 : 1.5; // scramble back
-      }
-      var targetP = clamp(p.homeProgress + shift, 2, 97);
-      if (!attacking && p.category === 'DEF') {
-        // Back line lives at block height: near halfway when the ball is
-        // deep (runners must mind the shoulder), dropping to its box when
-        // the attack reaches the final third.
-        var lineP = clamp(coach.blockHeight - (ballProgPoss - 50) * 0.55 - 18, 6, 46);
+          (trigger != null || (holder && nearestOpponent(state, holder).distance < 9));
         if (p.steppingUp) lineP += 3.5;
         if (state.phase === 'counter') lineP -= 4;
-        targetP = clamp(lineP + (p.homeProgress - 16) * 0.4, 4, 50);
-      }
-      var targetY = p.homeY;
-      if (attacking && Math.abs(p.homeY - 32) > 16) {
-        targetY = 32 + (p.homeY - 32) * (0.75 + coach.width * 0.45); // width
-      }
-      if (!attacking) {
-        targetY = 32 + (p.homeY - 32) * 0.78 + state.adaptation[p.team].shiftY; // compact + adapted
-        // Goal-side marking: nearest defender shades toward the nearest attacker.
+        if (p.category === 'DEF') targetP = clamp(lineP + (p.homeProgress - 16) * 0.35, 4, 50);
+        else if (p.category === 'MID') targetP = clamp(lineP + 11 + (p.homeProgress - 38) * 0.3, 8, 62);
+        else targetP = clamp(lineP + 22 + (p.homeProgress - 64) * 0.25, 14, 74);
+        if (/^ST/.test(p.role)) { targetY = lerp(targetY, 32, 0.55); p.tacticalRole = 'screen-pivot'; }
+        // Compact width: squeeze toward ball side, far side tucks inside.
+        targetY = 32 + (p.homeY - 32) * (bt === 'low' ? 0.72 : 0.84) + state.adaptation[p.team].shiftY;
+        targetY = lerp(targetY, ballSideY, ballSide ? 0.22 : 0.10);
+        if (farSide && p.category !== 'DEF') targetY = lerp(targetY, 32, 0.22);
         if (p.category === 'DEF') {
           var mark = onPitch(state, poss).filter(function (a) { return a.category === 'FWD'; })
             .sort(function (a, b) { return dist(a.x, a.y, p.x, p.y) - dist(b.x, b.y, p.x, p.y); })[0];
@@ -1281,33 +1441,20 @@
             targetY = lerp(targetY, mark.y, 0.45);
           }
         }
+        // Recovery: beaten players sprint goal-side, not to the ball.
+        if (state.phase === 'counter' && progress(p.team, p.x) > targetP + 14) p.tacticalRole = 'recovery';
       }
-      if (attacking && (p.category === 'FWD' || p.category === 'MID')) {
-        // Runners hug the shoulder by discipline/style: disciplined
-        // possession forwards stay clearly onside; direct/counter runners
-        // gamble on the line and are sometimes caught by the step-up.
-        var margin = (p.category === 'FWD' ? 0.0 : 1.8) + p.personality.discipline * 0.010 -
-          coach.directness * 1.0 - (state.phase === 'counter' ? 0.65 : 0);
-        var lineNow = offsideLine(state, p.team);
-        if (lineNow < 62 || lineNow > 74) margin += 0.45; // trap risk / box pinning
-        // Forwards pin the last line once play reaches midfield instead of
-        // dropping to their home anchor — that shoulder is where offsides
-        // and through balls are decided.
-        if (/^ST/.test(p.role) && ballProgPoss > 48) {
-          targetP = Math.max(targetP, Math.min(lineNow - margin, 76));
-        }
-        targetP = Math.min(targetP, lineNow - margin);
-      }
-      // Ball-side shift keeps the team connected to play.
-      targetY = lerp(targetY, state.ball.y, attacking ? 0.10 : 0.16);
+      targetY = lerp(targetY, state.ball.y, attacking ? 0.08 : 0.12);
       p.targetX = xFromProgress(p.team, targetP);
       p.targetY = clamp(targetY, 2, 62);
       if (p.role === 'GK') {
-        // Sweeper-keeper only to the edge of the box; never leaves it.
+        // Sweeper-keeper: higher behind a high line / when ball is far,
+        // drops to goal when ball is close; always inside the box.
         var ballP = progress(p.team, state.ball.x);
-        var gkP = clamp(4 + ballP * 0.10, 3, 15);
+        var gkP = clamp(3 + ballP * 0.14 + (attacking ? 2 : 0), 3, 15);
         p.targetX = xFromProgress(p.team, gkP);
-        p.targetY = clamp(32 + (state.ball.y - 32) * 0.45, 21, 43);
+        p.targetY = clamp(32 + (state.ball.y - 32) * 0.5, 21, 43);
+        p.tacticalRole = gkP > 10 ? 'sweeper-gk' : 'gk';
       }
       if (holder && p.id === holder.id) {
         p.targetX = state.carryX != null ? state.carryX : p.x;
@@ -1315,11 +1462,28 @@
       }
       if (p.pressing) {
         var idx = pressers.indexOf(p);
-        p.targetX = state.ball.x + (idx === 0 ? 0 : dirOf(p.team) * -3);
-        p.targetY = state.ball.y + (idx === 0 ? 0 : (idx % 2 ? 5 : -5));
+        if (idx === 0) {
+          // Curved run: approach from inside so body blocks return lane
+          // (cover shadow), forcing play toward the touchline.
+          var inside = state.ball.y < 32 ? 4 : -4;
+          p.targetX = state.ball.x - dirOf(p.team) * 1.5;
+          p.targetY = state.ball.y + inside;
+          p.tacticalRole = 'press-1';
+        } else if (idx === 1) {
+          // Lock the nearest passing option.
+          var opt = onPitch(state, poss).filter(function (m) { return holder && m.id !== holder.id; })
+            .sort(function (a, b) { return dist(a.x, a.y, state.ball.x, state.ball.y) - dist(b.x, b.y, state.ball.x, state.ball.y); })[0];
+          p.targetX = opt ? lerp(state.ball.x, opt.x, 0.55) : state.ball.x;
+          p.targetY = opt ? lerp(state.ball.y, opt.y, 0.55) : state.ball.y;
+          p.tacticalRole = 'press-lock';
+        } else {
+          p.targetX = state.ball.x + dirOf(p.team) * 6;
+          p.targetY = lerp(state.ball.y, 32, 0.5);
+          p.tacticalRole = 'press-screen';
+        }
       }
-      // Zone discipline: clamp everyone except pressers/carrier to expanded zone.
-      if (!p.pressing && !(holder && p.id === holder.id)) {
+      if (!p.pressing && !(holder && p.id === holder.id) &&
+          ['overlap', 'underlap', 'near-post', 'far-post'].indexOf(p.tacticalRole) < 0) {
         var z = roleZone(p, true);
         p.targetX = clamp(p.targetX, z.xMin, z.xMax);
         p.targetY = clamp(p.targetY, z.yMin, z.yMax);
@@ -1335,6 +1499,7 @@
       if (d < 0.05) return;
       var speed = (2.2 + p.attrs.pace / 16) * (0.55 + p.stamina / 160);
       if (p.pressing) speed *= 1.45;
+      if (p.tacticalRole === 'recovery' || p.tacticalRole === 'overlap' || p.tacticalRole === 'underlap') speed *= 1.3;
       if (p.steppingUp) speed *= 1.35; // coordinated line jump (offside trap)
       if (state.phase === 'counter' && state.counter) {
         if (p.team === state.counter.team) {
@@ -1529,7 +1694,8 @@
   }
   function possessionPct(state) {
     var r = state.stats.red.possessionTicks, b = state.stats.blue.possessionTicks;
-    var total = Math.max(1, r + b);
+    if (!r && !b) return { red: 50, blue: 50 };
+    var total = r + b;
     return { red: Math.round(r / total * 100), blue: Math.round(b / total * 100) };
   }
 
@@ -1569,7 +1735,13 @@
         { cx: -(w / 2 + 0.8), cy: -3.1, anchor: 'right' },
         { cx: (w / 2 + 0.8), cy: -3.1, anchor: 'left' },
         { cx: -(w / 2 + 0.8), cy: 3.8, anchor: 'right' },
-        { cx: (w / 2 + 0.8), cy: 3.8, anchor: 'left' }
+        { cx: (w / 2 + 0.8), cy: 3.8, anchor: 'left' },
+        { cx: 0, cy: -6.6, anchor: 'center' }, { cx: 0, cy: 7.3, anchor: 'center' },
+        { cx: -(w / 2 + 3.4), cy: -3.4, anchor: 'right' },
+        { cx: (w / 2 + 3.4), cy: -3.4, anchor: 'left' },
+        { cx: -(w / 2 + 3.4), cy: 4.4, anchor: 'right' },
+        { cx: (w / 2 + 3.4), cy: 4.4, anchor: 'left' },
+        { cx: 0, cy: -9.8, anchor: 'center' }, { cx: 0, cy: 10.5, anchor: 'center' }
       ];
       var best = null;
       cands.forEach(function (c, idx) {
@@ -1666,7 +1838,7 @@
         role: p.role, roleLabel: ROLE_LABELS[p.role] || p.role,
         x: m.x, y: m.y, rawX: p.x, rawY: p.y,
         isUser: p.isUser, hasBall: hasBall,
-        pressing: p.pressing, stamina: Math.round(p.stamina),
+        pressing: p.pressing, tacticalRole: p.tacticalRole || null, stamina: Math.round(p.stamina),
         yellow: p.yellow, zone: roleZone(p, true),
         labelPriority: labelPriority(state, p),
         ariaLabel: 'Nomor ' + p.number + ', ' + p.name + ', ' +
@@ -1711,6 +1883,10 @@
       } : null,
       commentary: state.commentary.slice(-3),
       possession: possessionPct(state),
+      pressTrigger: state.pressTrigger || null,
+      shape: { red: shapeMetrics(state, 'red'), blue: shapeMetrics(state, 'blue') },
+      stats: { red: Object.assign({}, state.stats.red), blue: Object.assign({}, state.stats.blue) },
+      events: state.events.slice(-30),
       // Accessibility: ready to drop into an aria-live region / sr-only node.
       textSummary: summary, ariaSummary: summary,
       liveRegion: { role: 'status', ariaLive: state.decision ? 'assertive' : 'polite',
