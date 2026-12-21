@@ -173,22 +173,22 @@
   var COACH_IDENTITIES = {
     'one-two-touch': { label: 'satu-dua sentuhan', holdTime: 3.0, maxHold: 5.5, tempo: 1.35,
       directness: 0.58, passRisk: 0.35, pressHeight: 62, pressIntensity: 0.65, pressers: 2,
-      blockHeight: 38, longBall: 0.05, width: 0.7, counterSpeed: 1.1, recycle: 0.22 },
+      blockHeight: 38, longBall: 0.05, width: 0.7, counterSpeed: 1.1, recycle: 0.22, defence: 'hybrid' },
     'gegenpress': { label: 'pressing tinggi', holdTime: 3.8, maxHold: 7.0, tempo: 1.25,
       directness: 0.55, passRisk: 0.5, pressHeight: 74, pressIntensity: 0.82, pressers: 2,
-      blockHeight: 46, longBall: 0.1, width: 0.6, counterSpeed: 1.22, recycle: 0.15 },
+      blockHeight: 46, longBall: 0.1, width: 0.6, counterSpeed: 1.22, recycle: 0.15, defence: 'man' },
     'low-block': { label: 'blok rendah', holdTime: 4.2, maxHold: 8.0, tempo: 0.8,
       directness: 0.48, passRisk: 0.3, pressHeight: 34, pressIntensity: 0.4, pressers: 1,
-      blockHeight: 22, longBall: 0.24, width: 0.35, counterSpeed: 1.25, recycle: 0.2 },
+      blockHeight: 22, longBall: 0.24, width: 0.35, counterSpeed: 1.25, recycle: 0.2, defence: 'zonal' },
     'direct': { label: 'serangan balik langsung', holdTime: 3.8, maxHold: 7.0, tempo: 1.2,
       directness: 0.80, passRisk: 0.52, pressHeight: 55, pressIntensity: 0.6, pressers: 2,
-      blockHeight: 36, longBall: 0.22, width: 0.65, counterSpeed: 1.42, recycle: 0.08 },
+      blockHeight: 36, longBall: 0.22, width: 0.65, counterSpeed: 1.42, recycle: 0.08, defence: 'zonal' },
     'possession': { label: 'penguasaan bola sabar', holdTime: 4.4, maxHold: 8.5, tempo: 0.85,
       directness: 0.58, passRisk: 0.28, pressHeight: 58, pressIntensity: 0.62, pressers: 2,
-      blockHeight: 44, longBall: 0.03, width: 0.85, counterSpeed: 0.95, recycle: 0.26 },
+      blockHeight: 44, longBall: 0.03, width: 0.85, counterSpeed: 0.95, recycle: 0.26, defence: 'hybrid' },
     'long-ball': { label: 'bola panjang ke penyerang target', holdTime: 3.2, maxHold: 6.5, tempo: 1.0,
       directness: 0.95, passRisk: 0.55, pressHeight: 48, pressIntensity: 0.55, pressers: 2,
-      blockHeight: 34, longBall: 0.75, width: 0.5, counterSpeed: 1.2, recycle: 0.05 }
+      blockHeight: 34, longBall: 0.75, width: 0.5, counterSpeed: 1.2, recycle: 0.05, defence: 'zonal' }
   };
   var COACH_ALIASES = { 'one-two': 'one-two-touch', 'onetwo': 'one-two-touch', 'quick-release': 'one-two-touch',
     'pressing': 'gegenpress', 'counter': 'direct', 'counter-attack': 'direct', 'tiki-taka': 'possession',
@@ -203,6 +203,75 @@
     for (var k in base) out[k] = base[k];
     for (var k2 in overrides) if (k2 !== 'id' && k2 !== 'identity') out[k2] = overrides[k2];
     return out;
+  }
+
+  // ------------------------------------------------------- defensive scheme
+  // Gun (2026-12-22): man marking / zonal / hybrid are real, different
+  // behaviours, not labels. Man: each DEF/MID follows his assigned opponent
+  // goal-side wherever he goes (can be dragged out of position -- that risk
+  // is the point). Zonal: guard space, block slides as a unit, opponents
+  // are handed over between zones. Hybrid: man-orient inside your own zone,
+  // release to the block outside it. Pressing height still comes from the
+  // coach identity (high press / mid block / low block).
+  var DEFENCE_SCHEMES = {
+    'man': { label: 'man marking (jaga orang)', follow: 0.80, zoneRadius: 999,
+      laneBonus: 0.05, spaceRisk: 1.0 },
+    'zonal': { label: 'zonal marking (jaga ruang)', follow: 0.12, zoneRadius: 0,
+      laneBonus: 0.0, spaceRisk: 0.0 },
+    'hybrid': { label: 'hybrid (jaga orang di zona sendiri)', follow: 0.68, zoneRadius: 17,
+      laneBonus: 0.05, spaceRisk: 0.45 }
+  };
+  var DEFENCE_ALIASES = { 'man-marking': 'man', 'manmarking': 'man', 'marking-man': 'man',
+    'zone': 'zonal', 'zonal-marking': 'zonal', 'mixed': 'hybrid' };
+  function normalizeDefence(input, fallback) {
+    var id = typeof input === 'string' ? input
+      : (input && typeof input === 'object' ? (input.id || input.scheme) : null);
+    id = DEFENCE_ALIASES[id] || id;
+    if (!DEFENCE_SCHEMES[id]) id = DEFENCE_ALIASES[fallback] || fallback;
+    if (!DEFENCE_SCHEMES[id]) id = 'hybrid';
+    var base = DEFENCE_SCHEMES[id], out = { id: id };
+    for (var k in base) out[k] = base[k];
+    return out;
+  }
+
+  // -------------------------------------------------------- attacking scheme
+  // Gun (2026-12-22): attacking schemes are behaviour too. Possession =
+  // positional play, five lanes, recycle, false-9 moments. Counter = sit,
+  // then break at pace into the space behind a high line. Direct = early
+  // balls to a target, second balls. Wing play = overload one flank
+  // (winger + fullback + 8), cross/cutback, far side attacks the box.
+  // Gegenpress = win it high and attack before the block resets.
+  // False nine = striker drops between lines, wingers become the runners.
+  // A scheme bends the coach numbers (tempo/directness/width/...) and the
+  // DOT targets; stats still decide duels inside the picture.
+  var ATTACK_SCHEMES = {
+    'possession': { label: 'possession / positional play',
+      mods: { directness: 0.5, passRisk: 0.3, width: 0.85, recycle: 0.26, longBall: 0.03, counterSpeed: 0.95 } },
+    'counter': { label: 'counter-attack (serangan balik)',
+      mods: { directness: 0.82, passRisk: 0.52, width: 0.6, recycle: 0.06, longBall: 0.2, counterSpeed: 1.45, holdTime: 3.4 } },
+    'direct': { label: 'direct / long ball ke target',
+      mods: { directness: 0.95, passRisk: 0.55, width: 0.5, recycle: 0.04, longBall: 0.72, counterSpeed: 1.15, holdTime: 3.1 } },
+    'wing-play': { label: 'wing play / overload sayap',
+      mods: { directness: 0.66, passRisk: 0.44, width: 0.95, recycle: 0.12, longBall: 0.08, counterSpeed: 1.1 } },
+    'gegenpress': { label: 'gegenpress transisi (rebut & serang)',
+      mods: { directness: 0.62, passRisk: 0.5, width: 0.62, recycle: 0.1, longBall: 0.08, counterSpeed: 1.3, holdTime: 3.2,
+              pressHeight: 74, pressIntensity: 0.85, pressers: 3 } },
+    'false-nine': { label: 'false nine / rotasi posisi',
+      mods: { directness: 0.58, passRisk: 0.4, width: 0.8, recycle: 0.2, longBall: 0.03, counterSpeed: 1.05 } }
+  };
+  var ATTACK_ALIASES = { 'positional': 'possession', 'tiki-taka': 'possession',
+    'counter-attack': 'counter', 'long-ball': 'direct', 'longball': 'direct',
+    'wingplay': 'wing-play', 'wings': 'wing-play', 'pressing': 'gegenpress',
+    'falsenine': 'false-nine', 'false9': 'false-nine' };
+  var COACH_ATTACK = { 'one-two-touch': 'possession', 'gegenpress': 'gegenpress',
+    'low-block': 'counter', 'direct': 'counter', 'possession': 'possession', 'long-ball': 'direct' };
+  function normalizeAttack(input, fallback) {
+    var id = typeof input === 'string' ? input
+      : (input && typeof input === 'object' ? (input.id || input.scheme) : null);
+    id = ATTACK_ALIASES[id] || id;
+    if (!ATTACK_SCHEMES[id]) id = ATTACK_ALIASES[fallback] || fallback;
+    if (!ATTACK_SCHEMES[id]) id = 'possession';
+    return { id: id, label: ATTACK_SCHEMES[id].label, mods: ATTACK_SCHEMES[id].mods };
   }
 
   // ----------------------------------------------------------------- names
@@ -389,8 +458,20 @@
         id: team, name: cfg.name || (team === 'red' ? 'Merah' : 'Biru'),
         color: team, formation: formation,
         coach: normalizeCoach(cfg.coach || (team === 'red' ? 'one-two-touch' : 'gegenpress')),
+        defence: null, // filled below, after coach (scheme may come from cfg or coach)
         quality: quality, players: players, bench: bench, subsUsed: 0
       };
+      teams[team].defence = normalizeDefence(
+        cfg.defence != null ? cfg.defence : (cfg.defense != null ? cfg.defense : cfg.marking),
+        teams[team].coach.defence);
+      teams[team].attack = normalizeAttack(
+        cfg.attack != null ? cfg.attack : cfg.attacking,
+        COACH_ATTACK[teams[team].coach.id]);
+      // Scheme bends coach numbers unless cfg explicitly overrode them.
+      var coachCfg = (cfg.coach && typeof cfg.coach === 'object') ? cfg.coach : {};
+      for (var mk in teams[team].attack.mods)
+        if (coachCfg[mk] == null) teams[team].coach[mk] =
+          Math.round((teams[team].coach[mk] * 0.45 + teams[team].attack.mods[mk] * 0.55) * 1000) / 1000;
     });
     var state = {
       seed: options.seed != null ? options.seed : 12345, rng: rng,
@@ -440,6 +521,7 @@
     if (options.userName) { user.name = options.userName; user.shortName = shortName(options.userName); user.labelName = labelName(options.userName); }
     if (options.userAttrs) for (var k in options.userAttrs) user.attrs[k] = clamp(options.userAttrs[k], 1, 99);
     if (options.userPersonality) for (var p2 in options.userPersonality) { var pv = options.userPersonality[p2]; user.personality[p2] = clamp(pv <= 1 ? pv * 100 : pv, 0, 100); }
+    assignMarks(state);
     kickoff(state, state.possessionTeam, true);
     pushAudio(state, 'whistle', 0.8); pushAudio(state, 'crowd', 0.5);
     if (state.stadiumSize > 0.75) pushAudio(state, 'chant', 0.6);
@@ -457,6 +539,40 @@
   }
   function owner(state) { return state.ball.ownerId ? byId(state, state.ball.ownerId) : null; }
   function userPlayer(state) { return byId(state, state.userPlayerId); }
+  // Man-marking assignments: greedy nearest-home pairing DEF/MID -> opponent
+  // FWD/MID (mirrored home positions), each opponent taken once. Re-run when
+  // a mark leaves the pitch (sub/red card) so nobody marks a ghost.
+  function assignMarks(state) {
+    ['red', 'blue'].forEach(function (team) {
+      var defs = onPitch(state, team).filter(function (p) { return p.category !== 'FWD' && p.role !== 'GK'; });
+      var opps = onPitch(state, other(team)).filter(function (p) { return p.role !== 'GK'; });
+      var pairs = [];
+      defs.forEach(function (d) {
+        opps.forEach(function (o) {
+          // Opponent home mirrored into this team's frame: a striker's home
+          // sits in front of our centre-backs.
+          var ox = 100 - o.homeX, oy = 64 - o.homeY;
+          var cost = dist(d.homeX, d.homeY, ox, oy) +
+            (d.category === 'DEF' && o.category !== 'FWD' ? 14 : 0) +
+            (d.category === 'MID' && o.category === 'FWD' ? 10 : 0);
+          pairs.push({ d: d, o: o, cost: cost });
+        });
+      });
+      pairs.sort(function (a, b) { return a.cost - b.cost; });
+      var usedD = {}, usedO = {};
+      defs.forEach(function (d) { d.markId = null; });
+      pairs.forEach(function (pr) {
+        if (usedD[pr.d.id] || usedO[pr.o.id]) return;
+        usedD[pr.d.id] = 1; usedO[pr.o.id] = 1; pr.d.markId = pr.o.id;
+      });
+    });
+  }
+  function markOf(state, p) {
+    if (!p.markId) return null;
+    var m = byId(state, p.markId);
+    if (!m || !m.onPitch) { assignMarks(state); m = p.markId ? byId(state, p.markId) : null; }
+    return m && m.onPitch ? m : null;
+  }
 
   function kickoff(state, team, snap) {
     state.possessionTeam = team; state.phase = 'build-up'; state.phaseTeam = team;
@@ -894,6 +1010,11 @@
       var reach = 8 + eff(p, 'pace') / 14; // quick defenders close lanes from further
       var risk = clamp(1 - d / reach, 0, 1) *
         (0.3 + eff(p, 'defending') / 125 + eff(p, 'mental') / 700);
+      // A man-marker glued to the receiver jumps his lane; a hybrid marker
+      // inside his zone does half of that. Zonal gets its value from the
+      // block positions themselves, not a bonus here.
+      var defScheme = state.teams[p.team].defence;
+      if (defScheme && p.markingId === to.id) risk *= 1 + defScheme.laneBonus * 2.2;
       if (risk > worst) { worst = risk; culprit = p; }
     });
     return { risk: worst, interceptor: culprit };
@@ -989,8 +1110,19 @@
     var counterBonus = (state.phase === 'counter' && state.counter &&
       state.counter.team === player.team)
       ? clamp(0.02 + state.counter.advantage * 0.015, 0, 0.06) : 0;
+    // Scheme space: man-markers dragged away from the box leave the shooter
+    // freer; a set zonal block crowds close shots but concedes cleaner
+    // long-range looks in front of it. Measured from actual dot positions.
+    var defScheme2 = state.teams[other(player.team)].defence;
+    var nearestDef = nearestOpponent(state, player).distance;
+    var schemeSpace = 0;
+    if (defScheme2 && prog > 62) {
+      if (defScheme2.id === 'man') schemeSpace = clamp((nearestDef - 5) / 55, 0, 0.09);
+      else if (defScheme2.id === 'zonal') schemeSpace = prog > 80 ? -0.018 : 0.012;
+      else schemeSpace = clamp((nearestDef - 7) / 160, -0.008, 0.025);
+    }
     return clamp(0.01 + distFactor * distFactor * 0.36 * (0.35 + angle * 0.65) +
-      (eff(player, 'shooting') - 70) * 0.0045 + (eff(player, 'composure') - 70) * 0.001 + counterBonus, 0.01, 0.85);
+      (eff(player, 'shooting') - 70) * 0.0045 + (eff(player, 'composure') - 70) * 0.001 + counterBonus + schemeSpace, 0.01, 0.85);
   }
   function shoot(state, player, forceOnTarget) {
     var xg = expectedGoals(state, player);
@@ -1242,10 +1374,18 @@
         + (fwd > 4 ? (eff(m, 'pace') - 70) * 0.06 + (eff(m, 'dribbling') - 70) * 0.04 : 0)
         + state.rng() * 9;
       if (coach.longBall > 0.4 && m.category === 'FWD') s += coach.longBall * 26; // target man
+      var atkId = state.teams[holder.team].attack.id;
+      if (atkId === 'wing-play' && Math.abs(m.y - 32) > 20) s += 7;        // feed the overload flank
+      if (atkId === 'wing-play' && (m.tacticalRole === 'far-post-run' || m.tacticalRole === 'overlap')) s += 8; // cross / cutback target
+      if (atkId === 'false-nine' && m.tacticalRole === 'false-9') s += 6;  // into the dropping striker
+      if (atkId === 'false-nine' && m.tacticalRole === 'depth-runner' && fwd > 6) s += 6;
+      if (atkId === 'counter' && m.tacticalRole === 'counter-outlet' && fwd > 4) s += 7;
       if (coach.recycle > 0.25 && fwd < 0) {
         s += coach.recycle * 22 * clamp((62 - holderProg) / 35, 0, 1);            // keep it (until the final third)
       }
       if (holderProg > 62 && mProg > 74 && open > 7) s += 7;                     // free man in/near the box
+      var marker = onPitch(state, other(holder.team)).filter(function (d) { return d.markingId === m.id; })[0];
+      if (marker && dist(marker.x, marker.y, marker.homeX, marker.homeY) > 22) s += 6; // marker dragged out: play into his vacated zone
       if ((coach.id === 'possession' || coach.id === 'one-two-touch') &&
           fwd > 6 && open > 8) s += 10;                                          // between the lines
       if (m.role === 'GK') s -= holderProg < 30 ? 4 : 30;                          // reset only when deep
@@ -1292,6 +1432,7 @@
       else if (prog > 76) shootP += 0.20 + adv * 0.02;
       else if (prog > 68) shootP += 0.09 + adv * 0.015;
     }
+    if (state.teams[holder.team].attack.id === 'wing-play' && prog > 74 && Math.abs(holder.y - 32) < 18) shootP += 0.05; // cutback finish
     if (holder.role === 'GK') shootP = 0;
     shootP *= 0.55 * clamp(0.72 + eff(holder, 'shooting') / 250, 0.8, 1.12);
     // tactical shape creates entries; finishing stays selective
@@ -1501,6 +1642,38 @@
             else if (/^(LCM|RCM|CM)$/.test(p.role) && ballSide) { targetP = 78; targetY = 32; p.tacticalRole = 'cutback-edge'; }
           }
         }
+        // Attacking scheme shapes (Gun 2026-12-22).
+        var atkScheme = state.teams[p.team].attack.id;
+        if (atkScheme === 'wing-play' && ballProgPoss > 40) {
+          // Overload the ball flank: winger pins touchline, fullback
+          // overlaps outside him, ball-side 8 joins; far winger attacks
+          // the far post, far fullback tucks as rest defence.
+          if (/^(LW|RW|LM|RM)$/.test(p.role) && ballSide) { targetY = p.homeY < 32 ? 4 : 60; p.tacticalRole = 'wing-pin'; }
+          else if (/^(LB|RB|LWB|RWB)$/.test(p.role) && ballSide) {
+            targetP = Math.min(ballProgPoss + 12, 90); targetY = p.homeY < 32 ? 6 : 58; p.tacticalRole = 'overlap';
+          } else if (/^(LCM|RCM|LAM|RAM)$/.test(p.role) && ballSide) {
+            targetY = lerp(targetY, ballSideY, 0.55); p.tacticalRole = 'wing-overload';
+          } else if (/^(LW|RW)$/.test(p.role) && farSide) {
+            targetP = Math.max(targetP, 84); targetY = lerp(targetY, 32, 0.45); p.tacticalRole = 'far-post-run';
+          }
+        } else if (atkScheme === 'false-nine' && ballProgPoss > 42) {
+          // Striker drops between lines (dragging a man-marker with him);
+          // wingers narrow and become the depth runners.
+          if (/^ST/.test(p.role)) { targetP = ballProgPoss + 2; targetY = lerp(targetY, 32, 0.8); p.tacticalRole = 'false-9'; }
+          else if (/^(LW|RW)$/.test(p.role)) {
+            targetP = Math.max(targetP, ballProgPoss + 14); targetY = lerp(targetY, 32, 0.5); p.tacticalRole = 'depth-runner';
+          } else if (p.role === 'CAM' || /^(LAM|RAM)$/.test(p.role)) {
+            targetP = Math.max(targetP, ballProgPoss + 10); p.tacticalRole = 'third-man-run';
+          }
+        } else if (atkScheme === 'counter' && state.phase !== 'counter') {
+          // Outlets stay high and split wide, ready to break; midfield
+          // stays compact behind the ball until the turnover.
+          if (p.category === 'FWD') { targetP = Math.max(targetP, 66); targetY = p.homeY < 32 ? 16 : 48; p.tacticalRole = 'counter-outlet'; }
+        } else if (atkScheme === 'direct' && ballProgPoss > 34) {
+          // Target striker pins centre, partner + wide mids hunt second balls.
+          if (/^ST/.test(p.role)) { targetP = Math.max(targetP, 72); targetY = lerp(targetY, 32, 0.7); p.tacticalRole = 'target-man'; }
+          else if (p.category === 'MID') { targetP = Math.max(targetP, ballProgPoss + 8); p.tacticalRole = 'second-ball'; }
+        }
         if (p.category === 'FWD' || p.category === 'MID' || p.tacticalRole === 'overlap' || p.tacticalRole === 'underlap') {
           var margin = (p.category === 'FWD' ? 0.0 : 1.8) + p.personality.discipline * 0.010 -
             coach.directness * 1.0 - (state.phase === 'counter' ? 0.65 : 0);
@@ -1532,12 +1705,33 @@
         targetY = 32 + (p.homeY - 32) * (bt === 'low' ? 0.72 : 0.84) + state.adaptation[p.team].shiftY;
         targetY = lerp(targetY, ballSideY, ballSide ? 0.22 : 0.10);
         if (farSide && p.category !== 'DEF') targetY = lerp(targetY, 32, 0.22);
-        if (p.category === 'DEF') {
-          var mark = onPitch(state, poss).filter(function (a) { return a.category === 'FWD'; })
-            .sort(function (a, b) { return dist(a.x, a.y, p.x, p.y) - dist(b.x, b.y, p.x, p.y); })[0];
-          if (mark && dist(mark.x, mark.y, p.x, p.y) < 24) {
-            targetP = lerp(targetP, progress(p.team, mark.x) - 4, 0.45);
-            targetY = lerp(targetY, mark.y, 0.45);
+        // Defensive scheme (Gun 2026-12-22): man follows his man goal-side
+        // anywhere (dragged out = space behind, the known cost); zonal
+        // holds the sliding block and hands opponents over; hybrid is
+        // man-oriented only while his man is inside his zone.
+        var scheme = state.teams[p.team].defence;
+        if (p.category !== 'FWD' && p.role !== 'GK') {
+          var mark = markOf(state, p);
+          if (mark) {
+            var blockX = xFromProgress(p.team, targetP);
+            var markInZone = dist(mark.x, mark.y, blockX, targetY) <= scheme.zoneRadius;
+            if (scheme.id === 'man' || (scheme.id === 'hybrid' && markInZone)) {
+              // Goal-side of his man: between opponent and our goal.
+              var mp = progress(p.team, mark.x) - 2.6;
+              targetP = lerp(targetP, clamp(mp, 3, 82), scheme.follow);
+              targetY = lerp(targetY, mark.y, scheme.follow);
+              p.tacticalRole = scheme.id === 'man' ? 'man-mark' : 'hybrid-mark';
+              p.markingId = mark.id;
+            } else {
+              p.tacticalRole = scheme.id === 'hybrid' ? 'hybrid-zone' : 'zonal';
+              p.markingId = null;
+              // Zonal handover: shade toward an opponent who has entered
+              // this zone, without leaving the block to chase him.
+              if (dist(mark.x, mark.y, blockX, targetY) < 15) {
+                targetP = lerp(targetP, progress(p.team, mark.x) - 3.5, 0.3);
+                targetY = lerp(targetY, mark.y, 0.3);
+              }
+            }
           }
         }
         // Recovery: beaten players sprint goal-side, not to the ball.
@@ -1582,7 +1776,7 @@
         }
       }
       if (!p.pressing && !(holder && p.id === holder.id) &&
-          ['overlap', 'underlap', 'near-post', 'far-post'].indexOf(p.tacticalRole) < 0) {
+          ['overlap', 'underlap', 'near-post', 'far-post', 'man-mark'].indexOf(p.tacticalRole) < 0) {
         var z = roleZone(p, true);
         p.targetX = clamp(p.targetX, z.xMin, z.xMax);
         p.targetY = clamp(p.targetY, z.yMin, z.yMax);
@@ -1625,6 +1819,8 @@
       var drain = (p.pressing ? 0.02 : effort > 0.55 ? 0.01 : effort > 0.2 ? 0.005 : 0.002) * dt *
         clamp(1.45 - eff(p, 'endurance') / 110, 0.5, 1.3);
       if (state.phase === 'counter' && state.counter && p.team === state.counter.team) drain *= 1.6;
+      if (p.tacticalRole === 'man-mark') drain *= 1.55; // following a man everywhere costs stamina
+      else if (p.tacticalRole === 'hybrid-mark') drain *= 1.25;
       p.stamina = clamp(p.stamina - drain, 18, 100);
     });
     // Separation so dots do not stack.
@@ -1908,6 +2104,11 @@
       blue.name + ' ' + poss.blue + ' persen');
     parts.push('fase ' + (PHASE_LABELS[state.phase] || state.phase) +
       ', bola untuk ' + state.teams[state.possessionTeam].name);
+    var defTeam2 = state.teams[other(state.possessionTeam)];
+    parts.push(defTeam2.name + ' bertahan dengan ' + defTeam2.defence.label +
+      ' dan ' + defTeam2.coach.label);
+    parts.push(state.teams[state.possessionTeam].name + ' menyerang dengan ' +
+      state.teams[state.possessionTeam].attack.label);
     var holder = owner(state);
     if (holder) {
       parts.push(holder.name + ' (' + (ROLE_LABELS[holder.role] || holder.role) + ', ' +
@@ -1950,7 +2151,7 @@
         role: p.role, roleLabel: ROLE_LABELS[p.role] || p.role,
         x: m.x, y: m.y, rawX: p.x, rawY: p.y,
         isUser: p.isUser, hasBall: hasBall,
-        pressing: p.pressing, tacticalRole: p.tacticalRole || null, stamina: Math.round(p.stamina),
+        pressing: p.pressing, tacticalRole: p.tacticalRole || null, markingId: p.markingId || null, stamina: Math.round(p.stamina),
         yellow: p.yellow, zone: roleZone(p, true),
         labelPriority: labelPriority(state, p),
         ariaLabel: 'Nomor ' + p.number + ', ' + p.name + ', ' +
@@ -1973,9 +2174,13 @@
         defendersBack: state.counter.defendersBack } : null,
       crowdIntensity: state.crowdIntensity, coachTrust: state.coachTrust,
       teams: { red: { name: state.teams.red.name, formation: state.teams.red.formation,
-                 coach: state.teams.red.coach.id, coachLabel: state.teams.red.coach.label },
+                 coach: state.teams.red.coach.id, coachLabel: state.teams.red.coach.label,
+                 defence: state.teams.red.defence.id, defenceLabel: state.teams.red.defence.label,
+                 attack: state.teams.red.attack.id, attackLabel: state.teams.red.attack.label },
                blue: { name: state.teams.blue.name, formation: state.teams.blue.formation,
-                 coach: state.teams.blue.coach.id, coachLabel: state.teams.blue.coach.label } },
+                 coach: state.teams.blue.coach.id, coachLabel: state.teams.blue.coach.label,
+                 defence: state.teams.blue.defence.id, defenceLabel: state.teams.blue.defence.label,
+                 attack: state.teams.blue.attack.id, attackLabel: state.teams.blue.attack.label } },
       ball: (function () { var b = map(state.ball.x, state.ball.y);
         return { x: b.x, y: b.y, ownerId: state.ball.ownerId, mode: state.ball.mode }; })(),
       dots: dots,
@@ -2022,7 +2227,9 @@
     labelName: labelName, PHASE_LABELS: PHASE_LABELS, ROLE_LABELS: ROLE_LABELS,
     topSpeed: topSpeed, acceleration: acceleration, duelProbability: duelProbability,
     effectiveAttr: eff, gkSkill: gkSkill,
-    normalizeCoach: normalizeCoach,
+    normalizeCoach: normalizeCoach, normalizeDefence: normalizeDefence,
+    DEFENCE_SCHEMES: DEFENCE_SCHEMES, assignMarks: assignMarks,
+    normalizeAttack: normalizeAttack, ATTACK_SCHEMES: ATTACK_SCHEMES,
     FORMATIONS: FORMATIONS, COACH_IDENTITIES: COACH_IDENTITIES,
     AUDIO_CUES: AUDIO_CUES, PHASES: PHASES, COMMENTARY: COMMENTARY
   };

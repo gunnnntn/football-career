@@ -44,3 +44,33 @@ Bukti simulasi massal headless (60 laga/skenario, sisi ditukar untuk menetralkan
 - Strategi saja (q72 4-2-3-1 possession vs q72 4-3-3 long-ball): 2,18 poin/laga, gol 1,95–0,90.
 - Upset (q72 strategi bagus vs q80 strategi buruk): tim rata-rata menang 53,3%, 1,85 poin/laga, gol 2,15–1,20.
 Kesimpulan terukur: beda stats wajar berpengaruh nyata, tapi strategi yang tepat menggeser hasil lebih besar dan bisa mengalahkan tim yang lebih kuat.
+
+## Skema bertahan & menyerang (aturan Gun, 2026-12-22)
+
+Bertahan per tim (`defence`): **man** (jaga orang — marker mengikuti
+orangnya goal-side ke mana pun, bisa ditarik keluar posisi, stamina marker
+terkuras), **zonal** (jaga ruang — blok kompak geser sebagai unit,
+serah-terima antar zona), **hybrid** (jaga orang di zona sendiri, lepas di
+luar zona). Ketinggian blok/pressing dari identitas pelatih (high press /
+mid block / low block + pressing trigger).
+
+Menyerang per tim (`attack`): **possession** (positional play),
+**counter** (outlet tinggi, break cepat), **direct** (long ball ke target +
+second ball), **wing-play** (overload sayap 3v2, cross/cutback),
+**gegenpress** (rebut tinggi, serang sebelum blok reset), **false-nine**
+(striker turun antar lini, winger jadi pelari kedalaman). Skema membengkokkan
+angka pelatih + target DOT; stats tetap memutuskan duel di dalamnya.
+Penjelasan taktik live menyebut skema serang + bertahan kedua tim.
+Riset: `TACTICS-RESEARCH.md`.
+
+Matriks simulasi massal (kualitas+formasi+coach dasar sama, sisi ditukar,
+8–12 laga/sel, 2026-12-22; poin/laga tim penyerang):
+- Possession dibunuh man marking (0,25; xGF 1,18) tapi membongkar hybrid
+  (1,50; xGF 2,64).
+- False nine menghukum man/zonal/hybrid (0,75 / 2,38 / 2,38) — striker
+  turun menarik marker, pelari kedalaman menyerang ruangnya.
+- Direct konsisten (1,63 / 2,13 / 1,75), wing play menghukum man (1,92)
+  tapi tumpul lawan hybrid (0,92), counter menang lawan zonal (2,00)
+  kalah lawan hybrid (0,63), gegenpress berisiko (0,13 lawan man,
+  1,38 lawan hybrid, kebobolan tinggi karena garis tinggi).
+Tidak ada kombinasi yang selalu menang; tiap skema punya counter-nya.

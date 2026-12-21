@@ -395,3 +395,56 @@ test('fast winger outruns slow fullback in live movement', () => {
   assert.ok(M.topSpeed(winger, true) > M.topSpeed(fullback, false) * 1.25,
     'fast winger with ball still faster than slow fullback without');
 });
+
+test('defensive schemes: man follows his man, zonal holds space, hybrid releases', () => {
+  const mk = defence => M.createMatch({ seed: 11, decisionFrequency: 0,
+    teams: { red: { coach: 'possession', defence: 'hybrid' },
+             blue: { coach: 'possession', defence } } });
+  // Drag blue's marked red striker deep/wide, then watch his marker.
+  const probe = defence => {
+    const s = mk(defence);
+    const cb = s.teams.blue.players.find(p => /CB$/.test(p.role) && p.markId);
+    const mark = s.players.find(p => p.id === cb.markId);
+    s.possessionTeam = 'red'; s.ball.ownerId = mark.id; s.ball.mode = 'held';
+    mark.x = 30; mark.y = 8; cb.x = 78; cb.y = 30; // mark dragged far from CB zone
+    for (let i = 0; i < 24; i++) { mark.x = 30; mark.y = 8; s.ball.x = 30; s.ball.y = 8; M.tick(s, 0.5); }
+    return { cb, mark, d: Math.hypot(cb.x - mark.x, cb.y - mark.y) };
+  };
+  const man = probe('man'), zonal = probe('zonal'), hybrid = probe('hybrid');
+  assert.ok(man.d < zonal.d - 8, `man marker should chase his man (man ${man.d.toFixed(1)} vs zonal ${zonal.d.toFixed(1)})`);
+  assert.ok(hybrid.d > man.d + 4, 'hybrid releases a man who left the zone');
+  assert.equal(mk('man').teams.blue.defence.id, 'man');
+  assert.equal(M.normalizeDefence('zone').id, 'zonal');
+  assert.equal(M.normalizeDefence('bogus', 'man').id, 'man');
+  const rs = M.getRenderState(mk('zonal'), 'landscape');
+  assert.equal(rs.teams.blue.defence, 'zonal');
+  assert.ok(rs.teams.blue.defenceLabel.includes('zonal'));
+});
+
+test('every DEF/MID has a distinct assigned mark', () => {
+  const s = M.createMatch({ seed: 4, decisionFrequency: 0 });
+  for (const team of ['red', 'blue']) {
+    const marks = s.teams[team].players.filter(p => p.markId).map(p => p.markId);
+    assert.ok(marks.length >= 7, `${team} markers ${marks.length}`);
+    assert.equal(new Set(marks).size, marks.length, 'no opponent marked twice');
+  }
+});
+
+test('attacking schemes shape the dots differently', () => {
+  const rolesFor = attack => {
+    const s = M.createMatch({ seed: 9, decisionFrequency: 0,
+      teams: { red: { coach: 'possession', attack }, blue: { coach: 'possession' } } });
+    const seen = new Set();
+    for (let i = 0; i < 1600; i++) { M.tick(s, 0.5);
+      for (const p of s.teams.red.players) if (p.tacticalRole) seen.add(p.tacticalRole); }
+    return seen;
+  };
+  assert.ok(rolesFor('wing-play').has('wing-overload') || rolesFor('wing-play').has('wing-pin'));
+  assert.ok(rolesFor('false-nine').has('false-9'));
+  assert.ok(rolesFor('counter').has('counter-outlet'));
+  assert.ok(rolesFor('direct').has('target-man'));
+  assert.equal(M.normalizeAttack('wingplay').id, 'wing-play');
+  const s = M.createMatch({ seed: 2, teams: { red: { attack: 'counter' }, blue: {} } });
+  assert.equal(M.getRenderState(s).teams.red.attack, 'counter');
+  assert.ok(M.getTextSummary(s).includes('menyerang dengan'));
+});

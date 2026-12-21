@@ -76,3 +76,40 @@ Media sosial (pola visual, bukan teks):
 ## Garis taktik + deteksi bentuk (21 Des 2026)
 Riset bentuk asli: box midfield 2-2 (dua pivot + dua playmaker half-space, overload 4v2/4v3, rest defence 3+2 saat 3-2-5/2-3-5), diamond tengah (pivot–dua 8–10), diamond 3-1 (bek bertiga + pivot), segitiga 2+kiper, build-up 3-2/2-3/4-2/2-1, 3-box-3 alias WM 3-2-2-3, serang 3-2-5 & 2-3-5 (garis depan lima pinning), pentagon tengah (Sampaoli: 9 turun + 10 di antara lini), segitiga sayap (bek sayap–gelandang–sayap), segitiga pressing, rest defence 3+2/2+3/3-1, dua bank empat, blok belakang lima. DOT menggambar garis antar lini (bek/gelandang), poligon bentuk tim, jalur umpan terbuka/tertutup dari pembawa bola, segitiga jarak, garis pressing, dan menyorot bentuk terdeteksi terpenting dengan label; mode Otomatis kontekstual per fase, Selalu, atau Mati. Panel "Taktik live" menjelaskan taktik timmu vs lawan sinkron dengan highlight.
 Sumber: thepressingzone.com/how-to-identify-in-possession-shape, learning.coachesvoice.com/cv/in-focus-creating-overloads, totalfootballanalysis.com (Sampaoli Marseille; Rangnick), indepth.guide/soccer-formations/patterns.
+
+## Skema bertahan & menyerang (Gun, 22 Des 2026)
+
+Riset web (Keenable, 22 Des 2026), pola diterapkan dengan kata-kata sendiri:
+
+**Bertahan**
+- **Man marking**: tiap bek/gelandang bertanggung jawab atas satu lawan dan
+  mengikutinya ke mana pun (Atalanta Gasperini contoh ekstremnya; UEFA
+  Champions League Performance Insights 2025 membahas cara melawannya:
+  rotasi posisi menarik marker keluar, ruang di belakangnya diserang).
+  Kuat mematikan satu bintang, lemah lawan rotasi + menguras stamina marker.
+- **Zonal marking**: jaga ruang, blok kompak geser mengikuti bola, lawan
+  diserah-terimakan antar zona (Coaches' Voice: kekompakan horizontal +
+  vertikal). Rapat di tengah, tapi memberi tembakan jauh/second ball dan
+  kalah bila penyerang overload satu zona.
+- **Hybrid**: man-oriented di dalam zona sendiri, lepas ke blok di luar
+  zona — yang dipakai mayoritas tim modern (corner pun campuran).
+- Ketinggian blok/pressing tetap dari identitas pelatih: high press,
+  mid block, low block, dengan pressing trigger yang sudah ada.
+
+**Menyerang**
+- **Possession/positional play**: lima koridor, recycle, bongkar blok pelan.
+- **Counter-attack**: outlet tinggi melebar, break cepat menghukum garis
+  tinggi; tidak berguna bila lawan tidak naik.
+- **Direct/long ball**: bola awal ke target man, second ball; kalah
+  penguasaan, menang duel udara/bek lambat.
+- **Wing play/overload sayap**: winger pin garis, fullback overlap, 8 sisi
+  bola bergabung (3v2), cross/cutback, sayap jauh serang tiang jauh.
+- **Gegenpress transisi**: rebut tinggi, serang sebelum blok reset.
+- **False nine/rotasi**: striker turun antar lini menarik marker, winger
+  jadi pelari kedalaman, gelandang serang lari third-man.
+
+Sumber: uefa.com (man-marking & how to counter it, 2025),
+learning.coachesvoice.com (zonal marking), thepressingzone.com (hybrid
+defending; wide overloads), tacticalfootballanalysis.com (marking systems),
+tactic-board.net (overloading flanks), thebenchviewsoccer.com (false-nine
+rotation), holdingmidfield.com (Gasperini Atalanta).
