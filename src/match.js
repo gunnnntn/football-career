@@ -285,7 +285,7 @@
       attrs: a, personality: pers,
       stamina: spec.stamina != null ? spec.stamina : 100,
       yellow: 0, red: false, onPitch: true, isUser: !!spec.isUser,
-      touches: 0, goals: 0, pressing: false
+      touches: 0, goals: 0, assists: 0, pressing: false
     };
   }
   function dedupeNumbers(players) {
@@ -881,6 +881,7 @@
     if (state.commentaryCooldown <= 0 && state.rng() < 0.10) {
       say(state, 'buildup', to, {}); state.commentaryCooldown = 25;
     }
+    state.lastPass = { fromId: from ? from.id : null, toId: to.id, minute: state.minute };
     giveBall(state, to);
   }
   function looseBall(state) {
@@ -933,6 +934,12 @@
     var gk = onPitch(state, defTeam).filter(function (p) { return p.role === 'GK'; })[0] || onPitch(state, defTeam)[0];
     if (outcome === 'goal') {
       state.score[team]++; shooter.goals++;
+      var lp = state.lastPass;
+      if (lp && lp.toId === shooter.id && lp.fromId && lp.fromId !== shooter.id
+          && state.minute - lp.minute < 0.35) {
+        var assister = byId(state, lp.fromId);
+        if (assister && assister.team === team) { assister.assists = (assister.assists || 0) + 1; state.lastAssistId = assister.id; }
+      }
       shooter.attrs.confidence = clamp(shooter.attrs.confidence + 6, 0, 100);
       state.stats[team].shotsOnTarget++;
       pushEvent(state, 'goal', shooter, { score: { red: state.score.red, blue: state.score.blue } });

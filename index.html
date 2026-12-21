@@ -325,6 +325,35 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
   .fc-bar__fill,.fc-jseg.done,.fc-jseg.now{background:Highlight}
   .fc-app :focus-visible{outline:3px solid Highlight}
 }
+
+/* ---- season match-by-match + DOT settings (Gun) ---- */
+.v2card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;min-width:0;overflow-wrap:anywhere}
+.v2grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(6.5rem,100%),1fr));gap:8px}
+.v2grid>div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;min-width:0}
+.v2grid b{display:block;font-size:20px}.v2grid small{color:var(--muted)}
+.v2table{width:100%;border-collapse:collapse;font-size:13px}
+.v2table td,.v2table th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr));gap:10px;margin:10px 0}
+.setgrid label{font-size:13px;color:var(--muted);min-width:0}
+.setgrid select{width:100%;min-height:48px;padding:10px;margin-top:4px;border-radius:10px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);font:inherit}
+.setchecks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(11rem,100%),1fr));gap:8px;margin:8px 0}
+.setchecks label{display:flex;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:48px;min-width:0;overflow-wrap:anywhere}
+.setchecks input{width:22px;height:22px;flex:0 0 auto}
+.dotwrap{background:#0d2b1a;border:1px solid var(--line);border-radius:16px;padding:10px;margin:10px 0}
+.dotwrap canvas{width:100%;height:auto;max-height:72dvh;object-fit:contain;background:#14532d}
+.dotbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:8px 0;min-width:0}
+.dotbar>*{min-width:0;overflow-wrap:anywhere}
+.dotcontrols{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.dotcontrols button{flex:1 1 7rem;min-height:48px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.dotcontrols button.on{background:var(--green);color:#04140a}
+.dotfull{position:fixed;inset:0;z-index:60;background:#07130d;padding:10px;overflow:auto}
+.dotfull canvas{width:min(100%,calc((100dvh - 240px)*0.72));max-height:calc(100dvh - 240px);margin:0 auto}
+.dotwrap:fullscreen{background:#07130d;padding:12px;overflow:auto}
+.dotwrap:fullscreen canvas{max-height:calc(100dvh - 220px)}
+.matchlog{max-height:220px;overflow:auto;font-size:13px;line-height:1.55}
+.matchlog div{padding:5px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.statuspill{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-weight:800;font-size:12px}
+@media (max-width:400px){.dotwrap{padding:6px}.dotcontrols button{flex-basis:5.5rem}}
 </style>
 </head>
 <body>
@@ -2342,51 +2371,65 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     return events;
   }
 
-  /* ---------------- player match performance ---------------- */
-  function playerMatch(career, club, opponent, result, isHome, stats, leagueStrength) {
+  /* ---------------- player match performance ----------------
+     Selection is decided BEFORE the result so the UI can show the DOT
+     tactical match for every start (Gun rule) and only then resolve it
+     with the DOT scoreline. Statuses: starter | sub | unused | injured. */
+  function decideSelection(career, club) {
     var p = career.player;
-    if (p.injuredWeeks > 0) {
-      p.injuredWeeks--;
-      stats.missedInjured++;
-      p.energy = clamp(p.energy + 9, 0, 100);
-      return null;
-    }
+    if (p.injuredWeeks > 0) return { status: 'injured', started: false,
+      startProb: 0, injuredWeeks: p.injuredWeeks };
     var selection = p.coachTrust + (p.rating - club.strength) * 0.8 + p.form * 3 + (p.energy - 70) * 0.18
       + (p.age <= 18 ? -14 : p.age >= 34 ? -6 : 0);
     var startProb = clamp((selection - 28) / 62, 0.02, 0.97);
     var started = rChance(career, startProb);
     var inSquad = started || rChance(career, clamp(startProb + 0.38, 0.1, 0.98));
-    if (!inSquad) {
+    return { status: started ? 'starter' : inSquad ? 'sub' : 'unused',
+      started: started, startProb: round2(startProb) };
+  }
+  function recordPlayerMatch(career, club, opponent, result, isHome, stats, leagueStrength, selection, external) {
+    var p = career.player;
+    selection = selection || decideSelection(career, club);
+    if (selection.status === 'injured') {
+      p.injuredWeeks = Math.max(0, p.injuredWeeks - 1);
+      stats.missedInjured++;
+      p.energy = clamp(p.energy + 9, 0, 100);
+      return { minutes: 0, started: false, status: 'injured', goals: 0, assists: 0, rating: null };
+    }
+    if (selection.status === 'unused') {
       stats.unused++;
       p.coachTrust = clamp(p.coachTrust - 0.35, 0, 100);
       p.energy = clamp(p.energy + 8, 0, 100);
-      return { minutes: 0, started: false };
+      return { minutes: 0, started: false, status: 'unused', goals: 0, assists: 0, rating: null };
     }
-    var minutes = started
-      ? (p.positionGroup === 'GK' ? 90 : Math.round(clamp(rNormal(career, 79, 11), 45, 90)))
+    var started = selection.status === 'starter';
+    var ext = external && external.player ? external.player : null;
+    var minutes = ext && isNum(ext.minutes) ? clamp(Math.round(ext.minutes), 1, 90)
+      : started ? (p.positionGroup === 'GK' ? 90 : Math.round(clamp(rNormal(career, 79, 11), 45, 90)))
       : rInt(career, 6, 34);
     var teamGoals = isHome ? result.homeGoals : result.awayGoals;
     var oppGoals = isHome ? result.awayGoals : result.homeGoals;
     var minuteShare = minutes / 90;
     var levelEdge = clamp(1 + (p.rating - opponent.strength) * 0.016, 0.5, 1.45);
     var goals = 0, assists = 0, i;
-    for (i = 0; i < teamGoals; i++) {
+    if (ext && isNum(ext.goals)) goals = clamp(Math.round(ext.goals), 0, teamGoals);
+    else for (i = 0; i < teamGoals; i++) {
       if (rChance(career, clamp(goalShare(p.position) * minuteShare * levelEdge, 0, 0.85))) goals++;
     }
-    for (i = 0; i < teamGoals - goals; i++) {
+    if (ext && isNum(ext.assists)) assists = clamp(Math.round(ext.assists), 0, Math.max(0, teamGoals - goals));
+    else for (i = 0; i < teamGoals - goals; i++) {
       if (rChance(career, clamp(assistShare(p.position) * minuteShare * levelEdge, 0, 0.8))) assists++;
     }
     var cleanSheet = oppGoals === 0 && minutes >= 60;
-    var rating = 6.75
+    var rating = ext && isNum(ext.rating) ? ext.rating : 6.75
       + (p.rating - num(leagueStrength, opponent.strength)) * 0.015
       + (num(leagueStrength, opponent.strength) - opponent.strength) * 0.004
-      + p.form * 0.09
-      + (p.energy - 70) * 0.004
+      + p.form * 0.09 + (p.energy - 70) * 0.004
       + goals * 0.62 + assists * 0.38
       + (cleanSheet && p.positionGroup !== 'FW' ? 0.34 : 0)
       + (teamGoals > oppGoals ? 0.16 : teamGoals < oppGoals ? -0.14 : 0)
       + rNormal(career, 0, 0.42);
-    if (minutes < 30) rating = 6.3 + (rating - 6.3) * 0.55; /* cameos regress to mean */
+    if (!(ext && isNum(ext.rating)) && minutes < 30) rating = 6.3 + (rating - 6.3) * 0.55;
     rating = round2(clamp(rating, 4.6, 10));
     stats.apps++; if (started) stats.starts++;
     stats.minutes += minutes; stats.goals += goals; stats.assists += assists;
@@ -2399,8 +2442,11 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     p.coachTrust = clamp(round1(p.coachTrust + clamp(trustDelta, -3.2, 3.6)), 0, 100);
     var injury = rollInjury(career, 0.011 * minuteShare + (p.energy < 40 ? 0.012 : 0));
     if (injury) stats.injuries.push(injury);
-    return { minutes: minutes, started: started, goals: goals, assists: assists,
-      rating: rating, cleanSheet: cleanSheet, injury: injury };
+    return { minutes: minutes, started: started, status: selection.status,
+      goals: goals, assists: assists, rating: rating, cleanSheet: cleanSheet, injury: injury };
+  }
+  function playerMatch(career, club, opponent, result, isHome, stats, leagueStrength) {
+    return recordPlayerMatch(career, club, opponent, result, isHome, stats, leagueStrength, null, null);
   }
 
   /* ---------------- season loop ---------------- */
@@ -2444,65 +2490,222 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     return events;
   }
 
-  function simulateSeason(career, options) {
+  /* ---------------- match-by-match season ----------------
+     startSeason -> nextSeasonMatch (selection known, result not yet) ->
+     resolveSeasonMatch (sim result OR external DOT result) -> ... ->
+     finishSeason. State lives in career.seasonRun (JSON-safe) so a save
+     mid-season resumes at the exact next match. simulateSeason is the
+     full-sim wrapper over the same engine. */
+  function seasonClubMap(career, run) {
+    var byId = {};
+    leagueClubs(career, run.leagueId).forEach(function (c) { byId[c.id] = c; });
+    if (run.clubId && !byId[run.clubId]) { var own = findClub(career, run.clubId); if (own) byId[own.id] = own; }
+    return byId;
+  }
+  function syncClubForm(career, run) {
+    var byId = seasonClubMap(career, run);
+    (run.standings || []).forEach(function (t) { if (byId[t.clubId]) byId[t.clubId].form = t.form || []; });
+    return byId;
+  }
+  function startSeason(career, options) {
     options = options || {};
+    if (career.seasonRun && career.seasonRun.phase === 'playing'
+        && career.seasonRun.seasonYear === career.seasonYear) return career.seasonRun;
     var p = career.player;
-    if (p.status === 'retired') return { retired: true, seasonYear: career.seasonYear };
-    var seasonYear = career.seasonYear, ageAtSeason = p.age;
-    var club = getClub(career);
-    var stats = { seasonYear: seasonYear, age: ageAtSeason, clubId: p.clubId,
-      clubName: club ? club.name : null, leagueName: null, apps: 0, starts: 0,
-      minutes: 0, goals: 0, assists: 0, cleanSheets: 0, motm: 0, unused: 0,
-      missedInjured: 0, ratingSum: 0, avgRating: 0, injuries: [], majorInjuryWeeks: 0 };
-    var table = [], sorted = [], clubPosition = null, championId = null;
-    var league = currentLeague(career);
-
+    if (p.status === 'retired') return null;
+    var club = getClub(career), league = currentLeague(career);
+    var stats = { seasonYear: career.seasonYear, age: p.age, clubId: p.clubId,
+      clubName: club ? club.name : null, leagueName: league ? league.name : null,
+      apps: 0, starts: 0, minutes: 0, goals: 0, assists: 0, cleanSheets: 0,
+      motm: 0, unused: 0, missedInjured: 0, ratingSum: 0, avgRating: 0,
+      injuries: [], majorInjuryWeeks: 0 };
+    var run = { version: 1, phase: 'playing', seasonYear: career.seasonYear,
+      ageAtSeason: p.age, clubId: p.clubId, clubName: stats.clubName,
+      leagueId: league ? league.id : null, leagueName: stats.leagueName,
+      leagueStrength: league ? league.strength : null,
+      trainingFocus: options.trainingFocus || 'balanced',
+      trainingIntensity: num(options.trainingIntensity, 0.55),
+      offerCount: num(options.offerCount, 4),
+      autoAcceptTransfer: !!options.autoAcceptTransfer,
+      fixtures: [], standings: [], roundIndex: 0, matchIndex: 0,
+      trainedRound: -1, pending: null, log: [], stats: stats, report: null };
     if (club && league) {
       ensureLeagueSize(career, league);
-      stats.leagueName = league.name;
       var clubs = leagueClubs(career, league.id);
-      var byId = {};
-      clubs.forEach(function (c) { byId[c.id] = c; c.form = c.form || []; });
-      var fixtures = generateFixtures(clubs.map(function (c) { return c.id; }),
+      clubs.forEach(function (c) { c.form = c.form || []; });
+      run.fixtures = generateFixtures(clubs.map(function (c) { return c.id; }),
         { double: clubs.length <= 22 });
-      table = createStandings(clubs.map(function (c) { return c.id; }));
-      var tableById = {};
-      table.forEach(function (t) { tableById[t.clubId] = t; });
-      career.current = { seasonYear: seasonYear, leagueId: league.id,
-        fixtures: fixtures, standings: table, matchday: 0 };
-      fixtures.forEach(function (round) {
-        /* weekly training between matchdays */
-        var tr = train(career, { focus: options.trainingFocus || 'balanced',
-          intensity: num(options.trainingIntensity, 0.55), weeks: 1, inSeason: true });
-        if (tr.injury) stats.injuries.push(tr.injury);
-        round.matches.forEach(function (m) {
-          var home = byId[m.homeId], away = byId[m.awayId];
-          var homeEff = home, awayEff = away;
-          if ((m.homeId === club.id || m.awayId === club.id) && p.injuredWeeks <= 0) {
-            var impact = clamp((p.rating - club.strength) * 0.22, -3, 4);
-            if (m.homeId === club.id) homeEff = Object.assign({}, home, { strength: home.strength + impact });
-            else awayEff = Object.assign({}, away, { strength: away.strength + impact });
-          }
-          var result = simMatchWithState(career, homeEff, awayEff);
-          m.homeGoals = result.homeGoals; m.awayGoals = result.awayGoals;
-          applyResult(table, result);
-          home.form = tableById[home.id].form; away.form = tableById[away.id].form;
-          if (m.homeId === club.id) playerMatch(career, club, away, result, true, stats, league.strength);
-          else if (m.awayId === club.id) playerMatch(career, club, home, result, false, stats, league.strength);
-        });
-        career.current.matchday = round.round;
-      });
-      sorted = sortStandings(table);
-      championId = sorted[0].clubId;
-      clubPosition = sorted.findIndex(function (t) { return t.clubId === club.id; }) + 1;
-      p.seasonsAtClub++; p.seasonsAtClubApps = (p.seasonsAtClubApps || 0) + stats.apps;
-      p.freeAgentSeasons = 0;
+      run.standings = createStandings(clubs.map(function (c) { return c.id; }));
+      run.totalRounds = run.fixtures.length;
+      career.current = { seasonYear: run.seasonYear, leagueId: league.id,
+        fixtures: run.fixtures, standings: run.standings, matchday: 0 };
     } else {
-      /* free-agent season: train alone, wait for a club */
+      run.totalRounds = 0; run.freeAgent = true;
+    }
+    career.seasonRun = run;
+    return run;
+  }
+  function keyMatchInfo(career, run, opponent, roundNo) {
+    var reasons = [];
+    var sorted = sortStandings(run.standings);
+    var myPos = sorted.findIndex(function (t) { return t.clubId === run.clubId; }) + 1;
+    var oppPos = sorted.findIndex(function (t) { return t.clubId === opponent.id; }) + 1;
+    var total = run.totalRounds || run.fixtures.length;
+    if (roundNo === 1) reasons.push('laga pembuka');
+    if (total && roundNo >= total - 3) reasons.push('akhir musim');
+    if (oppPos > 0 && oppPos <= 4 && roundNo > 3) reasons.push('lawan papan atas');
+    if (opponent.strength >= (run.leagueStrength || 60) + 8) reasons.push('lawan terkuat');
+    if (myPos > 0 && myPos <= 4 && oppPos > 0 && oppPos <= 6 && roundNo > total / 2) reasons.push('perebutan papan atas');
+    var n = sorted.length;
+    if (n >= 6 && myPos >= n - 3 && roundNo > total / 2) reasons.push('zona degradasi');
+    if (career.history.length === 0 && run.stats.apps === 0) reasons.push('debut profesional');
+    return { isKey: reasons.length > 0, reasons: reasons, myPosition: myPos || null,
+      opponentPosition: oppPos || null };
+  }
+  function describePending(career, run) {
+    var pen = run.pending; if (!pen) return null;
+    var byId = seasonClubMap(career, run);
+    var home = byId[pen.homeId], away = byId[pen.awayId];
+    var opp = byId[pen.opponentId];
+    return { seasonYear: run.seasonYear, round: pen.round, totalRounds: run.totalRounds,
+      homeId: pen.homeId, awayId: pen.awayId,
+      homeName: home ? home.name : pen.homeId, awayName: away ? away.name : pen.awayId,
+      homeStrength: home ? home.strength : null, awayStrength: away ? away.strength : null,
+      isHome: pen.isHome, opponentId: pen.opponentId,
+      opponentName: opp ? opp.name : pen.opponentId,
+      opponentStrength: opp ? opp.strength : null,
+      clubId: run.clubId, clubName: run.clubName, leagueName: run.leagueName,
+      selection: pen.selection, status: pen.selection.status,
+      started: pen.selection.status === 'starter',
+      keyMatch: pen.keyMatch, stats: clone(run.stats),
+      standings: sortStandings(run.standings), log: run.log.slice() };
+  }
+  function playOtherMatch(career, run, byId, m) {
+    var home = byId[m.homeId], away = byId[m.awayId];
+    if (!home || !away) return;
+    var result = simMatchWithState(career, home, away);
+    m.homeGoals = result.homeGoals; m.awayGoals = result.awayGoals;
+    applyResult(run.standings, result);
+    syncClubForm(career, run);
+  }
+  /* Advance until the player's next match (selection decided) or season end.
+     Returns pending descriptor, or {done:true} when only finishSeason remains. */
+  function nextSeasonMatch(career) {
+    var run = career.seasonRun;
+    if (!run || run.phase !== 'playing') return { done: true, report: run ? run.report : null };
+    if (run.pending) return describePending(career, run);
+    if (run.freeAgent || !run.fixtures.length) return { done: true };
+    var byId = syncClubForm(career, run);
+    while (run.roundIndex < run.fixtures.length) {
+      var round = run.fixtures[run.roundIndex];
+      if (run.trainedRound !== run.roundIndex) {
+        var tr = train(career, { focus: run.trainingFocus,
+          intensity: run.trainingIntensity, weeks: 1, inSeason: true });
+        if (tr.injury) run.stats.injuries.push(tr.injury);
+        run.trainedRound = run.roundIndex; run.matchIndex = 0;
+      }
+      var hasPlayerMatch = false;
+      while (run.matchIndex < round.matches.length) {
+        var m = round.matches[run.matchIndex];
+        if (m.homeId === run.clubId || m.awayId === run.clubId) {
+          hasPlayerMatch = true;
+          var club = byId[run.clubId] || getClub(career);
+          var isHome = m.homeId === run.clubId;
+          var opponent = byId[isHome ? m.awayId : m.homeId];
+          run.pending = { round: round.round, homeId: m.homeId, awayId: m.awayId,
+            isHome: isHome, opponentId: opponent.id,
+            selection: decideSelection(career, club),
+            keyMatch: keyMatchInfo(career, run, opponent, round.round) };
+          career.current = { seasonYear: run.seasonYear, leagueId: run.leagueId,
+            fixtures: run.fixtures, standings: run.standings, matchday: round.round };
+          return describePending(career, run);
+        }
+        playOtherMatch(career, run, byId, m);
+        run.matchIndex++;
+      }
+      if (!hasPlayerMatch) { /* bye round */ }
+      run.roundIndex++; run.matchIndex = 0;
+    }
+    return { done: true };
+  }
+  /* Resolve pending match. external = {homeGoals, awayGoals,
+     player:{minutes,goals,assists,rating}} from the DOT match; omit for sim. */
+  function resolveSeasonMatch(career, external) {
+    var run = career.seasonRun;
+    if (!run || !run.pending) throw new Error('resolveSeasonMatch: no pending match');
+    var pen = run.pending;
+    var byId = syncClubForm(career, run);
+    var club = byId[run.clubId] || getClub(career);
+    var home = byId[pen.homeId], away = byId[pen.awayId];
+    var opponent = byId[pen.opponentId];
+    var result;
+    if (external && isNum(external.homeGoals) && isNum(external.awayGoals)) {
+      result = { homeId: pen.homeId, awayId: pen.awayId,
+        homeGoals: clamp(Math.round(external.homeGoals), 0, 15),
+        awayGoals: clamp(Math.round(external.awayGoals), 0, 15), source: 'dot' };
+    } else {
+      var p = career.player;
+      var homeEff = home, awayEff = away;
+      if (pen.selection.status !== 'injured') {
+        var impact = clamp((p.rating - club.strength) * 0.22, -3, 4);
+        if (pen.isHome) homeEff = Object.assign({}, home, { strength: home.strength + impact });
+        else awayEff = Object.assign({}, away, { strength: away.strength + impact });
+      }
+      result = simMatchWithState(career, homeEff, awayEff);
+      result.source = 'sim';
+    }
+    var round = run.fixtures[run.roundIndex];
+    var m = round.matches[run.matchIndex];
+    m.homeGoals = result.homeGoals; m.awayGoals = result.awayGoals;
+    applyResult(run.standings, result);
+    syncClubForm(career, run);
+    var perf = recordPlayerMatch(career, club, opponent, result, pen.isHome,
+      run.stats, run.leagueStrength, pen.selection, external || null);
+    var entry = { round: pen.round, homeId: pen.homeId, awayId: pen.awayId,
+      homeName: home ? home.name : pen.homeId, awayName: away ? away.name : pen.awayId,
+      homeGoals: result.homeGoals, awayGoals: result.awayGoals, isHome: pen.isHome,
+      opponentName: opponent ? opponent.name : pen.opponentId,
+      status: perf.status, started: perf.started, minutes: perf.minutes,
+      goals: perf.goals, assists: perf.assists, rating: perf.rating,
+      source: result.source, keyMatch: pen.keyMatch };
+    run.log.push(entry);
+    run.pending = null;
+    run.matchIndex++;
+    /* finish the rest of this round so the table is complete */
+    byId = syncClubForm(career, run);
+    while (run.matchIndex < round.matches.length) {
+      playOtherMatch(career, run, byId, round.matches[run.matchIndex]);
+      run.matchIndex++;
+    }
+    run.roundIndex++; run.matchIndex = 0;
+    career.current = { seasonYear: run.seasonYear, leagueId: run.leagueId,
+      fixtures: run.fixtures, standings: run.standings, matchday: pen.round };
+    return entry;
+  }
+  function finishSeason(career) {
+    var run = career.seasonRun;
+    if (!run) throw new Error('finishSeason: no season run');
+    if (run.phase === 'done') return run.report;
+    if (run.pending) throw new Error('finishSeason: pending match unresolved');
+    var nxt = nextSeasonMatch(career);
+    if (!nxt.done) throw new Error('finishSeason: matches remain');
+    var p = career.player;
+    var seasonYear = run.seasonYear, ageAtSeason = run.ageAtSeason;
+    var club = getClub(career);
+    var stats = run.stats;
+    var sorted = [], clubPosition = null, championId = null;
+    if (run.freeAgent || !run.fixtures.length) {
       p.freeAgentSeasons++;
       for (var w = 0; w < 30; w++) train(career, { intensity: 0.5, weeks: 1 });
       p.morale = clamp(p.morale - 8, 0, 100);
+    } else {
+      sorted = sortStandings(run.standings);
+      championId = sorted[0].clubId;
+      clubPosition = sorted.findIndex(function (t) { return t.clubId === run.clubId; }) + 1;
+      p.seasonsAtClub++; p.seasonsAtClubApps = (p.seasonsAtClubApps || 0) + stats.apps;
+      p.freeAgentSeasons = 0;
     }
+    var options = { offerCount: run.offerCount, autoAcceptTransfer: run.autoAcceptTransfer };
     stats.avgRating = stats.apps ? round2(stats.ratingSum / stats.apps) : 0;
     delete stats.ratingSum;
     stats.majorInjuryWeeks = stats.injuries.reduce(function (a, i) { return Math.max(a, i.weeks); }, 0);
@@ -2586,7 +2789,27 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
       nationalCaps: national.caps, ratingAfter: p.rating,
       awards: awardsWon.map(function (a) { return a.type; })
     });
+    report.log = run.log.slice();
+    report.starts = stats.starts;
+    run.phase = 'done'; run.report = report;
+    career.seasonRun = null;
+    career.lastSeasonLog = run.log.slice();
     return report;
+  }
+
+
+  function simulateSeason(career, options) {
+    options = options || {};
+    if (career.player.status === 'retired')
+      return { retired: true, seasonYear: career.seasonYear };
+    startSeason(career, options);
+    var guard = 0;
+    while (guard++ < 500) {
+      var nxt = nextSeasonMatch(career);
+      if (nxt.done) break;
+      resolveSeasonMatch(career, null);
+    }
+    return finishSeason(career);
   }
 
   /* Sensible default when the game auto-plays transfers: move for a real
@@ -2710,6 +2933,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     career = clone(career);
     career.version = SAVE_VERSION;
     career.offers = career.offers || [];
+    if (career.seasonRun && career.seasonRun.phase !== 'playing') career.seasonRun = null;
     career.history = career.history || [];
     career.awards = career.awards || [];
     career.trophies = career.trophies || [];
@@ -2757,6 +2981,9 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     VERSION: VERSION, SAVE_VERSION: SAVE_VERSION,
     createCareer: createCareer,
     simulateSeason: simulateSeason, simulateCareer: simulateCareer,
+    startSeason: startSeason, nextSeasonMatch: nextSeasonMatch,
+    resolveSeasonMatch: resolveSeasonMatch, finishSeason: finishSeason,
+    decideSelection: decideSelection,
     simulateMatch: simulateMatch, generateFixtures: generateFixtures,
     createStandings: createStandings, applyResult: applyResult, sortStandings: sortStandings,
     train: train, applyDevelopment: applyDevelopment,
@@ -3072,7 +3299,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
       attrs: a, personality: pers,
       stamina: spec.stamina != null ? spec.stamina : 100,
       yellow: 0, red: false, onPitch: true, isUser: !!spec.isUser,
-      touches: 0, goals: 0, pressing: false
+      touches: 0, goals: 0, assists: 0, pressing: false
     };
   }
   function dedupeNumbers(players) {
@@ -3668,6 +3895,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     if (state.commentaryCooldown <= 0 && state.rng() < 0.10) {
       say(state, 'buildup', to, {}); state.commentaryCooldown = 25;
     }
+    state.lastPass = { fromId: from ? from.id : null, toId: to.id, minute: state.minute };
     giveBall(state, to);
   }
   function looseBall(state) {
@@ -3720,6 +3948,12 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     var gk = onPitch(state, defTeam).filter(function (p) { return p.role === 'GK'; })[0] || onPitch(state, defTeam)[0];
     if (outcome === 'goal') {
       state.score[team]++; shooter.goals++;
+      var lp = state.lastPass;
+      if (lp && lp.toId === shooter.id && lp.fromId && lp.fromId !== shooter.id
+          && state.minute - lp.minute < 0.35) {
+        var assister = byId(state, lp.fromId);
+        if (assister && assister.team === team) { assister.assists = (assister.assists || 0) + 1; state.lastAssistId = assister.id; }
+      }
       shooter.attrs.confidence = clamp(shooter.attrs.confidence + 6, 0, 100);
       state.stats[team].shotsOnTarget++;
       pushEvent(state, 'goal', shooter, { score: { red: state.score.red, blue: state.score.blue } });
@@ -6657,7 +6891,24 @@ function init(){
       if(qa==='gk'){rolled.position='GK';rolled.positionLabel='Kiper';rolled.slot=0;}
       startCareer();
       if(qa==='life'){G.stage=3;G.event=0;renderLife();}
-      if(qa==='hub'||qa==='db'){document.querySelector('header').style.display='none';$('statbar').style.display='none';G.stage=STAGES.length;G.debutDone=true;if(qa==='hub'){openHub();setTimeout(()=>{document.querySelector('header').style.display='none';$('statbar').style.display='none';window.scrollTo(0,0);},50);}else{showScreen('db');renderDb('Persija');renderStats();setTimeout(()=>{document.querySelector('header').style.display='none';$('statbar').style.display='none';window.scrollTo(0,0);},50);}}
+      if(qa==='hub'||qa==='db'||qa==='season'||qa==='dot'||qa==='autotest'){document.querySelector('header').style.display='none';$('statbar').style.display='none';G.stage=STAGES.length;G.debutDone=true;if(qa==='autotest'){openHub();ensurePro();PRO.player.coachTrust=99;PRO.player.rating=Math.max(PRO.player.rating,72);
+        const ms=matchSettings();ms.mode='all-starter';ms.display='inline';ms.speed=8;ms.autoPauseDecisions=false;save();renderHub();simSeason();
+        let steps=0,dots=0,summaries=0;
+        while(steps++<6){
+          if($('dotSkip')){dots++;$('dotSkip').click();}
+          else if($('nextMatchBtn')){summaries++;$('nextMatchBtn').click();}
+          else break;
+          if(!$('dotSkip')&&!$('nextMatchBtn'))break;
+        }
+        document.title='AUTOTEST '+JSON.stringify({steps,dots,summaries,
+          seasonDone:!!(G.lastReport&&G.lastReport.stats),
+          starts:G.lastReport&&G.lastReport.stats?G.lastReport.stats.starts:null,
+          apps:G.lastReport&&G.lastReport.stats?G.lastReport.stats.apps:null,
+          log:G.lastReport&&G.lastReport.log?G.lastReport.log.length:null,
+          overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth});
+        const d=document.createElement('div');d.id='autotestResult';d.textContent=document.title;document.body.appendChild(d);}
+      else if(qa==='season'||qa==='dot'){openHub();ensurePro();PRO.player.coachTrust=99;PRO.player.rating=Math.max(PRO.player.rating,72);persistPro();renderHub();if(qa==='dot'){matchSettings().display=qaParams.get('display')||'inline';simSeason();setTimeout(()=>{for(let i=0;i<40&&KEYMATCH&&!KEYMATCH.decision;i++)window.FCMatch.tick(KEYMATCH,0.5);drawKeyMatch();},80);}}
+      else if(qa==='hub'){openHub();setTimeout(()=>{document.querySelector('header').style.display='none';$('statbar').style.display='none';window.scrollTo(0,0);},50);}else{showScreen('db');renderDb('Persija');renderStats();setTimeout(()=>{document.querySelector('header').style.display='none';$('statbar').style.display='none';window.scrollTo(0,0);},50);}}
       if(qa==='match'||qa==='decision'||qa==='gk'){
         document.querySelector('header').style.display='none';$('statbar').style.display='none';G.stage=STAGES.length;startDebut();M.t=4;drawMatch(4);setTimeout(()=>{document.querySelector('header').style.display='none';$('statbar').style.display='none';window.scrollTo(0,0);},50);
         if(qa==='decision'){M.t=M.moments[0].dur;openDecision(performance.now());drawMatch(M.t);}
@@ -6721,12 +6972,36 @@ function renderHub(){
       +'<button class="btn" onclick="location.reload()">Karier baru</button></div>';
     $('hubBody').innerHTML=h;renderStats();return;
   }
-  h+='<div class="v2card"><label>Fokus latihan musim ini<br><select id="trainFocus" style="width:100%;padding:10px;margin:6px 0">'
+  const ms=matchSettings();
+  const inSeason=!!(PRO.seasonRun&&PRO.seasonRun.phase==='playing');
+  h+='<div class="v2card"><h3 style="margin:0 0 6px">Pengaturan gameplay</h3>'
+    +'<p class="small">Semua match saat kamu <b>starter</b> ditampilkan DOT taktiknya. Semua pemain bergerak otomatis; kamu hanya mengambil keputusan penting.</p>'
+    +'<div class="setgrid">'
+    +'<label>Mode pertandingan<select id="setMode">'
+    +'<option value="all-starter"'+(ms.mode==='all-starter'?' selected':'')+'>Semua starter tampil DOT</option>'
+    +'<option value="key"'+(ms.mode==='key'?' selected':'')+'>Match kunci saja</option>'
+    +'<option value="moments"'+(ms.mode==='moments'?' selected':'')+'>Momen penting saja</option>'
+    +'<option value="full-sim"'+(ms.mode==='full-sim'?' selected':'')+'>Simulasi penuh semusim</option></select></label>'
+    +'<label>Kecepatan DOT<select id="setSpeed">'
+    +[1,2,4,8].map(v=>'<option value="'+v+'"'+(ms.speed===v?' selected':'')+'>'+v+'×</option>').join('')+'</select></label>'
+    +'<label>Tampilan DOT<select id="setDisplay">'
+    +'<option value="full"'+(ms.display==='full'?' selected':'')+'>Layar penuh / full</option>'
+    +'<option value="inline"'+(ms.display==='inline'?' selected':'')+'>Di dalam halaman</option></select></label>'
+    +'<label>Arah lapangan<select id="setOrient">'
+    +'<option value="portrait"'+(ms.orientation==='portrait'?' selected':'')+'>Vertikal</option>'
+    +'<option value="landscape"'+(ms.orientation==='landscape'?' selected':'')+'>Horizontal / melebar</option></select></label>'
+    +'<label>Fokus latihan musim ini<select id="trainFocus">'
     +'<option value="balanced">Seimbang</option><option value="technical">Teknik</option><option value="physical">Fisik</option>'
     +'<option value="finishing">Finishing</option><option value="defending">Bertahan</option><option value="mentality">Mental</option>'
-    +'<option value="pace">Kecepatan</option><option value="passing">Umpan</option></select></label>'
-    +'<button class="btn" id="simSeasonBtn">Mainkan musim '+PRO.seasonYear+' →</button>'
-    +'<button class="btn ghost" id="keyMatchBtn">Tanding kunci (dot taktik)</button>'
+    +'<option value="pace">Kecepatan</option><option value="passing">Umpan</option></select></label></div>'
+    +'<div class="setchecks">'
+    +'<label><input type="checkbox" id="setAutoPause"'+(ms.autoPauseDecisions?' checked':'')+'> Auto-pause saat keputusan (3 detik)</label>'
+    +'<label><input type="checkbox" id="setPauseGoal"'+(ms.pauseOnGoal?' checked':'')+'> Pause sebentar saat gol</label>'
+    +'<label><input type="checkbox" id="setLabels"'+(ms.showLabels?' checked':'')+'> Nama pemain di DOT</label>'
+    +'<label><input type="checkbox" id="setAutoNext"'+(ms.autoNextNonStarter?' checked':'')+'> Cadangan/absen lanjut otomatis</label>'
+    +'</div>'
+    +'<button class="btn" id="simSeasonBtn">'+(inSeason?'Lanjutkan musim '+PRO.seasonYear+' →':'Mainkan musim '+PRO.seasonYear+' match demi match →')+'</button>'
+    +'<button class="btn ghost" id="keyMatchBtn">Latihan DOT (tidak masuk musim)</button>'
     +'<button class="btn ghost" id="lifeEventBtn">Kejadian hidup</button><div id="hubExtra"></div></div>';
   if(last){
     h+='<div class="v2card"><h3 style="margin:0 0 6px">Musim '+last.seasonYear+' selesai</h3>'
@@ -6745,6 +7020,7 @@ function renderHub(){
       +'<button class="btn ghost" onclick="rejectOffer('+i+')">Tolak</button></p>').join('')+'</div>';
   }
   $('hubBody').innerHTML=h;
+  wireMatchSettings();
   $('simSeasonBtn').onclick=simSeason;
   $('keyMatchBtn').onclick=startKeyMatch;
   $('lifeEventBtn').onclick=hubLifeEvent;
@@ -6755,18 +7031,310 @@ function standingsHtml(rows){
   return '<table class="v2table"><tr><th>#</th><th>Tim</th><th>Poin</th></tr>'
     +rows.map((r,i)=>{const mine=PRO&&r.clubId===PRO.player.clubId;return '<tr'+(mine?' style="color:var(--accent);font-weight:800"':'')+'><td>'+(i+1)+'</td><td>'+esc(r.name||r.clubName||(window.FCCareer.findClub(PRO,r.clubId)||{}).name||r.clubId||r.id)+(mine?' ★':'')+'</td><td>'+(r.played??'—')+'</td><td>'+(r.gd!=null?(r.gd>=0?'+':'')+r.gd:'—')+'</td><td>'+(r.points!=null?r.points:r.pts)+'</td></tr>';}).join('')+'</table>';
 }
+/* ---- gameplay settings ---- */
+function matchSettings(){
+  const d={mode:'all-starter',speed:2,display:'full',orientation:'portrait',
+    autoPauseDecisions:true,pauseOnGoal:false,showLabels:true,autoNextNonStarter:false};
+  G.matchSettings=Object.assign({},d,G.matchSettings||{});
+  if(!['all-starter','key','moments','full-sim'].includes(G.matchSettings.mode))G.matchSettings.mode='all-starter';
+  if(![1,2,4,8].includes(+G.matchSettings.speed))G.matchSettings.speed=2;
+  G.matchSettings.speed=+G.matchSettings.speed;
+  return G.matchSettings;
+}
+function wireMatchSettings(){
+  const ms=matchSettings();
+  const bind=(id,key,parse)=>{const el=$(id);if(!el)return;el.onchange=()=>{ms[key]=parse?parse(el):el.value;save();};};
+  bind('setMode','mode');bind('setSpeed','speed',el=>+el.value);
+  bind('setDisplay','display');bind('setOrient','orientation');
+  bind('setAutoPause','autoPauseDecisions',el=>el.checked);
+  bind('setPauseGoal','pauseOnGoal',el=>el.checked);
+  bind('setLabels','showLabels',el=>el.checked);
+  bind('setAutoNext','autoNextNonStarter',el=>el.checked);
+}
+let SEASON_UI=null;
 function simSeason(){
-  clearInterval(keyTimer);KEYMATCH=null;
-  ensurePro();
+  clearInterval(keyTimer);KEYMATCH=null;SEASON_UI=null;
+  ensurePro();const ms=matchSettings();
   const focus=($('trainFocus')||{}).value||'balanced';
-  const rep=window.FCCareer.simulateSeason(PRO,{trainingFocus:focus,offerCount:4});
+  if(ms.mode==='full-sim'&&!(PRO.seasonRun&&PRO.seasonRun.phase==='playing')){
+    const rep=window.FCCareer.simulateSeason(PRO,{trainingFocus:focus,offerCount:4});
+    finishSeasonUi(rep);return;
+  }
+  window.FCCareer.startSeason(PRO,{trainingFocus:focus,offerCount:4});
+  persistPro();advanceSeason();
+}
+function finishSeasonUi(rep){
   G.lastReport={seasonYear:rep.seasonYear,clubPosition:rep.clubPosition,championId:rep.championId,
     promoted:rep.promoted,relegated:rep.relegated,released:rep.released,
-    stats:rep.stats,awards:rep.awards,national:rep.national,standings:rep.standings};
+    stats:rep.stats,awards:rep.awards,national:rep.national,standings:rep.standings,log:rep.log||[]};
   G.offers=rep.offers||[];
   if(rep.stats){G.goals=(G.goals||0)+(rep.stats.goals||0);G.assists=(G.assists||0)+(rep.stats.assists||0);}
   S().uang+=Math.round((PRO.player.contract?PRO.player.contract.wageWeeklyEUR*52:0)/10000);
   persistPro();renderHub();
+  const el=$('hubExtra');
+  if(el)el.innerHTML='<p>✅ Musim '+rep.seasonYear+' selesai. Starter '+(rep.stats?rep.stats.starts:0)
+    +'× · main '+(rep.stats?rep.stats.apps:0)+'× · gol '+(rep.stats?rep.stats.goals:0)
+    +' · assist '+(rep.stats?rep.stats.assists:0)+'.</p>'+seasonLogHtml(rep.log||[]);
+}
+function seasonLogHtml(log){
+  if(!log||!log.length)return '';
+  const st={starter:'Starter',sub:'Cadangan masuk',unused:'Tidak dimainkan',injured:'Absen cedera'};
+  return '<div class="matchlog" aria-label="Hasil pertandingan musim ini">'+log.slice().reverse().map(e=>
+    '<div>Pekan '+e.round+' · '+esc(e.homeName)+' <b>'+e.homeGoals+'–'+e.awayGoals+'</b> '+esc(e.awayName)
+    +' · <span class="statuspill">'+(st[e.status]||e.status)+'</span>'
+    +(e.minutes?' · '+e.minutes+' mnt':'')+(e.goals?' · ⚽'+e.goals:'')+(e.assists?' · assist '+e.assists:'')
+    +(e.rating?' · rating '+e.rating:'')+(e.source==='dot'?' · DOT':'')+'</div>').join('')+'</div>';
+}
+function shouldShowDot(nxt){
+  const ms=matchSettings();
+  if(!nxt.started)return false;
+  if(ms.mode==='all-starter'||ms.mode==='moments')return true;
+  if(ms.mode==='key')return !!(nxt.keyMatch&&nxt.keyMatch.isKey);
+  return false;
+}
+function advanceSeason(){
+  ensurePro();clearInterval(keyTimer);KEYMATCH=null;
+  const nxt=window.FCCareer.nextSeasonMatch(PRO);
+  persistPro();
+  if(nxt.done){finishSeasonUi(window.FCCareer.finishSeason(PRO));return;}
+  if(shouldShowDot(nxt)){startDotMatch(nxt,false);return;}
+  /* sub / unused / injured / non-key starter: resolve, show summary */
+  const entry=window.FCCareer.resolveSeasonMatch(PRO,null);
+  persistPro();
+  const ms=matchSettings();
+  const st={starter:'Starter (disimulasikan)',sub:'Cadangan masuk',unused:'Tidak dimainkan',injured:'Absen cedera'};
+  const box=$('hubExtra');if(!box){renderHub();return;}
+  box.innerHTML='<div class="v2card"><div class="dotbar"><b>Pekan '+entry.round+' / '+nxt.totalRounds+'</b>'
+    +'<span class="statuspill">'+(st[entry.status]||entry.status)+'</span></div>'
+    +'<p style="font-size:18px;margin:6px 0">'+esc(entry.homeName)+' <b>'+entry.homeGoals+'–'+entry.awayGoals+'</b> '+esc(entry.awayName)+'</p>'
+    +'<p class="small">'+(entry.minutes?'Kamu main '+entry.minutes+' menit':'Kamu tidak main')
+    +(entry.goals?' · ⚽ '+entry.goals+' gol':'')+(entry.assists?' · assist '+entry.assists:'')
+    +(entry.rating?' · rating '+entry.rating:'')
+    +' · Starter musim ini: '+PRO.seasonRun.stats.starts+'× · Main: '+PRO.seasonRun.stats.apps+'×</p>'
+    +'<button class="btn" id="nextMatchBtn">Match berikutnya →</button>'
+    +'<button class="btn ghost" id="simRestBtn">Simulasikan sisa musim</button>'
+    +seasonLogHtml(PRO.seasonRun.log)+'</div>';
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+  $('nextMatchBtn').onclick=advanceSeason;
+  $('simRestBtn').onclick=simRestOfSeason;
+  if(ms.autoNextNonStarter)setTimeout(()=>{if($('nextMatchBtn'))advanceSeason();},900);
+}
+function simRestOfSeason(){
+  clearInterval(keyTimer);KEYMATCH=null;
+  let guard=0;
+  while(guard++<200){const n=window.FCCareer.nextSeasonMatch(PRO);if(n.done)break;
+    window.FCCareer.resolveSeasonMatch(PRO,null);}
+  persistPro();finishSeasonUi(window.FCCareer.finishSeason(PRO));
+}
+function dotQuality(strength){return Math.max(45,Math.min(92,Math.round(strength||65)));}
+function startDotMatch(nxt,exhibition){
+  ensurePro();const ms=matchSettings();
+  const club=window.FCCareer.getClub(PRO);
+  const myName=exhibition?(club?club.name:C().club[0]):nxt.clubName;
+  const oppName=exhibition?C().rival[0]:(nxt.isHome?nxt.awayName:nxt.homeName);
+  const myQ=exhibition?70:dotQuality(nxt.isHome?nxt.homeStrength:nxt.awayStrength);
+  const oppQ=exhibition?72:dotQuality(nxt.opponentStrength);
+  const seed=exhibition?(Date.now()%100000)
+    :(PRO.seasonYear*1000+nxt.round*37+(PRO.player.age*131))%100000;
+  KEYMATCH=window.FCMatch.createMatch({seed,
+    teams:{blue:{name:myName,formation:'4-3-3',coach:'one-two-touch',quality:myQ},
+           red:{name:oppName,formation:'4-2-3-1',coach:'gegenpress',quality:oppQ}},
+    userTeam:'blue',userRole:C().position,userName:C().name,
+    userAttrs:{shooting:S().teknik,passing:S().teknik,composure:S().mental,pace:S().kecepatan},
+    userPersonality:{selfish:40,teamwork:70,discipline:70},
+    coachTrust:PRO.player.coachTrust,decisionFrequency:0.5});
+  SEASON_UI={nxt:exhibition?null:nxt,exhibition:!!exhibition,paused:false,
+    speed:ms.speed,userMinutes:90,userOffMinute:null,goalPauseUntil:0,finished:false};
+  const land=ms.orientation==='landscape';
+  const title=exhibition?'Latihan DOT':'Pekan '+nxt.round+' / '+nxt.totalRounds+' · STARTER'
+    +(nxt.keyMatch&&nxt.keyMatch.isKey?' · MATCH KUNCI':'');
+  $('hubExtra').innerHTML='<div class="dotwrap" id="dotWrap">'
+    +'<div class="dotbar"><b>'+esc(title)+'</b><span class="statuspill">'+esc(myName)+' vs '+esc(oppName)+'</span></div>'
+    +'<p id="keyComm" aria-live="polite" style="margin:6px 0">Kick-off! Dot biru timmu, merah lawan, kuning itu kamu. Semua pemain bergerak otomatis.</p>'
+    +'<canvas id="keyPitch" role="img" aria-label="Lapangan taktik DOT, dot bernomor dengan nama pemain" width="'+(land?940:660)+'" height="'+(land?640:940)+'"></canvas>'
+    +'<div id="keyDecision"></div>'
+    +'<div class="dotcontrols">'
+    +'<button id="dotPause">⏸ Pause</button>'
+    +'<button id="dotSpeed">Kecepatan '+SEASON_UI.speed+'×</button>'
+    +'<button id="dotOrient">'+(land?'Vertikal':'Melebar')+'</button>'
+    +'<button id="dotFull">⛶ Layar penuh</button>'
+    +'<button id="dotSkip">Lewati match ⏩</button></div>'
+    +'<p class="small">Nama dibuat besar dan label diatur anti-tabrakan. Keputusan penting '
+    +(ms.autoPauseDecisions?'auto-pause 3 detik.':'dipilih otomatis mengikuti kepribadianmu.')+'</p></div>';
+  $('dotWrap').scrollIntoView({behavior:'smooth',block:'start'});
+  if(ms.display==='full')setTimeout(()=>toggleDotFull(true),60);
+  $('dotPause').onclick=()=>{SEASON_UI.paused=!SEASON_UI.paused;
+    $('dotPause').textContent=SEASON_UI.paused?'▶ Lanjut':'⏸ Pause';};
+  $('dotSpeed').onclick=()=>{const speeds=[1,2,4,8];
+    SEASON_UI.speed=speeds[(speeds.indexOf(SEASON_UI.speed)+1)%speeds.length];
+    matchSettings().speed=SEASON_UI.speed;save();
+    $('dotSpeed').textContent='Kecepatan '+SEASON_UI.speed+'×';};
+  $('dotOrient').onclick=()=>{const m=matchSettings();
+    m.orientation=m.orientation==='landscape'?'portrait':'landscape';save();
+    const keep={nxt:SEASON_UI.nxt,ex:SEASON_UI.exhibition};
+    clearInterval(keyTimer);startDotMatch(keep.nxt,keep.ex);};
+  $('dotFull').onclick=()=>toggleDotFull(false);
+  $('dotSkip').onclick=()=>{let g=0;
+    while(KEYMATCH&&!KEYMATCH.finished&&g++<40000){
+      if(KEYMATCH.decision)autoResolveDecision();
+      window.FCMatch.tick(KEYMATCH,0.5);}
+    drawKeyMatch();finishDotMatch();};
+  initAudio();drawKeyMatch();
+  clearInterval(keyTimer);
+  keyTimer=setInterval(dotTick,200);
+}
+function toggleDotFull(onlyEnter){
+  const wrap=$('dotWrap');if(!wrap)return;
+  const isFull=document.fullscreenElement===wrap||wrap.classList.contains('dotfull');
+  if(isFull&&!onlyEnter){
+    if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+    wrap.classList.remove('dotfull');document.body.style.overflow='';return;
+  }
+  if(!isFull){
+    /* full view immediately (works even where native fullscreen is refused) */
+    wrap.classList.add('dotfull');document.body.style.overflow='hidden';window.scrollTo(0,0);
+    if(wrap.requestFullscreen)wrap.requestFullscreen().catch(()=>{});
+  }
+}
+function autoResolveDecision(){
+  if(!KEYMATCH||!KEYMATCH.decision)return;
+  const dec=KEYMATCH.decision;
+  let id=null;
+  try{id=window.FCMatch.chooseTimeoutOption(dec.options,KEYMATCH);}catch(e){}
+  if(!id||!dec.options.some(o=>o.id===id))id=dec.options[0].id;
+  window.FCMatch.resolveDecision(KEYMATCH,id);
+  const box=$('keyDecision');if(box){box.innerHTML='';delete box.dataset.open;}
+}
+function dotTick(){
+  if(!KEYMATCH||!SEASON_UI){clearInterval(keyTimer);return;}
+  if(SEASON_UI.paused)return;
+  const ms=matchSettings();
+  if(Date.now()<SEASON_UI.goalPauseUntil)return;
+  if(KEYMATCH.decision){
+    if(ms.autoPauseDecisions){window.FCMatch.tick(KEYMATCH,0.2);showKeyDecision();drawKeyMatch();}
+    else autoResolveDecision();
+    if(KEYMATCH&&KEYMATCH.finished)finishDotMatch();
+    return;
+  }
+  /* moments mode: fast-forward between important moments */
+  const base=ms.mode==='moments'&&!SEASON_UI.exhibition?260:34;
+  const steps=Math.round(base*SEASON_UI.speed);
+  const beforeGoals=KEYMATCH.score.blue+KEYMATCH.score.red;
+  for(let i=0;i<steps&&!KEYMATCH.decision&&!KEYMATCH.finished;i++)
+    window.FCMatch.tick(KEYMATCH,0.5);
+  const user=KEYMATCH.players.find(p=>p.isUser);
+  if(user&&!user.onPitch&&SEASON_UI.userOffMinute==null)
+    SEASON_UI.userOffMinute=Math.max(1,Math.floor(KEYMATCH.minute));
+  drawKeyMatch();
+  const cues=window.FCMatch.drainAudioCues(KEYMATCH);
+  if(cues.some(c=>c.type==='goal')){roarSound();
+    if(ms.pauseOnGoal)SEASON_UI.goalPauseUntil=Date.now()+1600;}
+  if(KEYMATCH.decision){
+    if(ms.autoPauseDecisions)showKeyDecision();else autoResolveDecision();
+  }
+  if(KEYMATCH.finished)finishDotMatch();
+}
+function finishDotMatch(){
+  if(!KEYMATCH||!SEASON_UI||SEASON_UI.finished)return;
+  SEASON_UI.finished=true;clearInterval(keyTimer);
+  const wrap=$('dotWrap');
+  if(wrap){wrap.classList.remove('dotfull');document.body.style.overflow='';
+    if(document.fullscreenElement===wrap)document.exitFullscreen().catch(()=>{});}
+  const user=KEYMATCH.players.find(p=>p.isUser)||{goals:0,assists:0};
+  const minutes=SEASON_UI.userOffMinute||90;
+  if(SEASON_UI.exhibition){
+    const kc=$('keyComm');
+    if(kc)kc.textContent='Peluit panjang: '+KEYMATCH.score.blue+'–'+KEYMATCH.score.red+'. Latihan selesai.';
+    if(!G.keyMatchRewardSeason||G.keyMatchRewardSeason!==PRO.seasonYear){
+      G.keyMatchRewardSeason=PRO.seasonYear;
+      S().populer=clamp(S().populer+(KEYMATCH.score.blue>KEYMATCH.score.red?5:KEYMATCH.score.blue===KEYMATCH.score.red?3:1),0,999);}
+    save();renderStats();return;
+  }
+  const nxt=SEASON_UI.nxt;
+  const external=nxt.isHome
+    ?{homeGoals:KEYMATCH.score.blue,awayGoals:KEYMATCH.score.red,
+      player:{minutes,goals:user.goals||0,assists:user.assists||0}}
+    :{homeGoals:KEYMATCH.score.red,awayGoals:KEYMATCH.score.blue,
+      player:{minutes,goals:user.goals||0,assists:user.assists||0}};
+  const entry=window.FCCareer.resolveSeasonMatch(PRO,external);
+  persistPro();
+  const box=$('hubExtra');
+  box.innerHTML='<div class="v2card"><div class="dotbar"><b>Pekan '+entry.round+' selesai · STARTER · DOT</b>'
+    +'<span class="statuspill">Rating '+(entry.rating||'—')+'</span></div>'
+    +'<p style="font-size:20px;margin:6px 0">'+esc(entry.homeName)+' <b>'+entry.homeGoals+'–'+entry.awayGoals+'</b> '+esc(entry.awayName)+'</p>'
+    +'<p class="small">Kamu main '+entry.minutes+' menit · ⚽ '+entry.goals+' gol · assist '+entry.assists
+    +' · Starter musim ini: '+PRO.seasonRun.stats.starts+'× · Main: '+PRO.seasonRun.stats.apps+'×'
+    +' · Gol musim ini: '+PRO.seasonRun.stats.goals+'</p>'
+    +'<button class="btn" id="nextMatchBtn">Match berikutnya →</button>'
+    +'<button class="btn ghost" id="simRestBtn">Simulasikan sisa musim</button>'
+    +seasonLogHtml(PRO.seasonRun.log)+'</div>';
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+  $('nextMatchBtn').onclick=advanceSeason;
+  $('simRestBtn').onclick=simRestOfSeason;
+  KEYMATCH=null;SEASON_UI=null;
+}
+function startKeyMatch(){startDotMatch(null,true);}
+function drawKeyMatch(){
+  const cv=$('keyPitch');if(!cv||!KEYMATCH)return;const x=cv.getContext('2d');
+  const ms=matchSettings();const land=cv.width>cv.height;
+  const rs=window.FCMatch.getRenderState(KEYMATCH,land?'landscape':'portrait');
+  const W=cv.width,H=cv.height,pad=26,pw=W-pad*2,ph=H-pad*2;
+  x.clearRect(0,0,W,H);
+  /* eye-comfortable pitch: soft green stripes, no harsh glow */
+  for(let i=0;i<10;i++){x.fillStyle=i%2?'#175c33':'#1a683a';
+    if(land)x.fillRect(pad+pw*i/10,pad,pw/10,ph);else x.fillRect(pad,pad+ph*i/10,pw,ph/10);}
+  x.strokeStyle='rgba(255,255,255,.65)';x.lineWidth=3;x.strokeRect(pad,pad,pw,ph);
+  x.beginPath();
+  if(land){x.moveTo(W/2,pad);x.lineTo(W/2,H-pad);}else{x.moveTo(pad,H/2);x.lineTo(W-pad,H/2);}
+  x.stroke();x.beginPath();x.arc(W/2,H/2,Math.min(pw,ph)*0.14,0,7);x.stroke();
+  const boxW=land?pw*0.14:pw*0.52,boxH=land?ph*0.52:ph*0.14;
+  x.strokeRect(land?pad:W/2-boxW/2,land?H/2-boxH/2:pad,boxW,boxH);
+  x.strokeRect(land?W-pad-boxW:W/2-boxW/2,land?H/2-boxH/2:H-pad-boxH,boxW,boxH);
+  const last=KEYMATCH.commentary[KEYMATCH.commentary.length-1];
+  const kcEl=$('keyComm');
+  if(kcEl)kcEl.textContent='Menit '+Math.floor(KEYMATCH.minute)+' · '
+    +KEYMATCH.teams.blue.name+' '+KEYMATCH.score.blue+'–'+KEYMATCH.score.red+' '
+    +KEYMATCH.teams.red.name+(last?' · '+(last.text||last):'');
+  const R=land?17:18;
+  rs.dots.forEach(d=>{
+    const px=pad+d.x/100*pw,py=pad+d.y/100*ph;
+    if(d.isUser){x.strokeStyle='#ffd23f';x.lineWidth=5;
+      x.beginPath();x.arc(px,py,R+5,0,7);x.stroke();}
+    x.fillStyle=d.isUser?'#ffd23f':d.team==='blue'?'#2f7bff':'#e63946';
+    x.beginPath();x.arc(px,py,R,0,7);x.fill();
+    x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=2.5;x.stroke();
+    x.fillStyle=d.isUser?'#201600':'#fff';x.font='bold 16px Arial';
+    x.textAlign='center';x.textBaseline='middle';x.fillText(d.number,px,py+1);
+  });
+  if(rs.ball){x.fillStyle='#fff';x.strokeStyle='#123';x.lineWidth=2;
+    x.beginPath();x.arc(pad+rs.ball.x/100*pw,pad+rs.ball.y/100*ph,7,0,7);x.fill();x.stroke();}
+  if(ms.showLabels){
+    x.font='bold 17px Arial';x.textBaseline='middle';
+    rs.dots.forEach(d=>{
+      if(d.labelVisible===false&&!d.isUser)return;
+      const label=d.labelName||d.shortName||'';if(!label)return;
+      const lx=pad+(d.labelX!=null?d.labelX:d.x)/100*pw;
+      const ly=pad+(d.labelY!=null?d.labelY:d.y)/100*ph;
+      x.textAlign=d.labelAnchor==='left'?'left':d.labelAnchor==='right'?'right':'center';
+      x.lineWidth=5;x.strokeStyle='rgba(4,32,18,.92)';x.strokeText(label,lx,ly);
+      x.fillStyle=d.isUser?'#ffe27a':'#ffffff';x.fillText(label,lx,ly);
+    });
+  }
+}
+function showKeyDecision(){
+  const box=$('keyDecision');if(!box||box.dataset.open||!KEYMATCH||!KEYMATCH.decision)return;
+  box.dataset.open='1';
+  const dec=KEYMATCH.decision;
+  box.innerHTML='<p style="margin:10px 0 4px"><b>Keputusanmu — 3 detik!</b> '
+    +esc(dec.prompt||'')+'</p>'+dec.options.map(o=>
+    '<button class="choice" data-kd="'+o.id+'"><span>'+esc(o.label)+' · '+o.success+'%</span></button>').join('');
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  box.querySelectorAll('[data-kd]').forEach(b=>b.onclick=()=>{
+    window.FCMatch.resolveDecision(KEYMATCH,b.dataset.kd);
+    box.innerHTML='';delete box.dataset.open;drawKeyMatch();});
+  setTimeout(()=>{if(KEYMATCH&&KEYMATCH.decision&&box.dataset.open){
+    box.innerHTML='<p class="small">Waktu habis — kepribadianmu yang memilih.</p>';
+    delete box.dataset.open;}},3400);
 }
 function acceptOffer(i){
   const o=(G.offers||[])[i];if(!o)return;
@@ -6801,71 +7369,6 @@ function hubLifeEvent(){
       +(fxText?'<div class="fx">'+esc(fxText)+'</div>':'');
     save();renderStats();
   });
-}
-function startKeyMatch(){
-  ensurePro();const club=window.FCCareer.getClub(PRO);
-  KEYMATCH=window.FCMatch.createMatch({seed:Date.now()%100000,
-    teams:{blue:{name:club?club.name:C().club[0],formation:'4-3-3',coach:'one-two-touch',quality:70},
-           red:{name:C().rival[0],formation:'4-2-3-1',coach:'gegenpress',quality:72}},
-    userTeam:'blue',userRole:C().position,userName:C().name,
-    userAttrs:{shooting:S().teknik,passing:S().teknik,composure:S().mental,pace:S().kecepatan},
-    userPersonality:{selfish:40,teamwork:70,discipline:70},decisionFrequency:0.5});
-  $('hubExtra').innerHTML='<p id="keyComm" aria-live="polite">Kick-off! Dot biru timmu, merah lawan. Nama + nomor terlihat.</p>'
-    +'<canvas id="keyPitch" role="img" aria-label="Lapangan taktik pertandingan kunci, dot bernomor dengan nama singkat" width="330" height="470" style="width:100%;max-width:330px;display:block;margin:auto;background:#0b3d24;border-radius:12px"></canvas>'
-    +'<div id="keyDecision"></div>';
-  let ticks=0;initAudio();
-  clearInterval(keyTimer);
-  keyTimer=setInterval(()=>{
-    if(!KEYMATCH){clearInterval(keyTimer);return;}
-    if(KEYMATCH.decision){window.FCMatch.tick(KEYMATCH,0.25);}
-    else{for(let i=0;i<48&&!KEYMATCH.decision&&!KEYMATCH.finished;i++)window.FCMatch.tick(KEYMATCH,0.5);}
-    drawKeyMatch();ticks++;
-    const cues=window.FCMatch.drainAudioCues(KEYMATCH);
-    if(cues.some(c=>c.type==='goal'))roarSound();
-    if(KEYMATCH.decision)showKeyDecision();
-    if(KEYMATCH.finished||ticks>2000){clearInterval(keyTimer);
-      const kc=$('keyComm');
-      if(kc)kc.textContent='Peluit panjang menit '+Math.floor(KEYMATCH.minute)+': '+KEYMATCH.score.blue+'–'+KEYMATCH.score.red+'. Pertandingan kunci selesai.';
-      if(!G.keyMatchRewardSeason||G.keyMatchRewardSeason!==PRO.seasonYear){
-        G.keyMatchRewardSeason=PRO.seasonYear;
-        S().populer=clamp(S().populer+(KEYMATCH.score.blue>KEYMATCH.score.red?5:KEYMATCH.score.blue===KEYMATCH.score.red?3:1),0,999);}
-      save();renderStats();}
-  },250);
-}
-function drawKeyMatch(){
-  const cv=$('keyPitch');if(!cv||!KEYMATCH)return;const x=cv.getContext('2d');
-  const rs=window.FCMatch.getRenderState(KEYMATCH,'portrait');
-  x.clearRect(0,0,330,470);x.strokeStyle='rgba(255,255,255,.5)';x.strokeRect(15,15,300,440);
-  x.beginPath();x.moveTo(15,235);x.lineTo(315,235);x.stroke();
-  x.beginPath();x.arc(165,235,42,0,7);x.stroke();
-  const last=KEYMATCH.commentary[KEYMATCH.commentary.length-1];
-  const kcEl=$('keyComm');if(last&&kcEl)kcEl.textContent='Menit '+Math.floor(KEYMATCH.minute)+' · '+KEYMATCH.score.blue+'–'+KEYMATCH.score.red+' · '+(last.text||last);
-  const placedLabels=[];
-  rs.dots.forEach(d=>{
-    const px=15+d.x/100*300,py=15+d.y/100*440;
-    x.fillStyle=d.isUser?'#ffd23f':d.team==='blue'?'#2f7bff':'#e63946';
-    x.beginPath();x.arc(px,py,d.isUser?11:9,0,7);x.fill();
-    x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=1.5;x.stroke();
-    x.fillStyle=d.isUser?'#201600':'#fff';x.font='bold 9px Arial';x.textAlign='center';x.fillText(d.number,px,py+3);
-    const label=String(d.shortName||'').slice(0,12);if(!label)return;
-    x.font='bold 8px Arial';const w=x.measureText(label).width;
-    let lx=Math.max(18+w/2,Math.min(312-w/2,px)),ly=py-14;
-    for(const q of placedLabels){if(Math.abs(q.x-lx)<(q.w+w)/2+3&&Math.abs(q.y-ly)<10)ly=q.y+22;}
-    ly=Math.max(24,Math.min(462,ly));placedLabels.push({x:lx,y:ly,w});
-    x.lineWidth=3;x.strokeStyle='rgba(4,32,18,.88)';x.strokeText(label,lx,ly);
-    x.fillStyle='#fff';x.fillText(label,lx,ly);
-  });
-  if(rs.ball){x.fillStyle='#fff';x.beginPath();x.arc(15+rs.ball.x/100*300,15+rs.ball.y/100*440,4,0,7);x.fill();}
-}
-function showKeyDecision(){
-  const box=$('keyDecision');if(!box||box.dataset.open)return;box.dataset.open='1';
-  const dec=KEYMATCH.decision;
-  box.innerHTML='<p><b>Keputusanmu — 3 detik!</b></p>'+dec.options.map(o=>
-    '<button class="choice" data-kd="'+o.id+'"><span>'+esc(o.label)+' · '+o.success+'%</span></button>').join('');
-  box.querySelectorAll('[data-kd]').forEach(b=>b.onclick=()=>{
-    window.FCMatch.resolveDecision(KEYMATCH,b.dataset.kd);box.innerHTML='';delete box.dataset.open;drawKeyMatch();
-  });
-  setTimeout(()=>{if(KEYMATCH&&KEYMATCH.decision){box.innerHTML='<p class="small">Waktu habis — kepribadianmu yang memilih.</p>';delete box.dataset.open;}},3400);
 }
 function renderDb(q){
   const db=window.FCDB;const query=(q||'').trim();const ql=query.toLowerCase();
@@ -6912,7 +7415,15 @@ window.QA={
   state:()=>({screen:G&&G.screen,stage:G&&G.stage,stats:G&&G.stats}),
   match:()=>M?{labels:M.labelRects||[],dots:(M.current||[]).map(o=>o.q),moment:M.moment,decision:!!M.decision,choice:M.choice,finished:M.finished}:null,
   v2:()=>({db:{countries:FCDB.countries.length,leagues:FCDB.leagues.length,clubs:FCDB.clubs.length,players:FCDB.players.length,counts:FCDB.counts},lifeEvents:FCLife.EVENTS.length,pro:PRO?{age:PRO.player.age,rating:PRO.player.rating,status:PRO.status}:null}),
-  simSeason:()=>{openHub();simSeason();return window.QA.v2();}
+  simSeason:()=>{openHub();simSeason();return window.QA.v2();},
+  seasonState:()=>({settings:G?matchSettings():null,
+    run:PRO&&PRO.seasonRun?{round:PRO.seasonRun.roundIndex+1,total:PRO.seasonRun.totalRounds,
+      pending:PRO.seasonRun.pending?PRO.seasonRun.pending.selection.status:null,
+      stats:PRO.seasonRun.stats,log:PRO.seasonRun.log.length}:null,
+    dot:KEYMATCH?{minute:Math.floor(KEYMATCH.minute),score:KEYMATCH.score,
+      decision:!!KEYMATCH.decision,finished:KEYMATCH.finished,
+      dots:window.FCMatch.getRenderState(KEYMATCH,'portrait').dots.length}:null,
+    overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth})
 };
 </script>
 </body>

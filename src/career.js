@@ -1186,51 +1186,65 @@
     return events;
   }
 
-  /* ---------------- player match performance ---------------- */
-  function playerMatch(career, club, opponent, result, isHome, stats, leagueStrength) {
+  /* ---------------- player match performance ----------------
+     Selection is decided BEFORE the result so the UI can show the DOT
+     tactical match for every start (Gun rule) and only then resolve it
+     with the DOT scoreline. Statuses: starter | sub | unused | injured. */
+  function decideSelection(career, club) {
     var p = career.player;
-    if (p.injuredWeeks > 0) {
-      p.injuredWeeks--;
-      stats.missedInjured++;
-      p.energy = clamp(p.energy + 9, 0, 100);
-      return null;
-    }
+    if (p.injuredWeeks > 0) return { status: 'injured', started: false,
+      startProb: 0, injuredWeeks: p.injuredWeeks };
     var selection = p.coachTrust + (p.rating - club.strength) * 0.8 + p.form * 3 + (p.energy - 70) * 0.18
       + (p.age <= 18 ? -14 : p.age >= 34 ? -6 : 0);
     var startProb = clamp((selection - 28) / 62, 0.02, 0.97);
     var started = rChance(career, startProb);
     var inSquad = started || rChance(career, clamp(startProb + 0.38, 0.1, 0.98));
-    if (!inSquad) {
+    return { status: started ? 'starter' : inSquad ? 'sub' : 'unused',
+      started: started, startProb: round2(startProb) };
+  }
+  function recordPlayerMatch(career, club, opponent, result, isHome, stats, leagueStrength, selection, external) {
+    var p = career.player;
+    selection = selection || decideSelection(career, club);
+    if (selection.status === 'injured') {
+      p.injuredWeeks = Math.max(0, p.injuredWeeks - 1);
+      stats.missedInjured++;
+      p.energy = clamp(p.energy + 9, 0, 100);
+      return { minutes: 0, started: false, status: 'injured', goals: 0, assists: 0, rating: null };
+    }
+    if (selection.status === 'unused') {
       stats.unused++;
       p.coachTrust = clamp(p.coachTrust - 0.35, 0, 100);
       p.energy = clamp(p.energy + 8, 0, 100);
-      return { minutes: 0, started: false };
+      return { minutes: 0, started: false, status: 'unused', goals: 0, assists: 0, rating: null };
     }
-    var minutes = started
-      ? (p.positionGroup === 'GK' ? 90 : Math.round(clamp(rNormal(career, 79, 11), 45, 90)))
+    var started = selection.status === 'starter';
+    var ext = external && external.player ? external.player : null;
+    var minutes = ext && isNum(ext.minutes) ? clamp(Math.round(ext.minutes), 1, 90)
+      : started ? (p.positionGroup === 'GK' ? 90 : Math.round(clamp(rNormal(career, 79, 11), 45, 90)))
       : rInt(career, 6, 34);
     var teamGoals = isHome ? result.homeGoals : result.awayGoals;
     var oppGoals = isHome ? result.awayGoals : result.homeGoals;
     var minuteShare = minutes / 90;
     var levelEdge = clamp(1 + (p.rating - opponent.strength) * 0.016, 0.5, 1.45);
     var goals = 0, assists = 0, i;
-    for (i = 0; i < teamGoals; i++) {
+    if (ext && isNum(ext.goals)) goals = clamp(Math.round(ext.goals), 0, teamGoals);
+    else for (i = 0; i < teamGoals; i++) {
       if (rChance(career, clamp(goalShare(p.position) * minuteShare * levelEdge, 0, 0.85))) goals++;
     }
-    for (i = 0; i < teamGoals - goals; i++) {
+    if (ext && isNum(ext.assists)) assists = clamp(Math.round(ext.assists), 0, Math.max(0, teamGoals - goals));
+    else for (i = 0; i < teamGoals - goals; i++) {
       if (rChance(career, clamp(assistShare(p.position) * minuteShare * levelEdge, 0, 0.8))) assists++;
     }
     var cleanSheet = oppGoals === 0 && minutes >= 60;
-    var rating = 6.75
+    var rating = ext && isNum(ext.rating) ? ext.rating : 6.75
       + (p.rating - num(leagueStrength, opponent.strength)) * 0.015
       + (num(leagueStrength, opponent.strength) - opponent.strength) * 0.004
-      + p.form * 0.09
-      + (p.energy - 70) * 0.004
+      + p.form * 0.09 + (p.energy - 70) * 0.004
       + goals * 0.62 + assists * 0.38
       + (cleanSheet && p.positionGroup !== 'FW' ? 0.34 : 0)
       + (teamGoals > oppGoals ? 0.16 : teamGoals < oppGoals ? -0.14 : 0)
       + rNormal(career, 0, 0.42);
-    if (minutes < 30) rating = 6.3 + (rating - 6.3) * 0.55; /* cameos regress to mean */
+    if (!(ext && isNum(ext.rating)) && minutes < 30) rating = 6.3 + (rating - 6.3) * 0.55;
     rating = round2(clamp(rating, 4.6, 10));
     stats.apps++; if (started) stats.starts++;
     stats.minutes += minutes; stats.goals += goals; stats.assists += assists;
@@ -1243,8 +1257,11 @@
     p.coachTrust = clamp(round1(p.coachTrust + clamp(trustDelta, -3.2, 3.6)), 0, 100);
     var injury = rollInjury(career, 0.011 * minuteShare + (p.energy < 40 ? 0.012 : 0));
     if (injury) stats.injuries.push(injury);
-    return { minutes: minutes, started: started, goals: goals, assists: assists,
-      rating: rating, cleanSheet: cleanSheet, injury: injury };
+    return { minutes: minutes, started: started, status: selection.status,
+      goals: goals, assists: assists, rating: rating, cleanSheet: cleanSheet, injury: injury };
+  }
+  function playerMatch(career, club, opponent, result, isHome, stats, leagueStrength) {
+    return recordPlayerMatch(career, club, opponent, result, isHome, stats, leagueStrength, null, null);
   }
 
   /* ---------------- season loop ---------------- */
@@ -1288,65 +1305,222 @@
     return events;
   }
 
-  function simulateSeason(career, options) {
+  /* ---------------- match-by-match season ----------------
+     startSeason -> nextSeasonMatch (selection known, result not yet) ->
+     resolveSeasonMatch (sim result OR external DOT result) -> ... ->
+     finishSeason. State lives in career.seasonRun (JSON-safe) so a save
+     mid-season resumes at the exact next match. simulateSeason is the
+     full-sim wrapper over the same engine. */
+  function seasonClubMap(career, run) {
+    var byId = {};
+    leagueClubs(career, run.leagueId).forEach(function (c) { byId[c.id] = c; });
+    if (run.clubId && !byId[run.clubId]) { var own = findClub(career, run.clubId); if (own) byId[own.id] = own; }
+    return byId;
+  }
+  function syncClubForm(career, run) {
+    var byId = seasonClubMap(career, run);
+    (run.standings || []).forEach(function (t) { if (byId[t.clubId]) byId[t.clubId].form = t.form || []; });
+    return byId;
+  }
+  function startSeason(career, options) {
     options = options || {};
+    if (career.seasonRun && career.seasonRun.phase === 'playing'
+        && career.seasonRun.seasonYear === career.seasonYear) return career.seasonRun;
     var p = career.player;
-    if (p.status === 'retired') return { retired: true, seasonYear: career.seasonYear };
-    var seasonYear = career.seasonYear, ageAtSeason = p.age;
-    var club = getClub(career);
-    var stats = { seasonYear: seasonYear, age: ageAtSeason, clubId: p.clubId,
-      clubName: club ? club.name : null, leagueName: null, apps: 0, starts: 0,
-      minutes: 0, goals: 0, assists: 0, cleanSheets: 0, motm: 0, unused: 0,
-      missedInjured: 0, ratingSum: 0, avgRating: 0, injuries: [], majorInjuryWeeks: 0 };
-    var table = [], sorted = [], clubPosition = null, championId = null;
-    var league = currentLeague(career);
-
+    if (p.status === 'retired') return null;
+    var club = getClub(career), league = currentLeague(career);
+    var stats = { seasonYear: career.seasonYear, age: p.age, clubId: p.clubId,
+      clubName: club ? club.name : null, leagueName: league ? league.name : null,
+      apps: 0, starts: 0, minutes: 0, goals: 0, assists: 0, cleanSheets: 0,
+      motm: 0, unused: 0, missedInjured: 0, ratingSum: 0, avgRating: 0,
+      injuries: [], majorInjuryWeeks: 0 };
+    var run = { version: 1, phase: 'playing', seasonYear: career.seasonYear,
+      ageAtSeason: p.age, clubId: p.clubId, clubName: stats.clubName,
+      leagueId: league ? league.id : null, leagueName: stats.leagueName,
+      leagueStrength: league ? league.strength : null,
+      trainingFocus: options.trainingFocus || 'balanced',
+      trainingIntensity: num(options.trainingIntensity, 0.55),
+      offerCount: num(options.offerCount, 4),
+      autoAcceptTransfer: !!options.autoAcceptTransfer,
+      fixtures: [], standings: [], roundIndex: 0, matchIndex: 0,
+      trainedRound: -1, pending: null, log: [], stats: stats, report: null };
     if (club && league) {
       ensureLeagueSize(career, league);
-      stats.leagueName = league.name;
       var clubs = leagueClubs(career, league.id);
-      var byId = {};
-      clubs.forEach(function (c) { byId[c.id] = c; c.form = c.form || []; });
-      var fixtures = generateFixtures(clubs.map(function (c) { return c.id; }),
+      clubs.forEach(function (c) { c.form = c.form || []; });
+      run.fixtures = generateFixtures(clubs.map(function (c) { return c.id; }),
         { double: clubs.length <= 22 });
-      table = createStandings(clubs.map(function (c) { return c.id; }));
-      var tableById = {};
-      table.forEach(function (t) { tableById[t.clubId] = t; });
-      career.current = { seasonYear: seasonYear, leagueId: league.id,
-        fixtures: fixtures, standings: table, matchday: 0 };
-      fixtures.forEach(function (round) {
-        /* weekly training between matchdays */
-        var tr = train(career, { focus: options.trainingFocus || 'balanced',
-          intensity: num(options.trainingIntensity, 0.55), weeks: 1, inSeason: true });
-        if (tr.injury) stats.injuries.push(tr.injury);
-        round.matches.forEach(function (m) {
-          var home = byId[m.homeId], away = byId[m.awayId];
-          var homeEff = home, awayEff = away;
-          if ((m.homeId === club.id || m.awayId === club.id) && p.injuredWeeks <= 0) {
-            var impact = clamp((p.rating - club.strength) * 0.22, -3, 4);
-            if (m.homeId === club.id) homeEff = Object.assign({}, home, { strength: home.strength + impact });
-            else awayEff = Object.assign({}, away, { strength: away.strength + impact });
-          }
-          var result = simMatchWithState(career, homeEff, awayEff);
-          m.homeGoals = result.homeGoals; m.awayGoals = result.awayGoals;
-          applyResult(table, result);
-          home.form = tableById[home.id].form; away.form = tableById[away.id].form;
-          if (m.homeId === club.id) playerMatch(career, club, away, result, true, stats, league.strength);
-          else if (m.awayId === club.id) playerMatch(career, club, home, result, false, stats, league.strength);
-        });
-        career.current.matchday = round.round;
-      });
-      sorted = sortStandings(table);
-      championId = sorted[0].clubId;
-      clubPosition = sorted.findIndex(function (t) { return t.clubId === club.id; }) + 1;
-      p.seasonsAtClub++; p.seasonsAtClubApps = (p.seasonsAtClubApps || 0) + stats.apps;
-      p.freeAgentSeasons = 0;
+      run.standings = createStandings(clubs.map(function (c) { return c.id; }));
+      run.totalRounds = run.fixtures.length;
+      career.current = { seasonYear: run.seasonYear, leagueId: league.id,
+        fixtures: run.fixtures, standings: run.standings, matchday: 0 };
     } else {
-      /* free-agent season: train alone, wait for a club */
+      run.totalRounds = 0; run.freeAgent = true;
+    }
+    career.seasonRun = run;
+    return run;
+  }
+  function keyMatchInfo(career, run, opponent, roundNo) {
+    var reasons = [];
+    var sorted = sortStandings(run.standings);
+    var myPos = sorted.findIndex(function (t) { return t.clubId === run.clubId; }) + 1;
+    var oppPos = sorted.findIndex(function (t) { return t.clubId === opponent.id; }) + 1;
+    var total = run.totalRounds || run.fixtures.length;
+    if (roundNo === 1) reasons.push('laga pembuka');
+    if (total && roundNo >= total - 3) reasons.push('akhir musim');
+    if (oppPos > 0 && oppPos <= 4 && roundNo > 3) reasons.push('lawan papan atas');
+    if (opponent.strength >= (run.leagueStrength || 60) + 8) reasons.push('lawan terkuat');
+    if (myPos > 0 && myPos <= 4 && oppPos > 0 && oppPos <= 6 && roundNo > total / 2) reasons.push('perebutan papan atas');
+    var n = sorted.length;
+    if (n >= 6 && myPos >= n - 3 && roundNo > total / 2) reasons.push('zona degradasi');
+    if (career.history.length === 0 && run.stats.apps === 0) reasons.push('debut profesional');
+    return { isKey: reasons.length > 0, reasons: reasons, myPosition: myPos || null,
+      opponentPosition: oppPos || null };
+  }
+  function describePending(career, run) {
+    var pen = run.pending; if (!pen) return null;
+    var byId = seasonClubMap(career, run);
+    var home = byId[pen.homeId], away = byId[pen.awayId];
+    var opp = byId[pen.opponentId];
+    return { seasonYear: run.seasonYear, round: pen.round, totalRounds: run.totalRounds,
+      homeId: pen.homeId, awayId: pen.awayId,
+      homeName: home ? home.name : pen.homeId, awayName: away ? away.name : pen.awayId,
+      homeStrength: home ? home.strength : null, awayStrength: away ? away.strength : null,
+      isHome: pen.isHome, opponentId: pen.opponentId,
+      opponentName: opp ? opp.name : pen.opponentId,
+      opponentStrength: opp ? opp.strength : null,
+      clubId: run.clubId, clubName: run.clubName, leagueName: run.leagueName,
+      selection: pen.selection, status: pen.selection.status,
+      started: pen.selection.status === 'starter',
+      keyMatch: pen.keyMatch, stats: clone(run.stats),
+      standings: sortStandings(run.standings), log: run.log.slice() };
+  }
+  function playOtherMatch(career, run, byId, m) {
+    var home = byId[m.homeId], away = byId[m.awayId];
+    if (!home || !away) return;
+    var result = simMatchWithState(career, home, away);
+    m.homeGoals = result.homeGoals; m.awayGoals = result.awayGoals;
+    applyResult(run.standings, result);
+    syncClubForm(career, run);
+  }
+  /* Advance until the player's next match (selection decided) or season end.
+     Returns pending descriptor, or {done:true} when only finishSeason remains. */
+  function nextSeasonMatch(career) {
+    var run = career.seasonRun;
+    if (!run || run.phase !== 'playing') return { done: true, report: run ? run.report : null };
+    if (run.pending) return describePending(career, run);
+    if (run.freeAgent || !run.fixtures.length) return { done: true };
+    var byId = syncClubForm(career, run);
+    while (run.roundIndex < run.fixtures.length) {
+      var round = run.fixtures[run.roundIndex];
+      if (run.trainedRound !== run.roundIndex) {
+        var tr = train(career, { focus: run.trainingFocus,
+          intensity: run.trainingIntensity, weeks: 1, inSeason: true });
+        if (tr.injury) run.stats.injuries.push(tr.injury);
+        run.trainedRound = run.roundIndex; run.matchIndex = 0;
+      }
+      var hasPlayerMatch = false;
+      while (run.matchIndex < round.matches.length) {
+        var m = round.matches[run.matchIndex];
+        if (m.homeId === run.clubId || m.awayId === run.clubId) {
+          hasPlayerMatch = true;
+          var club = byId[run.clubId] || getClub(career);
+          var isHome = m.homeId === run.clubId;
+          var opponent = byId[isHome ? m.awayId : m.homeId];
+          run.pending = { round: round.round, homeId: m.homeId, awayId: m.awayId,
+            isHome: isHome, opponentId: opponent.id,
+            selection: decideSelection(career, club),
+            keyMatch: keyMatchInfo(career, run, opponent, round.round) };
+          career.current = { seasonYear: run.seasonYear, leagueId: run.leagueId,
+            fixtures: run.fixtures, standings: run.standings, matchday: round.round };
+          return describePending(career, run);
+        }
+        playOtherMatch(career, run, byId, m);
+        run.matchIndex++;
+      }
+      if (!hasPlayerMatch) { /* bye round */ }
+      run.roundIndex++; run.matchIndex = 0;
+    }
+    return { done: true };
+  }
+  /* Resolve pending match. external = {homeGoals, awayGoals,
+     player:{minutes,goals,assists,rating}} from the DOT match; omit for sim. */
+  function resolveSeasonMatch(career, external) {
+    var run = career.seasonRun;
+    if (!run || !run.pending) throw new Error('resolveSeasonMatch: no pending match');
+    var pen = run.pending;
+    var byId = syncClubForm(career, run);
+    var club = byId[run.clubId] || getClub(career);
+    var home = byId[pen.homeId], away = byId[pen.awayId];
+    var opponent = byId[pen.opponentId];
+    var result;
+    if (external && isNum(external.homeGoals) && isNum(external.awayGoals)) {
+      result = { homeId: pen.homeId, awayId: pen.awayId,
+        homeGoals: clamp(Math.round(external.homeGoals), 0, 15),
+        awayGoals: clamp(Math.round(external.awayGoals), 0, 15), source: 'dot' };
+    } else {
+      var p = career.player;
+      var homeEff = home, awayEff = away;
+      if (pen.selection.status !== 'injured') {
+        var impact = clamp((p.rating - club.strength) * 0.22, -3, 4);
+        if (pen.isHome) homeEff = Object.assign({}, home, { strength: home.strength + impact });
+        else awayEff = Object.assign({}, away, { strength: away.strength + impact });
+      }
+      result = simMatchWithState(career, homeEff, awayEff);
+      result.source = 'sim';
+    }
+    var round = run.fixtures[run.roundIndex];
+    var m = round.matches[run.matchIndex];
+    m.homeGoals = result.homeGoals; m.awayGoals = result.awayGoals;
+    applyResult(run.standings, result);
+    syncClubForm(career, run);
+    var perf = recordPlayerMatch(career, club, opponent, result, pen.isHome,
+      run.stats, run.leagueStrength, pen.selection, external || null);
+    var entry = { round: pen.round, homeId: pen.homeId, awayId: pen.awayId,
+      homeName: home ? home.name : pen.homeId, awayName: away ? away.name : pen.awayId,
+      homeGoals: result.homeGoals, awayGoals: result.awayGoals, isHome: pen.isHome,
+      opponentName: opponent ? opponent.name : pen.opponentId,
+      status: perf.status, started: perf.started, minutes: perf.minutes,
+      goals: perf.goals, assists: perf.assists, rating: perf.rating,
+      source: result.source, keyMatch: pen.keyMatch };
+    run.log.push(entry);
+    run.pending = null;
+    run.matchIndex++;
+    /* finish the rest of this round so the table is complete */
+    byId = syncClubForm(career, run);
+    while (run.matchIndex < round.matches.length) {
+      playOtherMatch(career, run, byId, round.matches[run.matchIndex]);
+      run.matchIndex++;
+    }
+    run.roundIndex++; run.matchIndex = 0;
+    career.current = { seasonYear: run.seasonYear, leagueId: run.leagueId,
+      fixtures: run.fixtures, standings: run.standings, matchday: pen.round };
+    return entry;
+  }
+  function finishSeason(career) {
+    var run = career.seasonRun;
+    if (!run) throw new Error('finishSeason: no season run');
+    if (run.phase === 'done') return run.report;
+    if (run.pending) throw new Error('finishSeason: pending match unresolved');
+    var nxt = nextSeasonMatch(career);
+    if (!nxt.done) throw new Error('finishSeason: matches remain');
+    var p = career.player;
+    var seasonYear = run.seasonYear, ageAtSeason = run.ageAtSeason;
+    var club = getClub(career);
+    var stats = run.stats;
+    var sorted = [], clubPosition = null, championId = null;
+    if (run.freeAgent || !run.fixtures.length) {
       p.freeAgentSeasons++;
       for (var w = 0; w < 30; w++) train(career, { intensity: 0.5, weeks: 1 });
       p.morale = clamp(p.morale - 8, 0, 100);
+    } else {
+      sorted = sortStandings(run.standings);
+      championId = sorted[0].clubId;
+      clubPosition = sorted.findIndex(function (t) { return t.clubId === run.clubId; }) + 1;
+      p.seasonsAtClub++; p.seasonsAtClubApps = (p.seasonsAtClubApps || 0) + stats.apps;
+      p.freeAgentSeasons = 0;
     }
+    var options = { offerCount: run.offerCount, autoAcceptTransfer: run.autoAcceptTransfer };
     stats.avgRating = stats.apps ? round2(stats.ratingSum / stats.apps) : 0;
     delete stats.ratingSum;
     stats.majorInjuryWeeks = stats.injuries.reduce(function (a, i) { return Math.max(a, i.weeks); }, 0);
@@ -1430,7 +1604,27 @@
       nationalCaps: national.caps, ratingAfter: p.rating,
       awards: awardsWon.map(function (a) { return a.type; })
     });
+    report.log = run.log.slice();
+    report.starts = stats.starts;
+    run.phase = 'done'; run.report = report;
+    career.seasonRun = null;
+    career.lastSeasonLog = run.log.slice();
     return report;
+  }
+
+
+  function simulateSeason(career, options) {
+    options = options || {};
+    if (career.player.status === 'retired')
+      return { retired: true, seasonYear: career.seasonYear };
+    startSeason(career, options);
+    var guard = 0;
+    while (guard++ < 500) {
+      var nxt = nextSeasonMatch(career);
+      if (nxt.done) break;
+      resolveSeasonMatch(career, null);
+    }
+    return finishSeason(career);
   }
 
   /* Sensible default when the game auto-plays transfers: move for a real
@@ -1554,6 +1748,7 @@
     career = clone(career);
     career.version = SAVE_VERSION;
     career.offers = career.offers || [];
+    if (career.seasonRun && career.seasonRun.phase !== 'playing') career.seasonRun = null;
     career.history = career.history || [];
     career.awards = career.awards || [];
     career.trophies = career.trophies || [];
@@ -1601,6 +1796,9 @@
     VERSION: VERSION, SAVE_VERSION: SAVE_VERSION,
     createCareer: createCareer,
     simulateSeason: simulateSeason, simulateCareer: simulateCareer,
+    startSeason: startSeason, nextSeasonMatch: nextSeasonMatch,
+    resolveSeasonMatch: resolveSeasonMatch, finishSeason: finishSeason,
+    decideSelection: decideSelection,
     simulateMatch: simulateMatch, generateFixtures: generateFixtures,
     createStandings: createStandings, applyResult: applyResult, sortStandings: sortStandings,
     train: train, applyDevelopment: applyDevelopment,

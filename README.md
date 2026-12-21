@@ -16,6 +16,7 @@ Private offline football-career game for Gun. Open `index.html` in a browser; no
 - Choose birth country and custom name; family, birthplace, body, talent, position, and local club are randomized from country/ancestry profiles.
 - Names follow birth country plus father's/mother's origins; diaspora/mixed-family names are plausible rather than random.
 - Modern dark stadium UI; no newspaper/beige template and no illustrated people in matches.
+- Season play is match-by-match: every match where you are a starter shows the DOT tactical match (settings: all-starter / key only / important moments / full sim, speed, full-screen or inline, portrait/landscape, auto-pause decisions, pause on goal, name labels, auto-continue non-starter summaries). DOT results count in season stats/standings; mid-season save resumes at the exact next match.
 - Match players are numbered red/blue tactical dots with visible short names, vertical pitch by default with horizontal toggle, realistic role zones, opponent counter-attacks, coach quick-release instructions, automatic play, and 3-second important decisions.
 - Ratings use one global world scale derived from current attributes, age/stage, and league proof. A young Indonesian player is rated like a youth player, not inflated to the league ceiling; the ceiling is only the maximum rating that can be proven at that stage/league.
 - Career length is not capped at 38; retirement/legacy depend on position, body, injuries, professionalism, level, and choices.

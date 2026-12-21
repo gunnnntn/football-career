@@ -346,4 +346,67 @@ test('simulation evidence: debut-age percentiles across seeds, league proof scal
   assert.ok(peaks[30] > at20[30], 'careers still grow after debut');
 });
 
+test('match-by-match season: starter known before result, DOT result recorded, resume mid-season', () => {
+  const c = F.createCareer(prospect({ age: 24, rating: 72, potential: 85 }), worldDb(),
+    { seed: 99, startYear: 2026 });
+  c.player.coachTrust = 95; // regular starter
+  const run = F.startSeason(c, { trainingFocus: 'balanced', offerCount: 2 });
+  assert.ok(run && run.totalRounds === 22, '12 clubs double round robin = 22 rounds');
+  let starters = 0, dotGoals = 0, guard = 0, resumed = false;
+  while (guard++ < 100) {
+    const nxt = F.nextSeasonMatch(c);
+    if (nxt.done) break;
+    assert.ok(['starter','sub','unused','injured'].includes(nxt.status), nxt.status);
+    assert.ok(nxt.homeName && nxt.awayName && nxt.round >= 1);
+    if (!resumed && nxt.round >= 5) {
+      // save/resume mid-season must keep the exact pending match
+      const restored = F.deserializeCareer(F.serializeCareer(c), worldDb());
+      const again = F.nextSeasonMatch(restored);
+      assert.equal(again.round, nxt.round);
+      assert.equal(again.homeId, nxt.homeId);
+      assert.equal(again.status, nxt.status);
+      resumed = true;
+    }
+    if (nxt.started) {
+      starters++;
+      const entry = F.resolveSeasonMatch(c, nxt.isHome
+        ? { homeGoals: 2, awayGoals: 0, player: { minutes: 90, goals: 1, assists: 1 } }
+        : { homeGoals: 0, awayGoals: 2, player: { minutes: 90, goals: 1, assists: 1 } });
+      assert.equal(entry.source, 'dot');
+      assert.equal(entry.goals, 1); assert.equal(entry.assists, 1);
+      dotGoals++;
+    } else {
+      const entry = F.resolveSeasonMatch(c, null);
+      assert.equal(entry.source, 'sim');
+      assert.equal(entry.started, false);
+    }
+  }
+  const rep = F.finishSeason(c);
+  assert.ok(starters >= 10, 'starters ' + starters);
+  assert.equal(rep.stats.starts, starters);
+  assert.ok(rep.stats.goals >= dotGoals, 'dot goals in season stats');
+  assert.equal(rep.log.length, 22);
+  assert.equal(c.seasonRun, null);
+  assert.equal(c.history.length, 1);
+});
+
+test('injured/unused/sub handling in match-by-match flow', () => {
+  const c = F.createCareer(prospect({ age: 24, rating: 60, potential: 75 }), worldDb(),
+    { seed: 5, startYear: 2026 });
+  c.player.injuredWeeks = 3;
+  F.startSeason(c, {});
+  const first = F.nextSeasonMatch(c);
+  assert.equal(first.status, 'injured');
+  const entry = F.resolveSeasonMatch(c, null);
+  assert.equal(entry.minutes, 0);
+  assert.equal(c.seasonRun.stats.missedInjured, 1);
+  // finish the rest by sim; apps+unused+missed must account for every round
+  let guard = 0;
+  while (guard++ < 100) { const n = F.nextSeasonMatch(c); if (n.done) break; F.resolveSeasonMatch(c, null); }
+  const rep = F.finishSeason(c);
+  assert.equal(rep.stats.apps + rep.stats.unused + rep.stats.missedInjured, 22);
+  assert.ok(rep.stats.starts <= rep.stats.apps);
+});
+
+
 console.log(`\n${passed} tests passed`);
