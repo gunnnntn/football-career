@@ -72,3 +72,7 @@ Media sosial (pola visual, bukan teks):
 - Tactics.Mind — positional rotations build-up: https://www.facebook.com/reel/1687236749020218/
 - Half Space — empat lari bek kiri: https://www.instagram.com/reel/DfYKWbQDxp1/
 - Coach Munoz — positional play carousel: https://www.instagram.com/p/DWEoLJ8lsI5/
+
+## Garis taktik + deteksi bentuk (21 Des 2026)
+Riset bentuk asli: box midfield 2-2 (dua pivot + dua playmaker half-space, overload 4v2/4v3, rest defence 3+2 saat 3-2-5/2-3-5), diamond tengah (pivot–dua 8–10), diamond 3-1 (bek bertiga + pivot), segitiga 2+kiper, build-up 3-2/2-3/4-2/2-1, 3-box-3 alias WM 3-2-2-3, serang 3-2-5 & 2-3-5 (garis depan lima pinning), pentagon tengah (Sampaoli: 9 turun + 10 di antara lini), segitiga sayap (bek sayap–gelandang–sayap), segitiga pressing, rest defence 3+2/2+3/3-1, dua bank empat, blok belakang lima. DOT menggambar garis antar lini (bek/gelandang), poligon bentuk tim, jalur umpan terbuka/tertutup dari pembawa bola, segitiga jarak, garis pressing, dan menyorot bentuk terdeteksi terpenting dengan label; mode Otomatis kontekstual per fase, Selalu, atau Mati. Panel "Taktik live" menjelaskan taktik timmu vs lawan sinkron dengan highlight.
+Sumber: thepressingzone.com/how-to-identify-in-possession-shape, learning.coachesvoice.com/cv/in-focus-creating-overloads, totalfootballanalysis.com (Sampaoli Marseille; Rangnick), indepth.guide/soccer-formations/patterns.

@@ -7206,6 +7206,10 @@ function renderHub(){
     +'<label>Arah lapangan<select id="setOrient">'
     +'<option value="portrait"'+(ms.orientation==='portrait'?' selected':'')+'>Vertikal</option>'
     +'<option value="landscape"'+(ms.orientation==='landscape'?' selected':'')+'>Horizontal / melebar</option></select></label>'
+    +'<label>Garis taktik antar pemain<select id="setLines">'
+    +'<option value="auto"'+(ms.lineMode==='auto'?' selected':'')+'>Otomatis (kadang, sesuai situasi)</option>'
+    +'<option value="always"'+(ms.lineMode==='always'?' selected':'')+'>Selalu tampil</option>'
+    +'<option value="off"'+(ms.lineMode==='off'?' selected':'')+'>Mati</option></select></label>'
     +'<label>Fokus latihan musim ini<select id="trainFocus">'
     +'<option value="balanced">Seimbang</option><option value="technical">Teknik</option><option value="physical">Fisik</option>'
     +'<option value="finishing">Finishing</option><option value="defending">Bertahan</option><option value="mentality">Mental</option>'
@@ -7257,10 +7261,11 @@ function standingsHtml(rows){
 function matchSettings(){
   const d={mode:'all-starter',speed:2,display:'full',orientation:'portrait',
     autoPauseDecisions:true,pauseOnGoal:false,showLabels:true,autoNextNonStarter:false,
-    showZones:false,showOffside:true,showHeat:false,sound:true,voice:false,replayAuto:true};
+    showZones:false,showOffside:true,showHeat:false,sound:true,voice:false,replayAuto:true,lineMode:'auto'};
   G.matchSettings=Object.assign({},d,G.matchSettings||{});
   if(!['all-starter','key','moments','full-sim'].includes(G.matchSettings.mode))G.matchSettings.mode='all-starter';
   if(![1,2,4,8].includes(+G.matchSettings.speed))G.matchSettings.speed=2;
+  if(!['auto','always','off'].includes(G.matchSettings.lineMode))G.matchSettings.lineMode='auto';
   G.matchSettings.speed=+G.matchSettings.speed;
   return G.matchSettings;
 }
@@ -7268,7 +7273,7 @@ function wireMatchSettings(){
   const ms=matchSettings();
   const bind=(id,key,parse)=>{const el=$(id);if(!el)return;el.onchange=()=>{ms[key]=parse?parse(el):el.value;save();};};
   bind('setMode','mode');bind('setSpeed','speed',el=>+el.value);
-  bind('setDisplay','display');bind('setOrient','orientation');
+  bind('setDisplay','display');bind('setOrient','orientation');bind('setLines','lineMode');
   bind('setAutoPause','autoPauseDecisions',el=>el.checked);
   bind('setPauseGoal','pauseOnGoal',el=>el.checked);
   bind('setLabels','showLabels',el=>el.checked);
@@ -7452,8 +7457,13 @@ function startDotMatch(nxt,exhibition){
     +'<label><input type="checkbox" id="inVoice"'+(ms.voice?' checked':'')+'> Komentar suara</label>'
     +'<label><input type="checkbox" id="inReplay"'+(ms.replayAuto?' checked':'')+'> Replay otomatis saat gol</label>'
     +'<label><input type="checkbox" id="inAutoPause"'+(ms.autoPauseDecisions?' checked':'')+'> Auto-pause keputusan</label>'
+    +'<label>Garis taktik <select id="inLines">'
+    +'<option value="auto"'+(ms.lineMode==='auto'?' selected':'')+'>Otomatis (kadang)</option>'
+    +'<option value="always"'+(ms.lineMode==='always'?' selected':'')+'>Selalu</option>'
+    +'<option value="off"'+(ms.lineMode==='off'?' selected':'')+'>Mati</option></select></label>'
     +'</div></details>'
     +'<div class="dotpanels">'
+    +'<section class="dotpanel"><h4>Taktik live — timmu vs lawan</h4><div id="dotTactic"></div></section>'
     +'<section class="dotpanel"><h4>Statistik live</h4><div id="dotStats"></div>'
     +'<h4>Momentum 15 menit</h4><div id="dotMomentum"></div></section>'
     +'<section class="dotpanel"><h4>Kamu</h4><div id="dotUser"></div>'
@@ -7486,6 +7496,7 @@ function startDotMatch(nxt,exhibition){
   bindIn('inLabels','showLabels');bindIn('inZones','showZones');bindIn('inOffside','showOffside');
   bindIn('inHeat','showHeat');bindIn('inSound','sound');bindIn('inVoice','voice');
   bindIn('inReplay','replayAuto');bindIn('inAutoPause','autoPauseDecisions');
+  const inLines=$('inLines');if(inLines)inLines.onchange=()=>{matchSettings().lineMode=inLines.value;save();drawKeyMatch();updateDotPanels(true);};
   setTimeout(()=>{const w=$('dotWalkout');if(w)w.remove();},2750);
   initAudio();applyDotSound();recordSnapshot();drawKeyMatch();updateDotPanels(true);
   clearInterval(keyTimer);
@@ -7681,6 +7692,7 @@ function updateDotPanels(force){
     +'⚽ '+(u.goals||0)+' gol · assist '+(u.assists||0)+' · sentuhan '+(u.touches||0)+'</span></div>'
     +'<small>Stamina '+Math.round(u.stamina)+'%</small><div class="dotstatbar"><i style="width:'
     +Math.round(u.stamina)+'%;background:#37c978"></i></div>');
+  set('dotTactic',tacticExplanationHtml(rs));
   const sh=rs.shape;
   set('dotShape','<small>Timmu: panjang '+sh.blue.length+' · lebar '+sh.blue.width
     +' · jarak antar lini '+sh.blue.lineGap+' · rest defence '+sh.blue.restDefence+' pemain<br>'
@@ -7740,6 +7752,236 @@ function finishDotMatch(){
   KEYMATCH=null;SEASON_UI=null;
 }
 function startKeyMatch(){startDotMatch(null,true);}
+/* ---- tactical lines + shape detection (diamond/box/triangle/...) ----
+   Real shapes researched: box midfield 2-2, midfield diamond, 3-1 diamond
+   (back three + pivot), 2+GK triangle, 3-2 / 2-3 / 4-2 build-up, 3-box-3
+   (WM 3-2-2-3), 3-2-5, 2-3-5, pentagon midfield, wide triangles, pressing
+   triangle, rest defence 3+2 / 2+3 / 3-1, two banks of four, back-five
+   block, front line of five. Lines are contextual in auto mode so the
+   pitch stays eye-comfortable: only the sets that explain the current
+   phase are highlighted, synced with the live tactic panel. */
+function dotUnit(role){
+  if(role==='GK')return 'GK';
+  if(['LB','RB','LWB','RWB','LCB','RCB','CB'].includes(role))return 'DEF';
+  if(['LW','RW','ST','ST2'].includes(role))return 'FWD';
+  return 'MID';
+}
+function dotProg(d){return d.team==='red'?d.rawX:100-d.rawX;}
+function convexHull(pts){
+  const P=pts.slice().sort((a,b)=>a.px-b.px||a.py-b.py);
+  if(P.length<3)return P;
+  const cross=(o,a,b)=>(a.px-o.px)*(b.py-o.py)-(a.py-o.py)*(b.px-o.px);
+  const lower=[],upper=[];
+  for(const p of P){while(lower.length>=2&&cross(lower[lower.length-2],lower[lower.length-1],p)<=0)lower.pop();lower.push(p);}
+  for(let i=P.length-1;i>=0;i--){const p=P[i];
+    while(upper.length>=2&&cross(upper[upper.length-2],upper[upper.length-1],p)<=0)upper.pop();upper.push(p);}
+  lower.pop();upper.pop();return lower.concat(upper);
+}
+function lineBands(dots){
+  const out=dots.filter(d=>dotUnit(d.role)!=='GK').slice().sort((a,b)=>dotProg(a)-dotProg(b));
+  const bands=[];let cur=[],last=-99;
+  out.forEach(d=>{const p=dotProg(d);
+    if(cur.length&&p-last>11){bands.push(cur);cur=[];}
+    cur.push(d);last=p;});
+  if(cur.length)bands.push(cur);
+  return bands;
+}
+const SHAPE_NAMES={'3-2-2-3':'3-box-3 (WM)','3-2-5':'Serang 3-2-5','2-3-5':'Serang 2-3-5',
+  '3-1-4-2':'Build-up 3-1-4-2','4-4-2':'Dua bank empat 4-4-2','5-3-2':'Blok belakang lima 5-3-2',
+  '5-4-1':'Blok rendah 5-4-1','4-2-3-1':'Blok 4-2-3-1','4-3-3':'Bentuk 4-3-3',
+  '3-4-3':'Bentuk 3-4-3','4-2-2-2':'Kotak sempit 4-2-2-2','3-4-2-1':'Bentuk 3-4-2-1'};
+function detectShapes(placed,team){
+  const T=placed.filter(d=>d.team===team);
+  const by=u=>T.filter(d=>dotUnit(d.role)===u);
+  const gk=by('GK')[0],def=by('DEF'),mid=by('MID'),fwd=by('FWD');
+  const shapes=[];const add=(kind,label,pts,prio)=>{if(pts&&pts.length>=3)
+    shapes.push({kind,label,pts,team,prio});};
+  const sortedProg=a=>a.slice().sort((x,y)=>dotProg(x)-dotProg(y));
+  const sortedY=a=>a.slice().sort((x,y)=>x.rawY-y.rawY);
+  // 2+GK triangle / diamond build-up / 3-1 diamond
+  const cbs=def.filter(d=>['LCB','RCB','CB'].includes(d.role));
+  const pivot=sortedProg(mid)[0];
+  const ballProgT=KEYMATCH?(team==='red'?KEYMATCH.ball.x:100-KEYMATCH.ball.x):30;
+  const buildPhase=ballProgT<58&&(!KEYMATCH||KEYMATCH.possessionTeam===team);
+  if(buildPhase&&gk&&cbs.length>=2){
+    add('triangle','Segitiga 2+kiper',[gk].concat(sortedY(cbs).slice(0,2)),6);
+    if(pivot&&dotProg(pivot)>Math.max(...cbs.map(dotProg))+3)
+      add('diamond','Diamond build-up (kiper–bek–pivot)',
+        [gk,sortedY(cbs)[0],pivot,sortedY(cbs)[sortedY(cbs).length-1]],10);
+  }
+  if(buildPhase&&cbs.length>=3&&pivot)
+    add('diamond','Diamond 3-1 (3 bek + pivot)',sortedY(cbs).concat([pivot]),9);
+  // build-up first lines 3-2 / 2-3 / 4-2 (deepest bands)
+  const bands=lineBands(T);
+  if(bands.length>=2){
+    const key=bands[0].length+'-'+bands[1].length;
+    if(['3-2','2-3','4-2','2-1','3-1'].includes(key)&&dotProg(bands[1][0])<48)
+      add('buildup','Build-up '+key,bands[0].concat(bands[1]),8);
+  }
+  // box midfield 2-2 / diamond midfield / pentagon
+  if(mid.length>=4){
+    const mp=sortedProg(mid),deep=mp.slice(0,2),adv=mp.slice(-2);
+    const gap=dotProg(adv[0])-dotProg(deep[1]);
+    if(gap>9&&Math.abs(dotProg(deep[0])-dotProg(deep[1]))<9
+       &&Math.abs(dotProg(adv[0])-dotProg(adv[1]))<9)
+      add('box','Box tengah 2-2',deep.concat(adv),11);
+    const widest=sortedY(mid),deepest=mp[0],highest=mp[mp.length-1];
+    if(dotProg(highest)-dotProg(deepest)>15&&widest[widest.length-1].rawY-widest[0].rawY>20
+       &&deepest!==widest[0]&&highest!==widest[widest.length-1])
+      add('diamond','Diamond tengah',[deepest,widest[0],highest,widest[widest.length-1]],10);
+    const central=mid.concat(fwd.filter(d=>dotProg(d)<62));
+    if(central.length>=5){
+      const hull=convexHull(central);
+      if(hull.length===5)add('pentagon','Pentagon tengah',hull,7);
+    }
+  }
+  // wide triangles (full-back + midfielder + winger, same flank)
+  [['kiri',d=>d.rawY<24],['kanan',d=>d.rawY>40]].forEach(([side,f])=>{
+    const fb=def.filter(d=>f(d)&&['LB','RB','LWB','RWB'].includes(d.role))[0];
+    const wm=mid.filter(f)[0],wf=fwd.filter(f)[0];
+    if(fb&&wm&&wf)add('triangle','Segitiga sayap '+side,[fb,wm,wf],7);
+  });
+  // pressing triangle
+  const pressers=T.filter(d=>d.pressing);
+  if(pressers.length>=3)add('press','Segitiga pressing',pressers.slice(0,3),12);
+  // rest defence behind the ball (possession team)
+  if(KEYMATCH&&KEYMATCH.possessionTeam===team){
+    const ballP=team==='red'?KEYMATCH.ball.x:100-KEYMATCH.ball.x;
+    const behind=sortedProg(T.filter(d=>dotUnit(d.role)!=='GK'&&dotProg(d)<ballP-2));
+    if(behind.length>=3&&behind.length<=6&&ballP>50){
+      const rb=lineBands(behind);
+      const counts=rb.length>2?behind.length+' pemain':rb.map(b=>b.length).join('+');
+      add('rest','Rest defence '+counts,behind,8);
+    }
+    const front=T.filter(d=>dotUnit(d.role)!=='GK'&&dotProg(d)>58);
+    if(front.length>=5)add('front5','Garis depan lima (pinning)',sortedY(front).slice(0,5),7);
+  }
+  // whole-team line-count shape (3-box-3, 3-2-5, two banks of four, ...)
+  if(bands.length>=3){
+    const key=bands.map(b=>b.length).join('-');
+    add('team',SHAPE_NAMES[key]||('Bentuk '+key),
+      convexHull(T.filter(d=>dotUnit(d.role)!=='GK')),5);
+  }
+  if(def.length>=5)add('back5','Garis belakang lima',sortedY(def),6);
+  else if(def.length===4)add('back4','Garis belakang empat',sortedY(def),4);
+  return shapes.sort((a,b)=>b.prio-a.prio);
+}
+function drawPoly(x,pts,stroke,fill,width,dash){
+  if(!pts||pts.length<2)return;
+  x.beginPath();x.moveTo(pts[0].px,pts[0].py);
+  pts.slice(1).forEach(p=>x.lineTo(p.px,p.py));
+  if(pts.length>2)x.closePath();
+  if(fill){x.fillStyle=fill;x.fill();}
+  x.strokeStyle=stroke;x.lineWidth=width||2.5;x.lineJoin='round';x.lineCap='round';
+  x.setLineDash(dash||[]);x.stroke();x.setLineDash([]);
+}
+function drawSeg(x,a,b,stroke,width,dash){
+  x.beginPath();x.moveTo(a.px,a.py);x.lineTo(b.px,b.py);
+  x.strokeStyle=stroke;x.lineWidth=width||2.5;x.lineCap='round';
+  x.setLineDash(dash||[]);x.stroke();x.setLineDash([]);
+}
+function segBlocked(a,b,opps){
+  // opponent close to the passing segment (raw pitch coords)
+  return opps.some(o=>{
+    const vx=b.rawX-a.rawX,vy=b.rawY-a.rawY,L2=vx*vx+vy*vy||1;
+    let t=((o.rawX-a.rawX)*vx+(o.rawY-a.rawY)*vy)/L2;t=clamp(t,0,1);
+    const dx=o.rawX-(a.rawX+vx*t),dy=o.rawY-(a.rawY+vy*t);
+    return dx*dx+dy*dy<16;});
+}
+function drawTacticalLines(x,placed,ms,replayFrame){
+  if(ms.lineMode==='off'||replayFrame||!KEYMATCH)return;
+  const always=ms.lineMode==='always';
+  const poss=KEYMATCH.possessionTeam,defT=poss==='blue'?'red':'blue';
+  const phase=KEYMATCH.phase;
+  const pressPhase=['press','transition','counter'].includes(phase);
+  const COL={blue:'rgba(110,180,255,',red:'rgba(255,140,120,'};
+  const pulse=0.82+Math.sin(Date.now()/650)*0.18;
+  const unitLine=(team,unit,alpha,width)=>{
+    const pts=placed.filter(d=>d.team===team&&dotUnit(d.role)===unit)
+      .sort((a,b)=>a.rawY-b.rawY);
+    for(let i=0;i<pts.length-1;i++)
+      drawSeg(x,pts[i],pts[i+1],COL[team]+(alpha*pulse)+')',width||2.6);
+  };
+  // team shape polygon (always mode, or possession team in auto build-up)
+  ['blue','red'].forEach(team=>{
+    if(always||(!pressPhase&&team===poss)){
+      const hull=convexHull(placed.filter(d=>d.team===team&&dotUnit(d.role)!=='GK'));
+      drawPoly(x,hull,COL[team]+'0.20)','rgba(255,255,255,0.025)',1.6,[5,7]);
+    }
+  });
+  // defensive + midfield lines of the defending team; both teams if always
+  unitLine(defT,'DEF',0.9,3.2);
+  unitLine(defT,'MID',0.65,2.6);
+  if(always){unitLine(poss,'DEF',0.45,2.4);unitLine(poss,'MID',0.4,2.2);
+    unitLine(poss,'FWD',0.35,2.2);unitLine(defT,'FWD',0.3,2.2);}
+  // detected shapes: focus shape highlighted gold, next ones soft
+  const shapes=detectShapes(placed,poss).concat(detectShapes(placed,defT))
+    .sort((a,b)=>b.prio-a.prio);
+  const shown=always?shapes.slice(0,3):shapes.slice(0,2);
+  shown.forEach((sh,i)=>{
+    const focus=i===0;
+    drawPoly(x,sh.pts,focus?'rgba(255,210,63,'+(0.9*pulse)+')':COL[sh.team]+'0.45)',
+      focus?'rgba(255,210,63,0.07)':null,focus?3.2:2.2,focus?[]:[6,5]);
+    if(focus){
+      const cx=sh.pts.reduce((s,p)=>s+p.px,0)/sh.pts.length;
+      const cy=sh.pts.reduce((s,p)=>s+p.py,0)/sh.pts.length;
+      const label=sh.label.toUpperCase();
+      x.font='bold 11px Arial';const tw=x.measureText(label).width+14;
+      x.fillStyle=focus?'rgba(60,44,0,.82)':'rgba(5,24,14,.72)';
+      x.beginPath();x.roundRect(cx-tw/2,cy-38,tw,20,9);x.fill();
+      x.fillStyle=focus?'#ffe27a':'rgba(255,255,255,.9)';
+      x.textAlign='center';x.textBaseline='middle';x.fillText(label,cx,cy-27);
+    }
+  });
+  // passing lanes from carrier to nearest teammates (open = gold, blocked = faint)
+  const carrier=placed.find(d=>d.hasBall);
+  if(carrier&&(!pressPhase||always)){
+    const mates=placed.filter(d=>d.team===poss&&d.id!==carrier.id)
+      .sort((a,b)=>((a.rawX-carrier.rawX)**2+(a.rawY-carrier.rawY)**2)
+                  -((b.rawX-carrier.rawX)**2+(b.rawY-carrier.rawY)**2))
+      .slice(0,always?4:3);
+    const opps=placed.filter(d=>d.team===defT);
+    mates.forEach(m=>{
+      const open=!segBlocked(carrier,m,opps);
+      drawSeg(x,carrier,m,open?'rgba(255,225,120,'+(0.75*pulse)+')':'rgba(255,255,255,0.16)',
+        open?2.6:1.6,[7,6]);
+    });
+    // spacing triangle carrier + two nearest
+    if(mates.length>=2)
+      drawPoly(x,[carrier,mates[0],mates[1]],'rgba(140,255,190,0.4)',
+        'rgba(140,255,190,0.045)',1.8,[4,5]);
+  }
+  // pressing links pressers -> carrier
+  if(carrier&&(pressPhase||always)){
+    placed.filter(d=>d.pressing).forEach(p=>
+      drawSeg(x,p,carrier,'rgba(255,150,60,'+(0.85*pulse)+')',2.8,[3,5]));
+  }
+}
+function tacticExplanationHtml(rs){
+  if(!KEYMATCH||!SEASON_UI)return '';
+  const K=KEYMATCH,ms=matchSettings();
+  const poss=K.possessionTeam,mine=poss==='blue';
+  const rsDots=window.FCMatch.getRenderState(K,'landscape').dots
+    .map(d=>({...d,px:d.rawX,py:d.rawY}));
+  const myShapes=detectShapes(rsDots,'blue').slice(0,2).map(s=>s.label);
+  const opShapes=detectShapes(rsDots,'red').slice(0,2).map(s=>s.label);
+  const phaseTxt={'build-up':'membangun serangan dari belakang','block':'menyerang blok pertahanan lawan',
+    'press':'ditekan pressing lawan','transition':'transisi cepat','counter':'serangan balik',
+    'setpiece':'bola mati'}[K.phase]||rs.phaseLabel;
+  const myLine=mine
+    ?'Timmu pegang bola: '+phaseTxt+'. Bentuk terdeteksi: <b>'+esc(myShapes.join(' · ')||K.teams.blue.formation)+'</b>. Jalur emas = opsi umpan terbuka, segitiga hijau = jarak dukungan.'
+    :'Timmu bertahan blok '+esc(rs.shape.blue.block)+', jarak antar lini '+rs.shape.blue.lineGap+'. Bentuk: <b>'+esc(myShapes.join(' · ')||K.teams.blue.formation)+'</b>. Garis biru = lini belakang & tengahmu.';
+  const opLine=!mine
+    ?'Lawan pegang bola: '+phaseTxt+'. Bentuk terdeteksi: <b>'+esc(opShapes.join(' · ')||K.teams.red.formation)+'</b>.'
+    :'Lawan bertahan blok '+esc(rs.shape.red.block)+', jarak antar lini '+rs.shape.red.lineGap+'. Bentuk: <b>'+esc(opShapes.join(' · ')||K.teams.red.formation)+'</b>. Garis merah muda = lini belakang & tengah lawan.';
+  const press=K.pressTrigger?' Pemicu pressing: <b>'+esc(K.pressTrigger)+'</b> — garis oranye = pemain yang menekan pembawa bola.':'';
+  const modeTxt=ms.lineMode==='off'?'Garis taktik mati (pengaturan).'
+    :ms.lineMode==='always'?'Garis taktik selalu tampil.'
+    :'Garis taktik otomatis: muncul sesuai situasi, bentuk terpenting disorot emas.';
+  return '<small><b>'+esc(K.teams.blue.name)+'</b> '+esc(K.teams.blue.formation)+' · '+esc(K.teams.blue.coach.label)
+    +' vs <b>'+esc(K.teams.red.name)+'</b> '+esc(K.teams.red.formation)+' · '+esc(K.teams.red.coach.label)+'<br>'
+    +myLine+'<br>'+opLine+press+'<br>'+modeTxt+'</small>';
+}
 function drawKeyMatch(){
   const cv=$('keyPitch');if(!cv||!KEYMATCH||!SEASON_UI)return;
   const x=cv.getContext('2d');const ms=matchSettings();const land=cv.width>cv.height;
@@ -7832,6 +8074,7 @@ function drawKeyMatch(){
   const bs=SEASON_UI.ballSmooth;bs.x+=(btx-bs.x)*0.5;bs.y+=(bty-bs.y)*0.5;
   SEASON_UI.ballTrail.push({x:bs.x,y:bs.y});
   if(SEASON_UI.ballTrail.length>14)SEASON_UI.ballTrail.shift();
+  drawTacticalLines(x,placed,ms,replayFrame);
   const atkDir=KEYMATCH.possessionTeam==='red'?1:-1;
   x.strokeStyle='rgba(255,210,63,.8)';x.lineWidth=3.5;x.lineCap='round';
   for(let i=0;i<2;i++){
