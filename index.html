@@ -97,6 +97,18 @@ textarea{width:100%;height:80px;font-family:monospace;font-size:11px;border:1px 
 #bottomNav button{flex:1;background:none;border:0;color:var(--muted);padding:10px 2px 12px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 #bottomNav button .ic{display:flex;justify-content:center;margin-bottom:2px}
 #bottomNav button.on{color:var(--green)}
+#bottomNav button.locked{opacity:.42}
+#bottomNav button.locked .ic{position:relative}
+#bottomNav button .lock{position:absolute;right:-9px;top:-4px;width:13px;height:13px;color:#ffd23f}
+#gameToast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,16px);z-index:90;max-width:min(92vw,420px);background:rgba(7,20,13,.96);border:1px solid rgba(255,210,63,.75);color:#fff;border-radius:16px;padding:13px 16px;font-size:14px;line-height:1.45;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;text-align:center}
+#gameToast.show{opacity:1;transform:translate(-50%,0)}
+#gameConfirm{position:fixed;inset:0;z-index:95;background:rgba(3,8,6,.72);display:none;align-items:flex-end;justify-content:center;padding:16px}
+#gameConfirm.show{display:flex}
+#gameConfirm .sheet{width:min(100%,420px);background:#0d1f16;border:1px solid rgba(255,210,63,.6);border-radius:20px;padding:18px;color:#fff}
+#gameConfirm p{margin:0 0 14px;line-height:1.5;font-size:15px}
+#gameConfirm .row{display:flex;gap:10px}
+#gameConfirm button{flex:1;min-height:50px;border-radius:13px;border:1px solid var(--line);font:inherit;font-weight:800;cursor:pointer}
+#gcYes{background:#c0392b;color:#fff}#gcNo{background:var(--panel2);color:var(--ink)}
 
 /* anti-overlap: layar sempit & teks besar */
 #whoName{overflow-wrap:anywhere}
@@ -367,6 +379,9 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
 .dotbigscore{text-align:center;flex:0 0 auto}
 .dotbigscore b{display:block;font-size:34px;line-height:1;letter-spacing:.02em}
 .dotbigscore span{color:var(--accent,#ffd23f);font-weight:900;font-size:14px}
+.dotlivestats{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;font-size:11px}
+.dotlivestats span{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--muted)}
+.dotlivestats b{color:var(--ink)}
 .dotmeta{color:var(--muted);font-size:12px;margin:2px 0 8px;overflow-wrap:anywhere}
 .dotpitchbox{position:relative}
 /* Toast peristiwa: strip tetap DI ATAS lapangan (ruang dipesan, tidak
@@ -400,6 +415,15 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
 .dotfull.dotland canvas{width:min(100%,calc((100dvh - 330px)*1.47));max-height:calc(100dvh - 330px)}
 .dotwrap:fullscreen{overflow:auto}
 .dotwrap:fullscreen canvas{max-height:calc(100dvh - 330px)}
+.keydecision-strip{margin:8px 0 2px;background:rgba(5,18,11,.92);border:1px solid rgba(255,210,63,.8);border-radius:14px;padding:10px 12px}
+.kd-prompt{font-size:14px;line-height:1.4;margin-bottom:8px}
+.kd-row{display:flex;flex-wrap:wrap;gap:8px}
+.kd-btn{flex:1 1 42%;min-height:46px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.kd-btn b{color:#ffd23f}
+.dotwrap.decision-open canvas{max-height:40dvh}
+.dotwrap.decision-open .dotmeta{display:none}
+.dotwrap.decision-open .dotpanels{display:none}
+#decisionBox{margin-top:10px;background:rgba(5,18,11,.92);border:1px solid rgba(255,210,63,.8);border-radius:14px;padding:10px 12px}
 @media (max-width:480px){.dotbigscore b{font-size:26px}.dotcrest{width:34px;height:34px;font-size:10px;border-radius:10px}.dotteam{font-size:12.5px;gap:6px}.dotscore{gap:6px;padding:9px}}
 
 </style>
@@ -414,14 +438,14 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
 <div id="statbar">
   <div class="wm" id="wmNum">17</div>
   <div class="who"><div><div id="whoName">—</div><div id="whoMeta">—</div></div>
-    <div class="ovr"><b id="ovrNum">–</b><small>Rating · Pot <span id="potNum">–</span></small></div></div>
+    <div class="ovr" id="ovrBox"><b id="ovrNum">–</b><small>Rating · Pot <span id="potNum">–</span></small></div></div>
   <div class="chips" id="formChips"></div>
-  <div class="ga">
+  <div class="ga" id="gaBox">
     <div><b id="gaApps">0</b><small>Main</small></div>
     <div><b id="gaGoals">0</b><small>Gol</small></div>
     <div><b id="gaAssists">0</b><small>Assist</small></div>
   </div>
-  <div class="nextmatch"><div class="lab">Pertandingan berikutnya · Derby</div>
+  <div class="nextmatch" id="nextMatchCard"><div class="lab" id="nextMatchLab">Pertandingan berikutnya · Derby</div>
     <div class="teams"><span id="nmHome">—</span><span style="color:var(--muted)">VS</span><span id="nmAway">—</span></div></div>
   <div class="nextmatch" id="objectiveCard"><div class="lab">Target berikutnya</div><div id="objectiveText" style="margin-top:6px;font-size:14px;line-height:1.45"></div></div>
   <div class="abilities" id="abilityBars"></div>
@@ -492,16 +516,21 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
   </section>
 
   <section id="screen-hub" class="hidden"><div class="stage-head"><span>Karier Profesional</span><span class="age" id="hubAge">—</span></div><div id="hubBody"></div></section>
+  <section id="screen-settings" class="hidden"><div class="stage-head"><span>Pengaturan</span><span class="age">aturan game</span></div><div id="settingsBody"></div></section>
   <section id="screen-db" class="hidden"><div class="stage-head"><span>Database Sepak Bola</span><span class="age" id="dbCount">—</span></div>
   <p class="small">Klub memakai warna/inisial, bukan logo resmi. Cari klub, pemain, negara, liga, atau kompetisi. Pemain berlabel Generated adalah pengisi skuad, bukan orang nyata.</p>
   <label class="f" for="dbSearch">Cari database</label><input id="dbSearch" type="search" autocomplete="off" enterkeyhint="search" placeholder="mis. Persija, Haaland, Indonesia, Champions" style="width:100%;padding:12px;border-radius:10px">
   <div id="dbResults"></div></section>
 </main>
+<div id="gameToast" role="status" aria-live="polite"></div>
+<div id="gameConfirm" role="alertdialog" aria-modal="true"><div class="sheet">
+<p id="gcText"></p><div class="row"><button id="gcNo">Batal</button><button id="gcYes">Ya, lanjut</button></div>
+</div></div>
 <nav id="bottomNav">
   <button aria-label="Beranda" data-nav="home" class="on"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>Beranda</button>
   <button aria-label="Cerita" data-nav="story"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/></svg></span>Cerita</button>
   <button aria-label="Tanding" data-nav="match"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8l3 2.2-1.1 3.6h-3.8L9 10.2 12 8z"/><path d="M12 3v5M20.5 9.5L15 10.2M17 19.5l-2.9-5.7M7 19.5l2.9-5.7M3.5 9.5L9 10.2"/></svg></span>Tanding</button>
-  <button aria-label="Karier profesional" data-nav="hub"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8L12 3z"/></svg></span>Karier</button><button aria-label="Database" data-nav="db"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg></span>Data</button>
+  <button aria-label="Karier profesional" data-nav="hub"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8L12 3z"/></svg></span>Karier</button><button aria-label="Pengaturan" data-nav="settings"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></span>Setting</button><button aria-label="Database" data-nav="db"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg></span>Data</button>
 </nav>
 <footer><span>Karier · v3 database 100+ negara + musim penuh</span><span>Offline · tersimpan otomatis</span></footer>
 </div>
@@ -3346,20 +3375,58 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     'Pavel Dvorak','Ruben Costa','Stefan Huber','Thiago Santos','Uros Petrovic','Viktor Lind',
     'Willem Vos','Xavi Marin','Yusuf Demir','Zoltan Nagy','Andre Bakker','Bruno Almeida',
     'Carlos Vega','Dario Fontana','Elias Roth'];
-  function shortName(name) {
-    var parts = String(name || '').trim().split(/\s+/);
-    return parts.length > 1 ? parts[parts.length - 1] : (parts[0] || 'Pemain');
+  /* Nama pendek/shirt name (Gun 22 Des 2026): Lionel Messi -> Messi,
+     Cristiano Ronaldo -> Ronaldo, Kylian Mbappé -> Mbappé. Nama penuh
+     tetap di detail/title. */
+  var DISPLAY_NAMES = {
+    'Lionel Messi':'Messi','Cristiano Ronaldo':'Ronaldo','Kylian Mbappé':'Mbappé',
+    'Vinícius Júnior':'Vini Jr','Rodrygo Goes':'Rodrygo','Raphinha':'Raphinha',
+    'Endrick':'Endrick','Estêvão Willian':'Estêvão','Alisson Becker':'Alisson',
+    'Casemiro':'Casemiro','Marquinhos':'Marquinhos','Neymar Júnior':'Neymar',
+    'Lamine Yamal':'Lamine Yamal','Rodri':'Rodri','Pedri':'Pedri','Gavi':'Gavi',
+    'Son Heung-min':'Son','Kim Min-jae':'Kim','Lee Kang-in':'Lee',
+    'Virgil van Dijk':'Van Dijk','Frenkie de Jong':'De Jong','Kevin De Bruyne':'De Bruyne',
+    'Trent Alexander-Arnold':'Alexander-Arnold','Marc-André ter Stegen':'Ter Stegen',
+    'Takefusa Kubo':'Kubo','Kaoru Mitoma':'Mitoma','Wataru Endo':'Endo',
+    'Victor Osimhen':'Osimhen','Ademola Lookman':'Lookman','Achraf Hakimi':'Hakimi',
+    'Brahim Díaz':'Brahim','Hakim Ziyech':'Ziyech','Erling Haaland':'Haaland',
+    'Jude Bellingham':'Bellingham','Bukayo Saka':'Saka','Phil Foden':'Foden',
+    'Cole Palmer':'Palmer','Harry Kane':'Kane','Mohamed Salah':'Salah',
+    'Robert Lewandowski':'Lewandowski','Jamal Musiala':'Musiala','Florian Wirtz':'Wirtz',
+    'Lautaro Martínez':'Lautaro','Julián Álvarez':'Julián Álvarez',
+    'Alexis Mac Allister':'Mac Allister','Emiliano Martínez':'E. Martínez',
+    'Rizky Ridho':'Ridho','Marselino Ferdinan':'Marselino','Pratama Arhan':'Arhan',
+    'Asnawi Mangkualam':'Asnawi','Rafael Struick':'Struick','Jay Idzes':'Idzes',
+    'Thom Haye':'Haye','Justin Hubner':'Hubner','Witan Sulaeman':'Witan',
+    'Egy Maulana Vikri':'Egy','Marc Klok':'Klok','David da Silva':'David da Silva'
+  };
+  function displayName(name) {
+    var full = String(name || '').trim();
+    if (!full) return 'Pemain';
+    if (DISPLAY_NAMES[full]) return DISPLAY_NAMES[full];
+    var parts = full.split(/\s+/);
+    if (parts.length === 1) return parts[0];
+    // Partikel marga ikut: van Dijk, de Jong, da Silva, bin/ibn, al-...
+    var particles = ['van','de','der','den','ten','di','da','dos','das','del','della','le','la','bin','ibn','al','el','st.','st'];
+    var i = parts.length - 1;
+    while (i > 0 && particles.indexOf(parts[i-1].toLowerCase()) !== -1) i--;
+    var surname = parts.slice(i).join(' ');
+    if (/^(van|de|der|den|ten) /.test(surname.toLowerCase()))
+      surname = surname.charAt(0).toUpperCase() + surname.slice(1);
+    return surname;
   }
+  function shortName(name) { return displayName(name); }
   // Dot labels live in ~30px of canvas width: a long surname (Firmansyah)
   // collides with neighbours, so fall back to a short first name, then to a
   // clipped surname. shortName itself is unchanged (commentary/contract).
   function labelName(name) {
+    // Label DOT = nama pendek yang umum dipakai, bukan potongan ellipsis
+    // bila nama pendeknya ada.
+    var d = displayName(name);
+    if (d.length <= 11) return d;
     var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) return 'Pemain';
-    var last = parts[parts.length - 1];
-    if (last.length <= 9) return last;
-    if (parts[0].length >= 3 && parts[0].length <= 7) return parts[0];
-    return last.slice(0, 8) + '…';
+    if (parts[0] && parts[0].length >= 3 && parts[0].length <= 8) return parts[0];
+    return d;
   }
 
   var AUDIO_CUES = ['crowd', 'whistle', 'kick', 'gasp', 'goal', 'boo', 'chant'];
@@ -3379,30 +3446,30 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
   var COMMENTARY = {
     kickoff: ['{name} memulai pertandingan. {team} langsung merapikan bentuk {shape}-nya.',
       'Peluit berbunyi, kita mulai. {team} ingin segera menjalankan rencana {coach} mereka.'],
-    buildup: ['{name} menjaga bola tetap mengalir, {team} membangun serangan dengan sabar dari belakang.',
-      '{name} memutar bola lagi — tidak ada buru-buru dari {team}, blok lawan masih rapat.',
-      'Umpan-umpan pendek dan cepat dari {team}; {name} jadi poros pembangunan serangan {coach} ini.'],
+    buildup: ['{from} mengoper ke {name}, {team} membangun serangan dengan sabar dari belakang.',
+      '{from} memutar bola ke {name} — tidak ada buru-buru dari {team}, blok lawan masih rapat.',
+      'Satu-dua sentuhan: {from} ke {name}, {team} terus menggerakkan blok {opp}.'],
     press: ['{name} melompat menekan! Sentuhan berat itu pemicunya, {opp} terjebak di dekat garis tepi.',
       'Tekanan datang — {name} memimpinnya dan {opp} tidak punya ruang untuk berputar.',
       '{team} naik menekan bersama, {name} menutup jalur umpan ke tengah.'],
-    intercept: ['Dibaca dengan sempurna! {name} menyelinap dan memotong umpan untuk {team}.',
-      '{name} sudah mengantisipasi umpan itu sejak awal — {team} merebut bola kembali.',
-      'Dipotong {name}. Jalur umpan itu memang tidak pernah benar-benar terbuka.'],
+    intercept: ['Dibaca! {name} memotong operan {from} — bola berpindah ke {team}!',
+      '{name} mengantisipasi umpan {from} sejak awal, {team} merebut bola kembali!',
+      'Operan {from} dipotong {name}! Jalur itu memang tidak pernah terbuka.'],
     counter: ['Sekarang serangan balik! {name} menggiring bola ke depan, {team} melesat menyerang ruang yang terbuka.',
       'Bola berpindah dan {team} langsung terbang — {name} memimpin serangan cepat, pertahanan lawan kalang kabut mundur.',
       'Inilah transisi yang ditunggu {team}: {name} menyerbu ruang kosong di belakang pertahanan.'],
     tackle: ['Tekel kuat dari {name}, bola dimenangkan dengan bersih untuk {team}.',
       '{name} membaca waktu tekelnya dengan tepat, {team} bisa bernapas lagi.'],
-    shot: ['{name} melepaskan tembakan untuk {team}!',
-      '{name} membuka ruang dan menembak — penonton berdiri...',
-      'Peluang untuk {name}! Dia menyambarnya dengan sentuhan pertama.'],
-    goal: ['GOOOL! {name} mencetak gol untuk {team}! Stadion meledak!',
-      'Masuk! {name} menuntaskan serangan itu dan {team} merayakannya gila-gilaan!',
-      '{name} menguburnya ke gawang! {team} dapat golnya, tribun tandang bergemuruh.'],
-    save: ['Diselamatkan! {name} menjatuhkan badan dengan cepat untuk menggagalkannya.',
-      'Penyelamatan luar biasa dari {name} — pergelangan tangan kuat, bola ditepis menjauh dari bahaya.'],
-    miss: ['{name} menyeret tembakannya melebar. Itu tadi peluang emas {team}.',
-      'Di atas mistar dari {name}. Erangan penonton menceritakan semuanya.'],
+    shot: ['{name} menembak untuk {team}!',
+      '{name} membuka ruang dan melepaskan tembakan — penonton berdiri...',
+      'Peluang {name}! Disambar dengan sentuhan pertama!'],
+    goal: ['GOOOL! {name} mencetak gol untuk {team} di menit {minute}! Skor sekarang {score}!',
+      'Masuk! {name} menuntaskan serangan {team} — menit {minute}, skor {score}!',
+      '{name} menguburnya ke gawang {opp}! {team} unggul dalam skor {score} di menit {minute}!'],
+    save: ['Diselamatkan {name}! Tembakan {from} ditepis menjauh dari gawang {team}!',
+      'Penyelamatan luar biasa {name} menggagalkan peluang {from}!'],
+    miss: ['{name} menyeret tembakannya melebar! Peluang emas {team} di menit {minute} terbuang.',
+      'Di atas mistar dari {name}! Erangan penonton menceritakan semuanya.'],
     foul: ['Peluit berbunyi — {name} dihukum karena tekelnya. Tendangan bebas untuk {opp}.',
       'Ceroboh dari {name}. Wasit sudah cukup melihat dan menghentikan permainan.'],
     card: ['{name} masuk buku catatan wasit. Dia harus lebih hati-hati sekarang.',
@@ -3416,8 +3483,8 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
       'Dingin sekali dari {name}. Penalti itu dikubur ke gawang.'],
     penaltyMiss: ['Gagal! {name} tidak bisa menuntaskannya dari titik penalti, penonton tidak percaya.',
       'Diselamatkan dari titik penalti! {name} memegangi kepalanya.'],
-    sub: ['Pergantian untuk {team}: {name} masuk, tenaga segar untuk menit-menit akhir.',
-      '{team} menoleh ke bangku cadangan — {name} masuk ke pertandingan.'],
+    sub: ['Pergantian {team} menit {minute}: {name} masuk menggantikan {from}.',
+      '{team} menarik {from}, {name} masuk membawa tenaga segar.'],
     adapt: ['{team} sudah menyesuaikan diri: perlindungan ekstra di sisi yang terus diserang {opp}. Polanya sudah terbaca.',
       'Penyesuaian taktis dari {team} — sisi lemah kini terlindungi, {opp} harus mencari jalan lain.'],
     coachAnger: ['Pelatih melambaikan tangan kesal — {name} menahan bola terlalu lama untuk sistem {coach} ini. Kepercayaan mulai turun.',
@@ -3577,16 +3644,17 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
         user = pool.filter(function (p) { return p.role === wantRoles[wi]; })[0];
       user = user || pool[9];
     }
-    if (!user) user = teams.red.players.filter(function (p) { return p.role === 'ST'; })[0] || teams.red.players[9];
-    user.isUser = true; state.userPlayerId = user.id;
-    if (options.userName) { user.name = options.userName; user.shortName = shortName(options.userName); user.labelName = labelName(options.userName); }
-    if (options.userAttrs) for (var k in options.userAttrs) user.attrs[k] = clamp(options.userAttrs[k], 1, 99);
-    if (options.userPersonality) for (var p2 in options.userPersonality) { var pv = options.userPersonality[p2]; user.personality[p2] = clamp(pv <= 1 ? pv * 100 : pv, 0, 100); }
+    if (!user && !options.watchOnly)
+      user = teams.red.players.filter(function (p) { return p.role === 'ST'; })[0] || teams.red.players[9];
+    if (user) { user.isUser = true; state.userPlayerId = user.id; }
+    if (user && options.userName) { user.name = options.userName; user.shortName = shortName(options.userName); user.labelName = labelName(options.userName); }
+    if (user && options.userAttrs) for (var k in options.userAttrs) user.attrs[k] = clamp(options.userAttrs[k], 1, 99);
+    if (user && options.userPersonality) for (var p2 in options.userPersonality) { var pv = options.userPersonality[p2]; user.personality[p2] = clamp(pv <= 1 ? pv * 100 : pv, 0, 100); }
     assignMarks(state);
     kickoff(state, state.possessionTeam, true);
     pushAudio(state, 'whistle', 0.8); pushAudio(state, 'crowd', 0.5);
     if (state.stadiumSize > 0.75) pushAudio(state, 'chant', 0.6);
-    say(state, 'kickoff', user, { team: teams[state.possessionTeam].name });
+    say(state, 'kickoff', user || teams.blue.players[9], { team: teams[state.possessionTeam].name });
     return state;
   }
   function byId(state, id) {
@@ -3674,6 +3742,47 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     maybeDecision(state, player);
   }
 
+  /* Ball flight (Gun 2026-12-22: "bola kaya bukan dari operan pemain,
+     ngasal gitu aja"): the ball ALWAYS leaves a player's foot and travels
+     a real path to its target. Parametric flight from the passer's exact
+     position; the target tracks the receiver/interceptor/GK as he moves
+     to meet it, so arrival is at his feet -- never a snap/teleport. */
+  function startFlight(state, mode, from, targetPlayer, tx, ty, speed) {
+    var b = state.ball;
+    b.mode = mode; b.ownerId = null;
+    b.fromId = from ? from.id : b.fromId;
+    b.fromX = b.x; b.fromY = b.y;
+    b.toId = targetPlayer ? targetPlayer.id : null;
+    b.targetX = tx; b.targetY = ty;
+    var d = dist(b.fromX, b.fromY, tx, ty);
+    b.flightDur = clamp(d / speed, 0.28, 2.6);
+    b.flightT = 0; b.timer = b.flightDur; b.flightId = (b.flightId || 0) + 1;
+  }
+  function updateBallFlight(state, dt) {
+    var b = state.ball;
+    if (b.mode === 'loose') {
+      b.x = clamp(b.x + (b.vx || 0) * dt, 1, 99);
+      b.y = clamp(b.y + (b.vy || 0) * dt, 1, 63);
+      var fr = Math.pow(0.25, dt); // rolling friction
+      b.vx = (b.vx || 0) * fr; b.vy = (b.vy || 0) * fr;
+      return;
+    }
+    if (b.mode !== 'pass' && b.mode !== 'shot') return;
+    // Target follows the man the ball is travelling to (receiver meets it,
+    // interceptor steps into the lane, GK moves to the save).
+    var tp = null;
+    if (b.mode === 'pass') tp = byId(state, b.outcome === 'intercept' ? b.interceptorId : b.toId);
+    else if (b.outcome === 'save') {
+      var shooter = byId(state, b.shooterId);
+      if (shooter) tp = onPitch(state, other(shooter.team)).filter(function (q) { return q.role === 'GK'; })[0];
+    }
+    if (tp && tp.onPitch) { b.targetX = tp.x; b.targetY = tp.y; }
+    b.flightT = clamp((b.flightT || 0) + dt / Math.max(0.05, b.flightDur || 0.5), 0, 1);
+    var e = 1 - Math.pow(1 - b.flightT, 1.35); // fast off the boot, settles in
+    b.x = lerp(b.fromX != null ? b.fromX : b.x, b.targetX, e);
+    b.y = lerp(b.fromY != null ? b.fromY : b.y, b.targetY, e);
+  }
+
   // ------------------------------------------------------- events / audio
   function pushEvent(state, type, player, detail) {
     var ev = { type: type, tick: state.tickCount, minute: Math.floor(state.minute),
@@ -3699,7 +3808,8 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
       name: player ? player.shortName : '', team: team.name,
       opp: state.teams[other(team.id)].name, coach: team.coach.label,
       shape: team.formation, phase: PHASE_LABELS[state.phase] || state.phase,
-      score: state.score.red + '-' + state.score.blue, choice: ''
+      score: state.score.blue + '-' + state.score.red, minute: Math.floor(state.minute),
+      from: '', to: '', assist: '', choice: ''
     };
     if (extra) for (var k in extra) vars[k] = extra[k];
     var text = line.replace(/\{(\w+)\}/g, function (m, k2) { return vars[k2] != null ? vars[k2] : m; });
@@ -4005,13 +4115,14 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
   }
 
   // ------------------------------------------------------------- turnovers
-  function turnover(state, winner, how) {
+  function turnover(state, winner, how, fromPlayer) {
     var prevTeam = state.possessionTeam;
     state.lastTurnover = { loser: prevTeam, winner: winner.team, clock: state.clock, how: how };
     state.stats[winner.team].interceptions += how === 'intercept' ? 1 : 0;
     state.stats[winner.team].tackles += how === 'tackle' ? 1 : 0;
     pushEvent(state, how === 'intercept' ? 'interception' : 'tackle', winner, { fromTeam: prevTeam });
-    say(state, how === 'intercept' ? 'intercept' : 'tackle', winner, {});
+    say(state, how === 'intercept' ? 'intercept' : 'tackle', winner,
+      { from: fromPlayer ? fromPlayer.shortName : 'lawan' });
     // Fast counter: launched by the picture at the turnover — how many
     // attackers are already ahead of the ball, how many defenders are still
     // goal-side, how many opponents are caught upfield, and how much pitch
@@ -4111,12 +4222,13 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     else if (!opts.forcedComplete && state.rng() < interceptP && lane.interceptor) outcome = 'intercept';
     else if (!opts.forcedComplete && progress(from.team, to.x) > progress(from.team, from.x) + 1 &&
              checkOffside(state, to, progress(from.team, from.x))) outcome = 'offside';
-    state.ball.mode = 'pass'; state.ball.ownerId = null;
-    state.ball.fromId = from.id; state.ball.toId = to.id;
     state.ball.outcome = outcome;
     state.ball.interceptorId = lane.interceptor ? lane.interceptor.id : null;
-    state.ball.targetX = to.x; state.ball.targetY = to.y;
-    state.ball.timer = clamp(length / 24, 0.3, 2.4); // ball travel time
+    // Ball leaves the passer's foot (ball.x/y is at his feet while held)
+    // and travels to the receiver -- or into the interceptor's lane.
+    var meet = outcome === 'intercept' && lane.interceptor ? lane.interceptor : to;
+    startFlight(state, 'pass', from, meet, meet.x, meet.y, length > 30 ? 30 : 24);
+    state.ball.toId = to.id;
     pushEvent(state, 'pass', from, { toId: to.id, toName: to.name, length: Math.round(length) });
     if (state.lastPass && state.lastPass.toId === from.id && to.id !== state.lastPass.fromId &&
         state.lastPass.progDiff < -2 && progress(from.team, to.x) > progress(from.team, from.x) + 5)
@@ -4137,25 +4249,33 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     }
     if (outcome === 'intercept') {
       var thief = byId(state, state.ball.interceptorId) || nearestOpponent(state, to).player;
-      thief.x = lerp(thief.x, to.x, 0.55); thief.y = lerp(thief.y, to.y, 0.55);
-      clampToBoxIfGK(thief);
-      turnover(state, thief, 'intercept');
+      // No teleport: the ball travelled into his lane and he stepped to
+      // meet it during the flight, so it arrives at his feet.
+      turnover(state, thief, 'intercept', from);
       return;
     }
     state.stats[from ? from.team : to.team].passesCompleted++;
     if (state.commentaryCooldown <= 0 && state.rng() < 0.10) {
-      say(state, 'buildup', to, {}); state.commentaryCooldown = 25;
+      say(state, 'buildup', to, { from: from ? from.shortName : 'rekannya' }); state.commentaryCooldown = 25;
+    }
+    if (state.ball.pendingHeader) {
+      var hm = byId(state, state.ball.pendingHeader);
+      state.ball.pendingHeader = null;
+      if (hm && hm.onPitch) { giveBall(state, hm); shoot(state, hm); return; }
     }
     state.lastPass = { fromId: from ? from.id : null, toId: to.id, minute: state.minute, clock: state.clock,
       backward: from ? progress(to.team, to.x) < progress(from.team, from.x) - 3 : false,
       progDiff: from ? progress(to.team, to.x) - progress(from.team, from.x) : 0 };
     giveBall(state, to);
   }
-  function looseBall(state) {
-    var nearest = onPitch(state).sort(function (a, b) {
-      return dist(a.x, a.y, state.ball.x, state.ball.y) - dist(b.x, b.y, state.ball.x, state.ball.y);
-    })[0];
-    if (nearest) giveBall(state, nearest);
+  function looseBall(state, vx, vy) {
+    // Ball is genuinely loose: it rolls with friction from where it was
+    // deflected/tackled, players chase it, first man there picks it up.
+    var b = state.ball;
+    b.mode = 'loose'; b.ownerId = null; b.setpiece = null;
+    b.vx = vx != null ? vx : (state.rng() - 0.5) * 7;
+    b.vy = vy != null ? vy : (state.rng() - 0.5) * 7;
+    b.looseTimer = 0;
   }
   function clampToBoxIfGK(p) {
     if (p.role !== 'GK') return;
@@ -4191,10 +4311,8 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     pushEvent(state, 'shot', player, { xg: Math.round(xg * 100) / 100 });
     say(state, 'shot', player, {});
     pushAudio(state, 'kick', 0.8); pushAudio(state, 'gasp', 0.7);
-    state.ball.mode = 'shot'; state.ball.ownerId = null; state.ball.fromId = player.id;
-    state.ball.timer = 0.55;
-    state.ball.targetX = player.team === 'red' ? 100 : 0;
-    state.ball.targetY = 32 + (state.rng() - 0.5) * 10;
+    var shotTx = player.team === 'red' ? 100 : 0;
+    var shotTy = 32 + (state.rng() - 0.5) * 10;
     var gk = onPitch(state, other(player.team)).filter(function (p) { return p.role === 'GK'; })[0];
     var gkS = gkSkill(gk);
     var goalP = clamp(xg * (0.82 - gkS / 300) + (eff(player, 'composure') - 70) * 0.002, 0.01, 0.92);
@@ -4207,6 +4325,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
       : roll < goalP + onTargetP + 0.1 ? 'corner' : 'miss';
     if (forceOnTarget === true && state.ball.outcome !== 'goal') state.ball.outcome = 'save';
     state.ball.shooterId = player.id;
+    startFlight(state, 'shot', player, null, shotTx, shotTy, 40);
   }
   function arriveShot(state) {
     var shooter = byId(state, state.ball.shooterId);
@@ -4224,7 +4343,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
       shooter.attrs.confidence = clamp(shooter.attrs.confidence + 6, 0, 100);
       state.stats[team].shotsOnTarget++;
       pushEvent(state, 'goal', shooter, { score: { red: state.score.red, blue: state.score.blue } });
-      say(state, 'goal', shooter, {});
+      say(state, 'goal', shooter, {}); // skor+menit terisi otomatis di say()
       pushAudio(state, 'goal', 1); pushAudio(state, 'crowd', 1);
       if (state.stadiumSize > 0.6) pushAudio(state, 'chant', 0.8);
       state.crowdIntensity = 1;
@@ -4235,8 +4354,9 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     if (outcome === 'save') {
       state.stats[team].shotsOnTarget++;
       pushEvent(state, 'save', gk, {});
-      say(state, 'save', gk, {}); pushAudio(state, 'gasp', 0.8); pushAudio(state, 'crowd', 0.6);
-      giveBall(state, gk);
+      say(state, 'save', gk, { from: shooter.shortName }); pushAudio(state, 'gasp', 0.8); pushAudio(state, 'crowd', 0.6);
+      // Parried: ball deflects off the GK and rolls loose for the chase.
+      looseBall(state, -dirOf(team) * (3 + state.rng() * 4), (state.rng() - 0.5) * 9);
       return;
     }
     if (outcome === 'corner') {
@@ -4249,7 +4369,9 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     pushEvent(state, 'miss', shooter, {});
     say(state, 'miss', shooter, {}); pushAudio(state, 'gasp', 0.5); pushAudio(state, 'boo', 0.35);
     shooter.attrs.confidence = clamp(shooter.attrs.confidence - 3, 0, 100);
-    giveBall(state, gk); // goal kick
+    // Goal kick: GK walks to collect the dead ball (set piece at his feet
+    // once he arrives -- he is NOT teleported to it).
+    startSetpiece(state, defTeam, 'free-kick', gk.x, gk.y, gk);
   }
 
   // ------------------------------------------- fouls, cards, set pieces
@@ -4296,7 +4418,8 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     state.ball.setpiece = { kind: kind, team: team, takerId: taker ? taker.id : null };
     state.ball.x = x; state.ball.y = y;
     state.setpieceTimer = kind === 'penalty' ? 2.6 : 2.0;
-    if (taker) { taker.x = x; taker.y = y; clampToBoxIfGK(taker); }
+    // Dead ball is placed on the spot; the taker WALKS to it (targets in
+    // setpieceTargets), never teleports. resolveSetpiece waits for him.
     pushEvent(state, 'setpiece', taker, { kind: kind });
   }
   function resolveSetpiece(state) {
@@ -4309,6 +4432,11 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
       return;
     }
     if (!taker || !taker.onPitch) { looseBall(state); return; }
+    if (dist(taker.x, taker.y, state.ball.x, state.ball.y) > 2.2 &&
+        (state.ball.waited = (state.ball.waited || 0) + 0.5) < 6) {
+      state.ball.setpiece = sp; state.setpieceTimer = 0.5; return; // still walking up
+    }
+    state.ball.waited = 0;
     var prog = progress(sp.team, taker.x);
     if (sp.kind === 'free-kick' && prog > 72 && state.rng() < 0.45) { shoot(state, taker); return; }
     // Corner / free-kick delivery into the box or a short restart.
@@ -4324,15 +4452,30 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
         .sort(function (a, b) { return eff(b, 'heading') - eff(a, 'heading'); })[0];
       var defGk = onPitch(state, other(sp.team)).filter(function (p) { return p.role === 'GK'; })[0];
       if (headTarget) {
-        headTarget.x = xFromProgress(sp.team, 90); headTarget.y = 32;
+        // Attackers were already positioned in the box by setpieceTargets;
+        // the delivery flies from the corner taker to the header man.
         var atkScore = eff(headTarget, 'heading') * 0.65 + eff(headTarget, 'physical') * 0.35 +
           (eff(taker, 'passing') - 70) * 0.25;
         var defScore = (marker ? eff(marker, 'heading') * 0.6 + eff(marker, 'physical') * 0.4 : 65) +
           (defGk ? (gkSkill(defGk) - 70) * 0.3 : 0);
         var headP = clamp(1 / (1 + Math.exp(-(atkScore - defScore) / 16)), 0.12, 0.88);
         pushEvent(state, 'aerial-duel', headTarget, { winPct: Math.round(headP * 100) });
-        if (state.rng() < headP) { state.phase = 'build-up'; shoot(state, headTarget); return; }
-        if (marker) { state.phase = 'build-up'; turnover(state, marker, 'intercept'); return; }
+        state.phase = 'build-up';
+        if (state.rng() < headP) {
+          // Cross flies in, header meets it: model as a pass flight to the
+          // header man, then his shot leaves his head on arrival.
+          state.ball.outcome = 'complete'; state.ball.interceptorId = null;
+          state.ball.pendingHeader = headTarget.id;
+          startFlight(state, 'pass', taker, headTarget, headTarget.x, headTarget.y, 24);
+          state.ball.toId = headTarget.id;
+          return;
+        }
+        if (marker) {
+          state.ball.outcome = 'intercept'; state.ball.interceptorId = marker.id;
+          startFlight(state, 'pass', taker, marker, marker.x, marker.y, 24);
+          state.ball.toId = headTarget.id;
+          return;
+        }
       }
     }
     var target = bestPassTarget(state, taker, 0.4);
@@ -4398,7 +4541,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
       outId: out.id, outName: out.name, inId: incoming.id, inName: incoming.name };
     state.substitutions.push(record);
     pushEvent(state, 'substitution', incoming, { outId: out.id });
-    say(state, 'sub', incoming, {});
+    say(state, 'sub', incoming, { from: out.shortName });
     pushAudio(state, 'crowd', 0.45);
     return record;
   }
@@ -4844,6 +4987,27 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
       }
       clampToBoxIfGK(p);
     });
+    // Ball in flight: receiver comes to meet it, interceptor steps into
+    // the lane -- the pass is received, not teleported onto a dot.
+    if (state.ball.mode === 'pass') {
+      var meetId = state.ball.outcome === 'intercept' ? state.ball.interceptorId : state.ball.toId;
+      var meetP = meetId ? byId(state, meetId) : null;
+      if (meetP && meetP.onPitch) {
+        meetP.targetX = lerp(meetP.x, state.ball.targetX, 0.85);
+        meetP.targetY = lerp(meetP.y, state.ball.targetY, 0.85);
+        meetP.pressing = false;
+      }
+    }
+    if (state.ball.mode === 'loose') {
+      // Nearest two chase the rolling ball.
+      onPitch(state).filter(function (p) { return p.role !== 'GK'; })
+        .sort(function (a, b) {
+          return dist(a.x, a.y, state.ball.x, state.ball.y) -
+                 dist(b.x, b.y, state.ball.x, state.ball.y);
+        }).slice(0, 2).forEach(function (p) {
+          p.targetX = state.ball.x; p.targetY = state.ball.y; p.pressing = true;
+        });
+    }
     return pressers;
   }
   function movePlayers(state, dt) {
@@ -4898,12 +5062,20 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
       }
     }
     var holder = owner(state);
-    if (holder && state.ball.mode === 'held') { state.ball.x = holder.x; state.ball.y = holder.y; }
-    if (state.ball.mode === 'pass' || state.ball.mode === 'shot') {
-      var t = clamp(1 - state.ball.timer / 1.2, 0.25, 1);
-      state.ball.x = lerp(state.ball.x, state.ball.targetX, t * dt * 3.2);
-      state.ball.y = lerp(state.ball.y, state.ball.targetY, t * dt * 3.2);
+    if (holder && state.ball.mode === 'held') {
+      // Dribble: ball glued at his feet, touched ahead in his running
+      // direction -- further ahead the faster he runs / looser his touch.
+      var hv = Math.sqrt((holder.vx || 0) * (holder.vx || 0) + (holder.vy || 0) * (holder.vy || 0));
+      var touch = clamp(0.55 + hv * 0.09 + (72 - eff(holder, 'dribbling')) * 0.008, 0.5, 2.1);
+      if (hv > 0.4) {
+        state.ball.x = clamp(holder.x + holder.vx / hv * touch, 1, 99);
+        state.ball.y = clamp(holder.y + holder.vy / hv * touch, 1, 63);
+      } else {
+        state.ball.x = clamp(holder.x + dirOf(holder.team) * 0.7, 1, 99);
+        state.ball.y = holder.y;
+      }
     }
+    updateBallFlight(state, dt);
   }
 
   // ------------------------------------------------------------------ phase
@@ -4953,7 +5125,9 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     state.minute = state.clock / 60;
     if (state.decisionCooldown > 0) state.decisionCooldown -= dt;
     if (state.commentaryCooldown > 0) state.commentaryCooldown -= dt;
-    if (state.transitionTimer > 0) state.transitionTimer -= dt;
+    if (state.transitionTimer > 0 &&
+        !(state.ball.mode === 'pass' && state.phase === 'counter'))
+      state.transitionTimer -= dt; // counter window holds while ball travels
     state.stats[state.possessionTeam].possessionTicks++;
 
     // Half / full time.
@@ -4999,6 +5173,22 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     if (state.ball.mode === 'setpiece') {
       state.setpieceTimer -= dt;
       if (state.setpieceTimer <= 0) resolveSetpiece(state);
+      return state;
+    }
+    if (state.ball.mode === 'loose') {
+      state.ball.looseTimer = (state.ball.looseTimer || 0) + dt;
+      var chaser = onPitch(state).sort(function (a, b) {
+        return dist(a.x, a.y, state.ball.x, state.ball.y) -
+               dist(b.x, b.y, state.ball.x, state.ball.y);
+      })[0];
+      var ballSpeed = Math.sqrt((state.ball.vx || 0) * (state.ball.vx || 0) +
+                                (state.ball.vy || 0) * (state.ball.vy || 0));
+      if (chaser && dist(chaser.x, chaser.y, state.ball.x, state.ball.y) < 2.4 &&
+          (ballSpeed < 9 || state.ball.looseTimer > 2.5)) {
+        turnover(state, chaser, 'loose');
+      } else if (state.ball.looseTimer > 7 && chaser) {
+        giveBall(state, chaser); // dead ball finally collected
+      }
       return state;
     }
     var holder = owner(state);
@@ -5285,7 +5475,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
     expectedGoals: expectedGoals, possessionPct: possessionPct,
     drainAudioCues: drainAudioCues, createRNG: createRNG,
     getTextSummary: getTextSummary, describeMatch: getTextSummary,
-    labelName: labelName, PHASE_LABELS: PHASE_LABELS, ROLE_LABELS: ROLE_LABELS,
+    labelName: labelName, displayName: displayName, PHASE_LABELS: PHASE_LABELS, ROLE_LABELS: ROLE_LABELS,
     topSpeed: topSpeed, acceleration: acceleration, duelProbability: duelProbability,
     effectiveAttr: eff, gkSkill: gkSkill,
     normalizeCoach: normalizeCoach, normalizeDefence: normalizeDefence,
@@ -6512,6 +6702,16 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
 'use strict';
 /* ============ util ============ */
 const $=id=>document.getElementById(id);
+/* Toast + konfirmasi gaya game -- TIDAK ada popup native browser
+   (Gun 22 Des 2026: "tampilan apaan, jelek banget"). */
+let toastTimer=null;
+function gameToast(msg){const t=$('gameToast');if(!t)return;
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3400);}
+function gameConfirm(msg,onYes){const box=$('gameConfirm');if(!box){onYes();return;}
+  $('gcText').textContent=msg;box.classList.add('show');
+  $('gcNo').onclick=()=>box.classList.remove('show');
+  $('gcYes').onclick=()=>{box.classList.remove('show');onYes();};}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const ri=(a,b)=>Math.floor(rnd(a,b+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -6712,16 +6912,30 @@ const DIASPORA={
 })();
 
 function originPool(country){
-  const pool=[{c:country,w:72}];
-  (DIASPORA[country]||[]).forEach((c,i)=>pool.push({c,w:[14,9,5][i]||4}));
+  /* NPC: mayoritas lokal. (Orang tua karakter diatur terpisah di
+     rollCharacter -- peluang darah negara lain tidak ditampilkan di UI.) */
+  const pool=[{c:country,w:85}];
+  diverseOrigins(country).slice(0,5).forEach((c,i)=>pool.push({c,w:[6,4,3,1,1][i]||1}));
   return pool;
+}
+function diverseOrigins(country){
+  /* Negara asal lain yang beragam: daftar diaspora negara itu dulu, lalu
+     negara kurasi lain secara acak -- bukan selalu negara yang sama. */
+  const curated=['Indonesia','Brazil','Netherlands','Japan','Nigeria','Morocco',
+    'Iceland','England','Spain','Argentina'];
+  const listed=(DIASPORA[country]||[]).filter(c=>c!==country&&COUNTRIES[c]);
+  const rest=curated.filter(c=>c!==country&&!listed.includes(c))
+    .sort(()=>Math.random()-0.5);
+  const dbNames=Object.keys(COUNTRIES).filter(c=>c!==country&&!curated.includes(c))
+    .sort(()=>Math.random()-0.5).slice(0,6);
+  return listed.concat(rest,dbNames);
 }
 function nameFrom(countryKey,gender){
   const p=COUNTRIES[countryKey];
   return pick(gender==='f'?p.female:p.male)+' '+pick(p.surnames);
 }
-function genParent(countryKey,gender){
-  const origin=weighted(originPool(countryKey)).c;
+function genParent(countryKey,gender,forceOrigin){
+  const origin=forceOrigin||countryKey;
   const p=COUNTRIES[origin];
   return {name:nameFrom(origin,gender),origin,job:pick(COUNTRIES[countryKey].jobs),
     height:Math.round(gauss(p.height[0]-(gender==='f'?12:0),p.height[1])),
@@ -6763,22 +6977,31 @@ function loadSave(){try{const s=localStorage.getItem(SAVE_KEY);if(!s)return null
   catch(e){try{localStorage.setItem(SAVE_KEY+'-corrupt-backup',localStorage.getItem(SAVE_KEY)||'');}catch(_){}return null;}}
 function exportSave(){const s=G||loadSave();
   $('saveText').value=s?btoa(unescape(encodeURIComponent(JSON.stringify(s)))):'';
-  if(!s)alert('Belum ada simpanan.');}
+  if(!s)gameToast('Belum ada simpanan.');}
 function importSave(){try{
   const raw=$('saveText').value.replace(/\s+/g,'');
   const s=JSON.parse(decodeURIComponent(escape(atob(raw))));
   if(!validSave(s))throw 0;
   const existing=loadSave();
-  if(existing&&!confirm('Import akan menimpa simpanan sekarang ('+existing.char.name+'). Lanjut?'))return;
-  if(existing)try{localStorage.setItem(SAVE_KEY+'-backup',JSON.stringify(existing));}catch(_){}
-  G=s;PRO=null;save();enterGame();}catch(e){alert('Kode simpanan tidak valid.');}}
+  const doImport=()=>{if(existing)try{localStorage.setItem(SAVE_KEY+'-backup',JSON.stringify(existing));}catch(_){}
+    G=s;PRO=null;save();enterGame();gameToast('Simpanan berhasil diimpor.');};
+  if(existing)gameConfirm('Import akan menimpa simpanan sekarang ('+existing.char.name+'). Lanjut?',doImport);
+  else doImport();}catch(e){gameToast('Kode simpanan tidak valid.');}}
 
 /* ============ pembuatan karakter ============ */
 let rolled=null,rerollsLeft=3;
 function rollCharacter(){
   const country=$('countrySel').value;
   const p=COUNTRIES[country];
-  const father=genParent(country,'m'),mother=genParent(country,'f');
+  /* Darah negara lain: diacak diam-diam saat karakter dibuat, tidak
+     diumumkan di UI. Mayoritas kedua orang tua senegara; sebagian kecil
+     satu orang tua berasal dari negara lain yang beragam. */
+  let fatherOrigin=country,motherOrigin=country;
+  if(Math.random()<0.20){
+    const foreign=pick(diverseOrigins(country).slice(0,8));
+    if(Math.random()<0.5)fatherOrigin=foreign;else motherOrigin=foreign;
+  }
+  const father=genParent(country,'m',fatherOrigin),mother=genParent(country,'f',motherOrigin);
   const gender='m';
   const nm=childName(country,father,mother,gender);
   const custom=$('nameInp').value.replace(/[<>{}\[\]\\]/g,'').trim().slice(0,24);
@@ -6825,12 +7048,15 @@ function showDossier(){
 function startCareer(){
   if(!rolled)return;
   const existing=loadSave();
-  if(existing&&existing.char&&existing.char.name!==rolled.name
-     &&!confirm('Mulai karier baru akan menimpa simpanan '+existing.char.name+'. Lanjut?'))return;
+  if(existing&&existing.char&&existing.char.name!==rolled.name){
+    gameConfirm('Mulai karier baru akan menimpa simpanan '+existing.char.name+'. Lanjut?',
+      ()=>{rolled._confirmed=true;startCareer();});
+    if(!rolled._confirmed)return;
+  }
   try{localStorage.removeItem('karier-bola-rerolls');}catch(_){}
   rerollsLeft=3;
   G={char:rolled,stats:newStats(rolled),flags:{},stage:0,event:0,screen:'life',
-     match:null,debutDone:false,log:[]};
+     match:null,debutDone:false,log:[],lifeV:2,yearAge:0,yearStats:null};
   save();enterGame();
 }
 
@@ -6840,82 +7066,173 @@ function eraNote(y){return y<2008?'Telepon masih tombol fisik, nonton bola di TV
  y<2016?'Warnet dan PS rental jadi tempat nongkrong anak-anak.':
  y<2022?'Semua orang mulai punya HP, cuplikan gol menyebar lewat grup chat.':
  'Anak-anak lahir sudah kenal video pendek dan statistik pemain.';}
+/* Konteks lokal mengikuti negara karakter (Gun 22 Des 2026): karakter
+   Jepang tidak ketemu Pak RT, balita tidak main bola sama orang dewasa.
+   Negara tanpa profil khusus memakai konteks netral, bukan Indonesia. */
+const LOCALES={
+ Indonesia:{hood:'gang kampung',play:'lapangan tanah dekat rumah',youth:'SSB (sekolah sepak bola)',neighbor:'Pak RT',snack:'gorengan',schoolTeam:'tim sekolah',dorm:'asrama'},
+ Japan:{hood:'jalanan lingkungan',play:'taman dekat rumah',youth:'sekolah sepak bola anak (sakkā sukūru)',neighbor:'tetangga sebelah',snack:'onigiri',schoolTeam:'klub sepak bola sekolah (bukatsu)',dorm:'asrama akademi'},
+ Brazil:{hood:'rua dekat rumah',play:'quadra beton',youth:'escolinha de futebol',neighbor:'tetangga sebelah',snack:'pão de queijo',schoolTeam:'tim sekolah',dorm:'alojamento'},
+ Netherlands:{hood:'straat dekat rumah',play:'Cruyff Court',youth:'voetbalschool',neighbor:'tetangga sebelah',snack:'stroopwafel',schoolTeam:'schoolteam',dorm:'internaat'},
+ Nigeria:{hood:'jalanan lingkungan',play:'lapangan tanah',youth:'akademi sepak bola lokal',neighbor:'tetangga sebelah',snack:'puff-puff',schoolTeam:'tim sekolah',dorm:'asrama'},
+ Morocco:{hood:'derb',play:'terrain tanah',youth:'école de foot',neighbor:'tetangga sebelah',snack:'msemen',schoolTeam:'tim sekolah',dorm:'internat'},
+ Iceland:{hood:'gata dekat rumah',play:'lapangan rumput kecil',youth:'fótboltaskóli',neighbor:'tetangga sebelah',snack:'pylsa',schoolTeam:'tim sekolah',dorm:'heimavist'},
+ England:{hood:'estate',play:'cage pitch',youth:'grassroots club',neighbor:'tetangga sebelah',snack:'sausage roll',schoolTeam:'school team',dorm:'digs'},
+ Spain:{hood:'barrio',play:'pista beton',youth:'escuela de fútbol',neighbor:'tetangga sebelah',snack:'bocadillo',schoolTeam:'equipo del colegio',dorm:'residencia'},
+ Argentina:{hood:'barrio',play:'potrero',youth:'escuelita de fútbol',neighbor:'tetangga sebelah',snack:'medialuna',schoolTeam:'equipo del colegio',dorm:'pensión'}};
+function LOC(){return LOCALES[C().country]||{hood:'lingkungan rumah',play:'lapangan dekat rumah',youth:'sekolah sepak bola lokal',neighbor:'tetangga sebelah',snack:'camilan',schoolTeam:'tim sekolah',dorm:'asrama'};}
+function E(age,text,choices){return{age,text,choices:choices.map(c=>({label:c[0],fx:c[1]||{},flag:c[2]||null,
+  reply:c[3]?()=> [c[3],c[4]]:null}))};}
 const STAGES=[
 {title:'Bayi',age:'0–2 tahun',events:[
- {text:()=>`Kamu lahir di ${C().city} tahun ${C().birthYear}. ${eraNote(C().birthYear)} Ayahmu, ${C().father.name}, seorang ${C().father.job}. Ibumu, ${C().mother.name}, ${C().mother.job}. Ekonomi keluarga ${C().economy}.`,
-  choices:[
-   {label:'Menangis paling keras di ruangan',fx:{mental:3},reply:()=>['Ibu',`“Wah, suaranya kencang banget. Calon kapten ini mah.”`]},
-   {label:'Tidur tenang, gampang dirawat',fx:{hubungan:5},reply:()=>['Ayah',`“Anak baik. Semoga rezekinya juga baik.”`]}]},
- {text:()=>`Umur setahun, kamu mulai merangkak mengejar apa pun yang bulat. Bola plastik tetangga jadi benda favoritmu.`,
-  choices:[
-   {label:'Tendang bola plastik itu terus',fx:{teknik:4,kecepatan:2},flag:'sukaBola',reply:()=>['Ibu',`“Baru bisa jalan udah nendang-nendang aja kerjaannya.”`]},
-   {label:'Lebih suka digendong keliling kampung',fx:{hubungan:4,populer:2},reply:()=>['Tetangga',`“Lucu banget sih ini anak, senyum terus.”`]}]}]},
+ E(0,()=>`Kamu lahir di ${C().city}, ${C().country}, tahun ${C().birthYear}. ${eraNote(C().birthYear)} Ayahmu, ${C().father.name}, seorang ${C().father.job}. Ibumu, ${C().mother.name}, ${C().mother.job}. Ekonomi keluarga ${C().economy}.`,[
+  ['Menangis paling keras di ruangan',{mental:2},null,'Ibu','“Wah, suaranya kencang banget. Calon kapten ini mah.”'],
+  ['Tidur tenang, gampang dirawat',{hubungan:4},null,'Ayah','“Anak baik. Semoga rezekinya juga baik.”']]),
+ E(0,()=>`Bulan-bulan pertama: jadwal tidurmu berantakan, orang tuamu bergantian begadang. ${LOC().neighbor} sesekali mampir membawakan ${LOC().snack}.`,[
+  ['Bangun tiap dua jam, minta digendong',{hubungan:3,stamina:1},null,'Ibu','“Capek, tapi lihat mukanya langsung luluh.”'],
+  ['Tidur panjang setelah kenyang',{stamina:3},null,'Ayah','“Badanmu lagi dibangun. Tidur yang banyak, Nak.”']]),
+ E(1,()=>`Umur setahun, kamu merangkak mengejar apa pun yang bulat. Bola plastik kecil di ruang tengah jadi benda favoritmu — ditendang pelan sambil pegangan sofa.`,[
+  ['Tendang bola plastik itu terus',{teknik:3,kecepatan:1},'sukaBola','Ibu','“Baru bisa berdiri udah nendang-nendang aja.”'],
+  [()=>`Lebih suka digendong keliling ${LOC().hood}`,{hubungan:3,populer:1},null,'Tetangga','“Lucu banget sih ini anak, senyum terus.”']]),
+ E(2,()=>`Kamu mulai bisa lari-lari kecil di ${LOC().play}, diawasi orang tua dari pinggir. Jatuh, bangun, jatuh lagi.`,[
+  ['Bangun sendiri tiap jatuh, lari lagi',{mental:3,stamina:2},'beraniMain','Ayah','“Nggak cengeng. Bagus.”'],
+  ['Minta dipegangi tangan terus',{hubungan:3,teknik:1},null,'Ibu','“Pelan-pelan aja, Ibu di sini.”']])]},
 {title:'Balita',age:'3–5 tahun',events:[
- {text:()=>`Di gang dekat rumah, anak-anak yang lebih besar main bola sore-sore. Kamu nonton dari pinggir sambil pegang sandal.`,
-  choices:[
-   {label:'Minta ikut main, walau sering jatuh',fx:{teknik:5,mental:4},flag:'beraniMain',reply:()=>['Anak gang',`“Yaudah sini, tapi jangan nangis ya kalo kalah.”`]},
-   {label:'Nonton dulu, hafalkan gerakan mereka',fx:{teknik:3,mental:3},reply:()=>['Ayah',`“Kamu tuh kalo udah fokus, dunia kayak berhenti.”`]}]},
- {text:()=>C().economy==='miskin'||C().economy==='pas-pasan'
-   ?`Sepatu bolamu belum ada. Kamu main tanpa alas kaki, telapak kaki mulai kapalan.`
-   :`Orang tuamu membelikan sepatu bola pertamamu. Agak kebesaran, tapi kamu pakai tidur juga.`,
-  choices:[
-   {label:'Main terus, kaki kapalan bukan masalah',fx:{stamina:6,mental:5},flag:'kakiKapalan',reply:()=>['Ibu',`“Kakinya lecet lagi... tapi mukanya senang banget.”`]},
-   {label:'Jaga sepatu/kaki baik-baik, main seperlunya',fx:{teknik:3,hubungan:3},reply:()=>['Ayah',`“Pinter, barang dijaga. Nanti awet.”`]}]}]},
+ E(3,()=>`Di ${LOC().play}, anak-anak seusiamu main kejar-kejaran dan tendang bola bergantian, diawasi orang tua masing-masing. Belum ada pertandingan — yang penting lari dan tertawa.`,[
+  ['Ikut lari mengejar bola sama teman sebaya',{teknik:3,kecepatan:2},null,'Ibu','“Senangnya lihat dia main sama teman-temannya.”'],
+  [()=>`Duduk di pinggir, nonton sambil makan ${LOC().snack}`,{mental:2,hubungan:2},null,'Ayah','“Dia mengamati dulu. Anaknya mikir sebelum gerak.”']]),
+ E(3,()=>`Hujan turun. Genangan di ${LOC().hood} terlihat seperti danau kecil yang sangat mengundang untuk anak tiga tahun.`,[
+  ['Main air sampai baju basah kuyup',{stamina:2,mental:2},null,'Ibu','“Ya ampun, basah semua. Tapi mukanya bahagia.”'],
+  ['Nurut pulang, main bola di dalam rumah',{teknik:2,hubungan:2},null,'Ayah','“Di dalam pun bolanya tetap ditendang.”']]),
+ E(4,()=>`Kamu masuk taman kanak-kanak. Guru mengajak semua anak main lempar-tangkap bola busa dan lari estafet kecil.`,[
+  ['Paling semangat, selalu minta giliran lagi',{kecepatan:3,populer:2},null,'Guru TK','“Energinya nggak habis-habis anak ini.”'],
+  ['Malu-malu, tapi lemparanmu paling tepat',{teknik:3,mental:2},null,'Guru TK','“Diam-diam akurat. Menarik.”']]),
+ E(4,()=>`Sepeda roda tiga / balance bike pertamamu datang. ${LOC().hood} jadi sirkuit balap pribadi, dengan orang tua berlari kecil di belakang.`,[
+  ['Ngebut sampai orang tua kewalahan',{kecepatan:3,stamina:2},null,'Ayah','“Baru empat tahun udah berani ngebut.”'],
+  ['Pelan-pelan, yang penting tidak jatuh',{mental:3,teknik:1},null,'Ibu','“Hati-hati itu juga bakat.”']]),
+ E(5,()=>`Anak-anak yang sedikit lebih besar main bola mini di ${LOC().play}. Kamu diajak ikut — gawangnya sandal, aturannya sederhana, orang tua menonton dari pinggir.`,[
+  ['Minta bola terus, berani dribble',{teknik:4,mental:2},'beraniMain','Anak yang lebih besar','“Kecil-kecil berani pegang bola dia.”'],
+  ['Oper bola ke teman, main bareng-bareng',{teknik:3,hubungan:3},null,'Ibu','“Dia ngerti main itu bareng-bareng.”']]),
+ E(5,()=>C().economy==='miskin'||C().economy==='pas-pasan'
+   ?`Sepatu bolamu belum ada. Kamu main dengan sepatu sekolah yang sudah sempit, kadang tanpa alas kaki di rumput.`
+   :`Orang tuamu membelikan sepatu bola anak pertamamu. Agak kebesaran, tapi kamu pakai terus, bahkan di dalam rumah.`,[
+  ['Main terus, kaki lecet bukan masalah',{stamina:4,mental:3},'kakiKapalan','Ibu','“Kakinya lecet lagi... tapi mukanya senang banget.”'],
+  ['Jaga sepatu/kaki baik-baik, main seperlunya',{teknik:2,hubungan:2},null,'Ayah','“Pinter, barang dijaga. Nanti awet.”']])]},
 {title:'Sekolah Dasar',age:'6–12 tahun',events:[
- {text:()=>`Turnamen antar-kelas. Kamu dipilih jadi ${C().position==='GK'?'kiper':'pemain inti'} karena ${C().position==='GK'?'berani menangkap bola keras':'lari paling kencang di kelas'}. Guru olahraga mulai memperhatikanmu.`,
-  choices:[
-   {label:'Latihan tiap sore sepulang sekolah',fx:{teknik:7,stamina:5,hubungan:-2},flag:'latihanRutin',reply:()=>['Guru olahraga',`“Anak ini beda. Disiplinnya kayak anak akademi.”`]},
-   {label:'Main santai saja, yang penting senang',fx:{mental:4,hubungan:4},reply:()=>['Teman sekelas',`“Main sama kamu tuh seru, nggak tegang.”`]}]},
- {text:()=>`Ada SSB (sekolah sepak bola) di kecamatan sebelah. Biayanya lumayan untuk keluarga ${C().economy}.`,
-  choices:[
-   {label:'Minta didaftarkan, janji rajin',fx:{teknik:8,uang:-30,hubungan:3},flag:'masukSSB',reply:()=>['Ayah',`“Bapak usahakan ya. Kamu yang serius latihannya.”`]},
-   {label:'Tidak usah, main di lapangan kampung saja',fx:{kecepatan:5,mental:4},reply:()=>['Ibu',`“Nggak apa-apa, yang penting kamu sehat dan senang.”`]}]},
- {text:()=>`Teman dekatmu, ${F().teman||(F().teman=npcName(C())+'')}, mengajak bolos latihan buat main game di rental.`,
-  choices:[
-   {label:'Tolak, latihan lebih penting',fx:{mental:6,hubungan:-3},flag:'disiplin',reply:()=>['Temanmu',`“Yah, kamu mah serius banget sih sekarang.”`]},
-   {label:'Ikut sekali saja, refreshing',fx:{hubungan:6,mental:2},reply:()=>['Temanmu',`“Nah gitu dong, sekali-sekali santai.”`]}]}]},
+ E(6,()=>`Masuk sekolah dasar. Di jam olahraga, guru melihatmu ${C().position==='GK'?'berani menangkap bola keras':'lari paling kencang di kelas'}.`,[
+  ['Latihan tiap sore sepulang sekolah',{teknik:4,stamina:3,hubungan:-1},'latihanRutin','Guru olahraga','“Anak ini beda. Disiplinnya kayak anak akademi.”'],
+  ['Main santai saja, yang penting senang',{mental:3,hubungan:3},null,'Teman sekelas','“Main sama kamu tuh seru, nggak tegang.”']]),
+ E(6,()=>`${LOC().neighbor} mengadakan lomba anak-anak di ${LOC().hood} — balap karung, makan kerupuk versi lokal, dan tendangan penalti mini untuk anak SD. Kamu ikut yang terakhir.`,[
+  ['Tendang sekuat tenaga, masuk!',{teknik:3,populer:3},null,'Tetangga','“Wah, tendangannya keras juga anak ini.”'],
+  ['Gugup ditonton banyak orang, meleset',{mental:-1,teknik:2},null,'Ibu','“Nggak apa-apa, berani tampil itu sudah menang.”']]),
+ E(7,()=>`Ada ${LOC().youth} tidak jauh dari rumah. Biayanya lumayan untuk keluarga ${C().economy}, latihannya dua kali seminggu sepulang sekolah.`,[
+  ['Minta didaftarkan, janji rajin',{teknik:5,uang:-20,hubungan:2},'masukSSB','Ayah','“Bapak usahakan ya. Kamu yang serius latihannya.”'],
+  [()=>`Tidak usah, main di ${LOC().play} saja`,{kecepatan:3,mental:3},null,'Ibu','“Nggak apa-apa, yang penting kamu sehat dan senang.”']]),
+ E(7,()=>`PR menumpuk, tapi sore ini teman-teman menunggu di ${LOC().play}. Ibu mengingatkan dari pintu.`,[
+  ['Kerjakan PR dulu, baru main',{mental:4,hubungan:3},'disiplin','Ibu','“Nah, gini Ibu tenang.”'],
+  ['Main dulu, PR dikerjakan malam-malam',{teknik:3,hubungan:-2},null,'Ibu','“Besok-besok jangan begini lagi ya.”']]),
+ E(8,()=>`Turnamen antar-kelas di sekolah. Kamu dipilih jadi ${C().position==='GK'?'kiper':'pemain inti'} ${LOC().schoolTeam} kelasmu.`,[
+  ['Main berani, ambil semua bola',{teknik:4,mental:3,populer:2},null,'Guru olahraga','“Keberaniannya di atas rata-rata anak seusianya.”'],
+  ['Main aman, jangan sampai bikin kesalahan',{teknik:3,mental:1},null,'Teman sekelas','“Yang penting kita nggak kebobolan.”']]),
+ E(8,()=>`Kamu jatuh saat latihan, lutut lecet dan pergelangan kaki terkilir ringan. Dokter bilang istirahat seminggu.`,[
+  ['Nurut istirahat, nonton latihan dari pinggir',{mental:3,stamina:1},'pernahCedera','Ibu','“Sabar ya, badanmu lagi diperbaiki.”'],
+  ['Diam-diam tetap main, menahan sakit',{stamina:-2,mental:2},null,'Ayah','“Jangan dipaksa. Cedera kecil bisa jadi besar.”']]),
+ E(9,()=>`Pelatih ${F().masukSSB?LOC().youth:LOC().schoolTeam} mencoba kamu di beberapa posisi. Kamu paling nyaman sebagai ${C().positionLabel.toLowerCase()}.`,[
+  ['Fokus di posisi itu, pelajari tugasnya',{teknik:4,mental:2},null,'Pelatih','“Dia mulai ngerti perannya di tim.”'],
+  ['Minta coba semua posisi, termasuk kiper',{teknik:3,stamina:2},null,'Pelatih','“Serba bisa itu modal bagus.”']]),
+ E(9,()=>`Teman dekatmu, ${F().teman||(F().teman=npcName(C())+'')}, pindah kota mengikuti orang tuanya. Teman main sore berkurang satu.`,[
+  ['Tetap latihan sendiri, kirim kabar ke dia',{mental:4,teknik:2},null,'Temanmu','“Jangan berhenti latihan ya. Nanti kita main lagi.”'],
+  ['Sedih beberapa minggu, semangat turun',{mental:-2,hubungan:3},null,'Ibu','“Wajar sedih. Teman baik memang berharga.”']]),
+ E(10,()=>`Turnamen anak antar-${LOC().hood} / antar-sekolah. Lawannya anak-anak yang badannya lebih besar.`,[
+  ['Jangan takut duel, pakai kecepatan',{kecepatan:4,mental:3},null,'Pelatih','“Badannya kalah, nyalinya menang.”'],
+  ['Main cerdas, hindari kontak badan',{teknik:4,mental:2},null,'Pelatih','“Dia main pakai otak. Itu langka di umur segini.”']]),
+ E(10,()=>`Sepatumu kekecilan lagi. Harga sepatu anak yang bagus tidak murah untuk keluarga ${C().economy}.`,[
+  ['Tabung uang jajan buat sepatu baru',{mental:3,uang:-15,teknik:2},null,'Ayah','“Dia nabung sendiri. Bapak tambahi kekurangannya.”'],
+  ['Pakai sepatu lama, jari menekuk sedikit',{stamina:2,mental:2},'kakiKapalan','Ibu','“Kasihan kakinya... bulan depan kita usahakan.”']]),
+ E(11,()=>`Seleksi tim daerah usia 12 tahun. Ratusan anak datang, pelatih daerah menonton dari tribun kecil.`,[
+  ['Main lepas seperti latihan biasa',{teknik:4,mental:3},'dilirikScout','Pelatih daerah','“Anak itu tenang sekali untuk umurnya.”'],
+  ['Terlalu ingin terlihat, main sendiri',{teknik:3,mental:-2},null,'Pelatih daerah','“Skill ada, tapi sepak bola itu tim.”']]),
+ E(11,()=>`Ujian akhir sekolah dasar mendekat. Latihan sore bentrok dengan jam belajar tambahan.`,[
+  ['Kurangi latihan sebulan, fokus ujian',{mental:4,hubungan:3},'sekolahBagus','Ibu','“Bola jalan, sekolah juga jalan. Ibu bangga.”'],
+  ['Tetap latihan penuh, belajar seadanya',{teknik:4,hubungan:-3},'sekolahKendor','Ibu','“Nilaimu turun. Ibu khawatir.”']]),
+ E(12,()=>`Lulus SD. Ada sekolah menengah dengan program sepak bola yang bagus, tapi lebih jauh dari rumah.`,[
+  ['Pilih sekolah program bola, berangkat lebih pagi',{teknik:4,stamina:3},null,'Ayah','“Jauh nggak apa-apa, asal kamu serius.”'],
+  ['Pilih sekolah dekat rumah, latihan di luar',{mental:3,hubungan:3},null,'Ibu','“Yang penting kamu tetap bisa latihan.”']]),
+ E(12,()=>`Libur panjang sebelum SMP. Teman-teman mengajak main game online tiap hari.`,[
+  ['Atur waktu: pagi latihan, malam main game',{teknik:3,mental:3,hubungan:2},'disiplin','Temanmu','“Dia tetap jago game, tetap jago bola. Curang.”'],
+  ['Main game terus, bola istirahat sebulan',{hubungan:4,stamina:-3},null,'Ibu','“Badannya kaku lagi nanti pas latihan.”']])]},
 {title:'SMP',age:'13–15 tahun',events:[
- {text:()=>`Badanmu berubah. ${C().heightPotential>=180?'Kamu menjulang lebih cepat dari teman-temanmu.':C().heightPotential<=165?'Teman-temanmu tumbuh lebih dulu; kamu masih kecil dan sering kalah duel badan.':'Pertumbuhanmu biasa saja, tidak terlalu cepat, tidak terlalu lambat.'} Koordinasi sempat kacau beberapa bulan.`,
-  choices:[
-   {label:'Fokus teknik, jangan andalkan badan',fx:{teknik:8,kecepatan:3},reply:()=>['Pelatih SSB',`“Bagus. Badan bisa nyusul, teknik nggak bisa bohong.”`]},
-   {label:'Latihan fisik ekstra biar tidak kalah duel',fx:{stamina:8,kecepatan:4,teknik:-2},reply:()=>['Pelatih SSB',`“Kuat sih, tapi sentuhan pertamamu jangan sampai hilang.”`]}]},
- {text:()=>`Scout dari akademi ${C().club[0]} menonton pertandingan antar-sekolah. Dia mencatat namamu.`,
-  choices:[
-   {label:'Main lepas, tunjukkan kemampuan terbaik',fx:{populer:8,mental:5},flag:'dilirikScout',reply:()=>['Scout',`“Anak ini berani ambil keputusan. Itu yang kami cari.”`]},
-   {label:'Gugup, main aman saja',fx:{mental:-3,teknik:3},reply:()=>['Pelatih',`“Sayang banget, kamu main kayak takut salah.”`]}]},
- {text:()=>`Nilai sekolahmu turun karena latihan terus. Ibu mulai khawatir.`,
-  choices:[
-   {label:'Atur jadwal: belajar dulu, baru latihan',fx:{mental:6,hubungan:6,teknik:2},reply:()=>['Ibu',`“Nah, gini Ibu tenang. Bola jalan, sekolah jalan.”`]},
-   {label:'Bola nomor satu, sekolah belakangan',fx:{teknik:6,hubungan:-8},flag:'sekolahKendor',reply:()=>['Ibu',`“Ibu nggak larang bola, tapi masa depanmu jangan digadaikan.”`]}]}]},
+ E(13,()=>`Badanmu berubah. ${C().heightPotential>=180?'Kamu menjulang lebih cepat dari teman-temanmu.':C().heightPotential<=165?'Teman-temanmu tumbuh lebih dulu; kamu masih kecil dan sering kalah duel badan.':'Pertumbuhanmu biasa saja.'} Koordinasi sempat kacau beberapa bulan.`,[
+  ['Fokus teknik, jangan andalkan badan',{teknik:5,kecepatan:2},null,'Pelatih','“Bagus. Badan bisa nyusul, teknik nggak bisa bohong.”'],
+  ['Latihan fisik ekstra biar tidak kalah duel',{stamina:5,kecepatan:3,teknik:-1},null,'Pelatih','“Kuat sih, tapi sentuhan pertamamu jangan sampai hilang.”']]),
+ E(13,()=>`Di ${LOC().schoolTeam}, kamu masih cadangan di belakang kakak kelas. Menit bermain sedikit.`,[
+  ['Latihan ekstra, rebut posisi pelan-pelan',{teknik:4,mental:4},'kerjaKeras','Pelatih sekolah','“Anak ini nggak pernah mengeluh. Tinggal tunggu waktu.”'],
+  ['Minta pindah posisi biar bisa main',{teknik:3,stamina:2},null,'Pelatih sekolah','“Fleksibel. Itu nilai plus.”']]),
+ E(14,()=>`Scout dari akademi ${C().club[0]} menonton pertandingan antar-sekolah. Dia mencatat namamu di buku kecilnya.`,[
+  ['Main lepas, tunjukkan kemampuan terbaik',{populer:5,mental:4},'dilirikScout','Scout','“Anak ini berani ambil keputusan. Itu yang kami cari.”'],
+  ['Gugup, main aman saja',{mental:-2,teknik:3},null,'Pelatih','“Sayang banget, kamu main kayak takut salah.”']]),
+ E(14,()=>`Nilai sekolahmu turun karena latihan terus. Ibu mulai khawatir dan mengajak bicara serius.`,[
+  ['Atur jadwal: belajar dulu, baru latihan',{mental:4,hubungan:5,teknik:2},'sekolahBagus','Ibu','“Nah, gini Ibu tenang. Bola jalan, sekolah jalan.”'],
+  ['Bola nomor satu, sekolah belakangan',{teknik:5,hubungan:-6},'sekolahKendor','Ibu','“Ibu nggak larang bola, tapi masa depanmu jangan digadaikan.”']]),
+ E(14,()=>`Rivalmu di posisi yang sama, ${npcName(C())}, mulai dipuji pelatih. Kalian berebut satu tempat.`,[
+  ['Jadikan motivasi, latihan lebih keras',{teknik:4,mental:4},null,'Pelatih','“Persaingan sehat bikin dua-duanya naik.”'],
+  ['Berteman dengannya, belajar bareng',{teknik:3,hubungan:4},null,'Rivalmu','“Aneh ya, kita saingan tapi enak diajak latihan.”']]),
+ E(15,()=>`Seleksi tim daerah U-16. Fisikmu diuji: sprint, lompat, daya tahan. Hasilnya ditempel seminggu kemudian.`,[
+  ['Persiapan serius: tidur, makan, latihan',{stamina:5,mental:3},'trialSiap','Pelatih daerah','“Fisiknya siap untuk level berikutnya.”'],
+  ['Santai saja, bakat yang bicara',{teknik:3,stamina:-2},null,'Pelatih daerah','“Bakat tanpa fisik akan mentok di level atas.”']]),
+ E(15,()=>`Engkelmu terkilir saat pertandingan. Fisioterapis bilang dua-tiga minggu pemulihan, jangan dipaksa.`,[
+  ['Rehabilitasi disiplin tiap hari',{mental:4,stamina:2},'pernahCedera','Fisioterapis','“Yang rajin rehab biasanya kembali lebih kuat.”'],
+  ['Balik main seminggu kemudian, menahan nyeri',{stamina:-3,mental:2},null,'Fisioterapis','“Ini yang bikin cedera kambuh terus.”']]),
+ E(15,()=>`Cuplikan golmu di turnamen sekolah menyebar di grup chat. Teman-teman mulai memanggilmu dengan nama pemain bintang ${C().country}.`,[
+  ['Tetap rendah hati, fokus latihan',{mental:4,populer:3},null,'Ibu','“Jangan cepat puas ya, Nak.”'],
+  ['Nikmati perhatian, rajin unggah video',{populer:6,teknik:-1},null,'Temanmu','“Followers-nya naik terus nih.”']])]},
 {title:'SMA & Trial Akademi',age:'16–18 tahun',events:[
- {text:()=>`Undangan trial akademi ${C().club[0]} datang. ${F().dilirikScout?'Scout yang dulu mencatat namamu yang merekomendasikan.':'Kamu lolos seleksi terbuka dari ratusan anak.'} Tiga hari penentuan.`,
-  choices:[
-   {label:'Tidur cukup, makan benar, fokus penuh',fx:{mental:7,stamina:5},flag:'trialSiap',reply:()=>['Ayah',`“Apapun hasilnya, Bapak bangga kamu sampai sini.”`]},
-   {label:'Begadang nonton video pemain idola',fx:{teknik:4,stamina:-6},reply:()=>['Ibu',`“Matanya panda gitu mau trial? Tidur sana!”`]}]},
- {text:()=>`Hari terakhir trial: pertandingan internal. Pelatih akademi berteriak, “Jangan pegang bola lama-lama! Satu-dua sentuhan, bola jalan, badan bergerak!”`,
-  choices:[
-   {label:'Ikuti instruksi: main cepat satu-dua sentuhan',fx:{teknik:6,mental:6},flag:'mainCepat',reply:()=>['Pelatih akademi',`“Nah. Itu sepak bola modern. Anak ini bisa diajari.”`]},
-   {label:'Dribble sendiri biar terlihat menonjol',fx:{teknik:5,mental:-4},flag:'mainSendiri',reply:()=>['Pelatih akademi',`“Skill ada, tapi ini tim, bukan panggung solo.”`]}]},
- {text:()=>`Pengumuman hasil trial ditempel di papan. Namamu...`,
-  choices:[
-   {label:'Lihat papan pengumuman',fx:{},flag:'trialDone',reply:()=>['—',`Jantungmu berdegup lebih keras dari suara suporter mana pun.`]}]}]},
+ E(16,()=>`Undangan trial akademi ${C().club[0]} datang. ${F().dilirikScout?'Scout yang dulu mencatat namamu yang merekomendasikan.':'Kamu lolos seleksi terbuka dari ratusan anak.'} Tiga hari penentuan bulan depan.`,[
+  ['Susun persiapan: latihan, tidur, makan',{mental:5,stamina:4},'trialSiap','Ayah','“Apapun hasilnya, Bapak bangga kamu sampai sini.”'],
+  ['Begadang nonton video pemain idola tiap malam',{teknik:3,stamina:-4},null,'Ibu','“Matanya panda gitu mau trial? Tidur sana!”']]),
+ E(16,()=>`Hari pertama trial: tes fisik dan teknik dasar di depan pelatih akademi. Anak-anak dari seluruh ${C().country} berkumpul.`,[
+  ['Tenang, kerjakan satu per satu',{teknik:4,mental:4},null,'Pelatih akademi','“Rapi. Anak ini terlatih dengan benar.”'],
+  ['Terlalu semangat, beberapa tes berantakan',{stamina:3,mental:-1},null,'Pelatih akademi','“Semangatnya bagus, kontrolnya perlu dilatih.”']]),
+ E(17,()=>`Hari terakhir trial: pertandingan internal. Pelatih akademi berteriak, “Jangan pegang bola lama-lama! Satu-dua sentuhan, bola jalan, badan bergerak!”`,[
+  ['Ikuti instruksi: main cepat satu-dua sentuhan',{teknik:5,mental:5},'mainCepat','Pelatih akademi','“Nah. Itu sepak bola modern. Anak ini bisa diajari.”'],
+  ['Dribble sendiri biar terlihat menonjol',{teknik:4,mental:-3},'mainSendiri','Pelatih akademi','“Skill ada, tapi ini tim, bukan panggung solo.”']]),
+ E(17,()=>`Pengumuman hasil trial ditempel di papan. Namamu...`,[
+  ['Lihat papan pengumuman',{},'trialDone','—','Jantungmu berdegup lebih keras dari suara suporter mana pun.']]),
+ E(17,()=>`Sekolah menengah hampir selesai. Teman-teman membicarakan kuliah; kamu membicarakan kontrak muda dan ${LOC().dorm}.`,[
+  ['Selesaikan sekolah dengan baik sambil latihan',{mental:4,hubungan:4},'sekolahBagus','Ibu','“Ijazah itu pegangan. Ibu tenang sekarang.”'],
+  ['Fokus bola penuh, sekolah asal lulus',{teknik:4,hubungan:-3},'sekolahKendor','Ayah','“Bapak dukung, tapi jangan bakar jembatanmu.”']]),
+ E(18,()=>`Seorang agen muda menghubungimu lewat pesan: janji klub besar, sepatu gratis, dan uang muka — sebelum kamu debut senior.`,[
+  ['Minta semua tertulis, ajak orang tua bicara',{mental:5,hubungan:3},null,'Ayah','“Bagus. Jangan tanda tangan apa pun sendirian.”'],
+  ['Terima janji manisnya, tanda tangan cepat',{uang:30,mental:-3},null,'Ibu','“Ibu kok nggak enak perasaan ya...”']]),
+ E(18,()=>`Kamu harus tinggal di ${LOC().dorm} jauh dari rumah untuk pertama kalinya. Malam pertama terasa sepi.`,[
+  ['Telepon rumah tiap malam, tetap fokus latihan',{hubungan:4,mental:3},null,'Ibu','“Kangen itu wajar. Kamu kuat, Nak.”'],
+  ['Sibukkan diri: gym, video taktik, tidur awal',{stamina:4,teknik:3},null,'Pelatih akademi','“Anak ini profesional sebelum waktunya.”']])]},
 {title:'Akademi',age:'18–20 tahun',events:[
- {text:()=>F().trialLolos
-   ?`Kamu diterima di akademi ${C().club[0]}. Asrama, jadwal ketat, dan pemain-pemain terbaik se-angkatanmu.`
-   :`Kamu tidak diterima di akademi ${C().club[0]}. Tapi klub yang lebih kecil menawarimu tempat. Jalanmu memutar, bukan berhenti.`,
-  choices:[
-   {label:'Kerja paling keras di setiap sesi',fx:{stamina:8,teknik:6,mental:5},flag:'kerjaKeras',reply:()=>['Pelatih akademi',`“Yang kayak gini yang naik kelas duluan.”`]},
-   {label:'Bergaul, bangun chemistry dengan tim',fx:{hubungan:8,teknik:4},reply:()=>['Kapten akademi',`“Enak main sama kamu, komunikasinya jalan.”`]}]},
- {text:()=>`Gaji/uang saku pertamamu dari sepak bola masuk. Jumlahnya belum besar, tapi ini uang hasil keringatmu sendiri.`,
-  choices:[
-   {label:'Kirim sebagian ke orang tua',fx:{uang:40,hubungan:10,mental:4},flag:'kirimOrtu',reply:()=>['Ibu',`“Ya ampun... ini beneran dari kamu? Ibu simpan ya.”`]},
-   {label:'Beli sepatu dan perlengkapan terbaik',fx:{uang:10,teknik:5,kecepatan:3},reply:()=>['Teman asrama',`“Wih, sepatu baru. Pantes larinya nambah.”`]}]},
- {text:()=>`Pelatih tim utama menonton latihan akademi. Dia butuh pemain ${C().positionLabel.toLowerCase()} untuk bangku cadangan laga ${C().league} melawan ${C().rival[0]}.`,
-  choices:[
-   {label:'Tatap matanya, tunjukkan kamu siap',fx:{mental:8,populer:6},flag:'siapDebut',reply:()=>['Pelatih tim utama',`“Anak itu. Bawa dia ke bench besok.”`]},
-   {label:'Tunduk, belum merasa pantas',fx:{mental:-4,teknik:4},reply:()=>['Pelatih akademi',`“Kesempatan nggak datang dua kali, Nak.”`]}]}]}
+ E(18,()=>F().trialLolos
+   ?`Kamu diterima di akademi ${C().club[0]}. ${LOC().dorm[0].toUpperCase()+LOC().dorm.slice(1)}, jadwal ketat, dan pemain-pemain terbaik se-angkatanmu.`
+   :`Kamu tidak diterima di akademi ${C().club[0]}. Tapi klub yang lebih kecil menawarimu tempat. Jalanmu memutar, bukan berhenti.`,[
+  ['Kerja paling keras di setiap sesi',{stamina:5,teknik:4,mental:4},'kerjaKeras','Pelatih akademi','“Yang kayak gini yang naik kelas duluan.”'],
+  ['Bergaul, bangun chemistry dengan tim',{hubungan:6,teknik:3},null,'Kapten akademi','“Enak main sama kamu, komunikasinya jalan.”']]),
+ E(19,()=>`Kamu mulai main di tim cadangan / U-21. Lawannya pemain dewasa yang badannya jauh lebih besar.`,[
+  ['Jangan takut duel, pakai kecepatan dan otak',{kecepatan:4,mental:4},null,'Pelatih U-21','“Dia tidak kalah mental lawan pemain senior.”'],
+  ['Main aman, oper cepat sebelum ditekan',{teknik:4,mental:2},null,'Pelatih U-21','“Keputusannya cepat. Itu yang dicari level senior.”']]),
+ E(19,()=>`Gaji/uang saku pertamamu dari sepak bola masuk. Jumlahnya belum besar, tapi ini uang hasil keringatmu sendiri.`,[
+  ['Kirim sebagian ke orang tua',{uang:30,hubungan:8,mental:3},'kirimOrtu','Ibu','“Ya ampun... ini beneran dari kamu? Ibu simpan ya.”'],
+  ['Beli sepatu dan perlengkapan terbaik',{uang:5,teknik:4,kecepatan:2},null,'Teman asrama','“Wih, sepatu baru. Pantes larinya nambah.”']]),
+ E(19,()=>`Hamstringmu tertarik saat sprint. Tim medis bilang tiga minggu, dan program pencegahan setelahnya wajib.`,[
+  ['Rehab + program pencegahan disiplin',{stamina:3,mental:4},'pernahCedera','Tim medis','“Atlet yang menjaga badannya berkarier panjang.”'],
+  ['Minta suntik pereda nyeri, tetap main',{stamina:-4,populer:2},null,'Tim medis','“Ini keputusan yang akan kamu sesali.”']]),
+ E(20,()=>`Pelatih tim utama menonton latihan akademi. Dia butuh pemain ${C().positionLabel.toLowerCase()} untuk bangku cadangan laga ${C().league} melawan ${C().rival[0]}.`,[
+  ['Tatap matanya, tunjukkan kamu siap',{mental:6,populer:5},'siapDebut','Pelatih tim utama','“Anak itu. Bawa dia ke bench besok.”'],
+  ['Tunduk, belum merasa pantas',{mental:-3,teknik:3},null,'Pelatih akademi','“Kesempatan nggak datang dua kali, Nak.”']]),
+ E(20,()=>`Ada tawaran pinjaman ke klub divisi bawah: menit bermain banyak, tapi jauh dari sorotan. Atau bertahan dan menunggu kesempatan.`,[
+  ['Ambil pinjaman, kejar menit bermain',{teknik:5,stamina:4},null,'Pelatih akademi','“Menit bermain itu guru terbaik di umurmu.”'],
+  ['Bertahan, rebut tempat di sini',{mental:5,teknik:2},null,'Pelatih akademi','“Berani. Tapi buktikan tiap hari.”']]),
+ E(20,()=>`Evaluasi akhir akademi: pelatih memanggilmu ke ruangannya. Di meja ada map berisi laporan perkembanganmu sejak umur belasan.`,[
+  ['Dengarkan, catat semua kekuranganmu',{mental:5,teknik:3},null,'Pelatih akademi','“Sikap seperti ini yang membuat pemain bertahan lama.”'],
+  ['Tanya langsung: kapan saya debut?',{mental:3,populer:2},'siapDebut','Pelatih akademi','“Sebentar lagi. Siapkan dirimu.”']])]}
 ];
-function trialScore(){const s=S();return s.teknik+s.mental+s.stamina+(F().trialSiap?12:0)+(F().mainCepat?10:0)+(F().dilirikScout?8:0)+(F().masukSSB?6:0);}
+function trialScore(){const s=S();return s.teknik+s.mental+s.stamina+(F().trialSiap?12:0)+(F().mainCepat?10:0)+(F().dilirikScout?8:0)+(F().masukSSB?6:0)+(F().disiplin?5:0)+(F().sekolahBagus?3:0)+(F().kerjaKeras?5:0)-(F().pernahCedera?2:0);}
 const STAGE_STAT_CAPS={teknik:[38,44,53,59,63,68,72],kecepatan:[44,52,62,68,72,76,80],stamina:[40,48,58,64,68,72,76],mental:[38,44,52,58,62,66,70]};
 function applyFx(fx){const out=[];for(const k in fx){
   let v=fx[k];const caps=STAGE_STAT_CAPS[k];
@@ -6928,10 +7245,23 @@ function applyFx(fx){const out=[];for(const k in fx){
   S()[k]=clamp(S()[k]+v,0,caps?99:999);fx[k]=S()[k]-before;
   out.push('<span class="'+(fx[k]>=0?'up':'down')+'">'+k+' '+(fx[k]>=0?'+':'')+fx[k]+'</span>');}
   return out.join(' · ');}
+function lifeAge(){const st=STAGES[G.stage];const ev=st&&st.events[G.event];
+  return ev&&ev.age!=null?ev.age:[1,4,9,14,17,19][G.stage];}
 function renderLife(){
   const st=STAGES[G.stage];
   $('stageTitle').textContent=st.title;
-  $('stageAge').textContent=st.age+' · '+(C().birthYear+[1,4,9,14,17,19][G.stage]);
+  $('stageAge').textContent='Umur '+lifeAge()+' tahun · '+(C().birthYear+lifeAge());
+  if(G.lifeSummary){
+    const sm=G.lifeSummary;
+    $('lifeBody').innerHTML='<p class="lede"><b>Satu tahun berlalu.</b> Kamu sekarang umur '
+      +sm.toAge+' tahun ('+(C().birthYear+sm.toAge)+'). '
+      +(sm.changes.length?'Perubahan tahun ini: '+sm.changes.join(' · ')+'.'
+        :'Tahun yang tenang — tidak ada perubahan besar.')
+      +'</p><button class="btn" id="lifeNext">Masuk umur '+sm.toAge+' →</button>';
+    $('lifeNext').onclick=()=>{G.lifeSummary=null;G.yearAge=sm.toAge;
+      G.yearStats=Object.assign({},S());save();renderLife();};
+    renderStats();save();return;
+  }
   const ev=st.events[G.event];
   if(G.lifeReply&&G.lifeReply.stage===G.stage&&G.lifeReply.event===G.event){
     $('lifeBody').innerHTML='<p class="lede">'+esc(ev.text())+'</p><div id="lifeReply">'+G.lifeReply.html+'</div>';
@@ -6942,7 +7272,7 @@ function renderLife(){
   const box=$('lifeChoices');
   ev.choices.forEach((ch,i)=>{
     const b=document.createElement('button');b.className='choice';
-    b.innerHTML='<span class="no">0'+(i+1)+'</span><span>'+esc(ch.label)+'</span>';
+    b.innerHTML='<span class="no">0'+(i+1)+'</span><span>'+esc(typeof ch.label==='function'?ch.label():ch.label)+'</span>';
     b.onclick=()=>{
       box.innerHTML='';
       if(ch.flag)F()[ch.flag]=true;
@@ -6963,10 +7293,22 @@ function renderLife(){
 }
 function nextLife(){
   G.lifeReply=null;
+  const prevAge=lifeAge();
+  if(G.yearStats==null){G.yearAge=prevAge;G.yearStats=Object.assign({},S());}
   G.event++;
   if(G.event>=STAGES[G.stage].events.length){G.event=0;G.stage++;}
   if(G.stage>=STAGES.length){startDebut();return;}
-  G.screen='life';save();renderLife();
+  G.screen='life';
+  const nowAge=lifeAge();
+  if(nowAge>prevAge){
+    /* Transisi tahun terasa: ringkasan perubahan, bukan lompat tiba-tiba. */
+    const changes=[];
+    ['teknik','kecepatan','stamina','mental','hubungan','populer'].forEach(k=>{
+      const d=S()[k]-(G.yearStats[k]||0);
+      if(d)changes.push(k+' '+(d>0?'+':'')+d);});
+    G.lifeSummary={fromAge:prevAge,toAge:nowAge,changes};
+  }
+  save();renderLife();
 }
 
 /* ============ rating global ============ */
@@ -7018,35 +7360,72 @@ function growthWeight(){
   const ls=LEAGUE_STRENGTH[C().country];
   return clamp(0.45+ls/130,0.6,1.15);
 }
-function renderStats(){
+function updateNavLocks(){
+  const locked=!(G&&G.debutDone);
+  document.querySelectorAll('#bottomNav button').forEach(b=>{
+    const isLockable=b.dataset.nav==='hub'||(b.dataset.nav==='match'&&$('screen-match').classList.contains('hidden'));
+    b.classList.toggle('locked',locked&&isLockable);
+    let lock=b.querySelector('.lock');
+    if(locked&&isLockable&&!lock){
+      lock=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      lock.setAttribute('viewBox','0 0 24 24');lock.setAttribute('class','lock');
+      lock.innerHTML='<rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/>';
+      b.querySelector('.ic').appendChild(lock);
+    }else if((!locked||!isLockable)&&lock)lock.remove();
+  });
+}
+function renderStats(){updateNavLocks();
   if(!G)return;const s=S(),c=C();
   $('statbar').style.display='block';
   $('bottomNav').style.display='flex';
   const shirt=c.position==='GK'?1:c.position==='ST'?9:c.position==='RW'?17:c.position==='LW'?11:c.position==='CB'?5:8;
   $('wmNum').textContent=shirt;
   $('whoName').textContent=c.name;
-  $('whoMeta').textContent=c.positionLabel+' · '+c.club[0]+' · '+c.league+' · lahir '+c.birthYear;
-  $('headYear').textContent='Musim '+(c.birthYear+[1,4,9,14,17,19,20][Math.min(G.stage,6)]);
+  /* Info profesional disembunyikan sampai akademi/debut (Gun 22 Des 2026):
+     bayi tidak perlu tahu jadwal derby, rating, atau nilai uangnya. */
+  const proStage=G.debutDone||G.stage>=6, academyStage=G.stage>=4;
+  $('ovrBox').style.display=academyStage?'':'none';
+  $('gaBox').style.display=proStage?'':'none';
+  $('nextMatchCard').style.display=academyStage?'':'none';
+  $('ratingNote').style.display=academyStage?'':'none';
+  $('wmNum').style.display=academyStage?'':'none';
+  if(proStage)$('whoMeta').textContent=c.positionLabel+' · '+c.club[0]+' · '+c.league+' · lahir '+c.birthYear;
+  else if(academyStage)$('whoMeta').textContent='Akademi '+c.club[0]+' · umur '+lifeAge()+' tahun · '+c.city+', '+c.country;
+  else $('whoMeta').textContent='Umur '+lifeAge()+' tahun · '+c.city+', '+c.country+' · keluarga '+(c.father&&c.father.name?c.father.name.split(' ').slice(-1)[0]:c.country);
+  $('headYear').textContent='Musim '+(c.birthYear+(G.stage>=6?20:lifeAge()));
   $('ovrNum').textContent=overallRating();
   $('potNum').textContent=potentialRating();
-  const form=G.debutDone?['W','D','W']:G.stage>=4?['W','W','D']:['—','—','—'];
-  $('formChips').innerHTML='<span class="chip">Form <b>'+form.join(' ')+'</b></span>'
-    +'<span class="chip">'+esc(c.position)+'</span><span class="chip">Kaki '+esc(c.foot)+'</span>'
-    +'<span class="chip">Tinggi ±'+c.heightPotential+' cm</span>'
-    +'<span class="chip">'+esc(c.currency)+' '+s.uang+'</span>';
+  if(academyStage){
+    const form=G.debutDone?['W','D','W']:['W','W','D'];
+    $('formChips').innerHTML='<span class="chip">Form <b>'+form.join(' ')+'</b></span>'
+      +'<span class="chip">'+esc(c.position)+'</span><span class="chip">Kaki '+esc(c.foot)+'</span>'
+      +'<span class="chip">Tinggi ±'+c.heightPotential+' cm</span>'
+      +(proStage?'<span class="chip">'+esc(c.currency)+' '+s.uang+'</span>':'');
+  }else{
+    const stageChip=['Bayi','Balita','Sekolah dasar','Sekolah menengah'][Math.min(G.stage,3)];
+    $('formChips').innerHTML='<span class="chip">'+stageChip+'</span>'
+      +'<span class="chip">'+esc(LOC().hood)+'</span>'
+      +(G.stage>=2?'<span class="chip">Cita-cita: akademi '+esc(c.club[0])+'</span>'
+                   :'<span class="chip">Tumbuh sehat di rumah</span>');
+  }
   $('gaApps').textContent=G.debutDone?1:0;
   $('gaGoals').textContent=G.goals||0;
   $('gaAssists').textContent=G.assists||0;
   const safeColor=x=>/^#[0-9a-fA-F]{3,8}$/.test(x||'')?x:'#2456c8';
+  $('nextMatchLab').textContent=proStage?'Pertandingan berikutnya · Derby':'Jalan menuju debut · akademi '+c.club[0];
   $('nmHome').innerHTML='<span class="crest" style="background:'+safeColor(c.club[2])+'">'+esc(c.club[1])+'</span>'+esc(c.club[0]);
   $('nmAway').innerHTML=esc(c.rival[0])+'<span class="crest" style="background:'+safeColor(c.rival[2])+'">'+esc(c.rival[1])+'</span>';
-  const ab=[['Teknik',s.teknik],['Kecepatan',s.kecepatan],['Stamina',s.stamina],['Mental',s.mental],['Popularitas',s.populer],['Hubungan',s.hubungan]];
+  const ab=G.stage<2
+    ?[['Sehat & aktif',s.stamina],['Ceria',s.mental],['Dekat keluarga',s.hubungan],['Berani bergerak',s.kecepatan]]
+    :G.stage<4
+    ?[['Teknik dasar',s.teknik],['Lari & lincah',s.kecepatan],['Stamina',s.stamina],['Percaya diri',s.mental],['Teman',s.populer],['Keluarga',s.hubungan]]
+    :[['Teknik',s.teknik],['Kecepatan',s.kecepatan],['Stamina',s.stamina],['Mental',s.mental],['Popularitas',s.populer],['Hubungan',s.hubungan]];
   $('abilityBars').innerHTML=ab.map(a=>'<div class="ability"><span>'+a[0]+'</span><div class="bar"><div class="fill" style="width:'+clamp(a[1],0,100)+'%"></div></div><b>'+a[1]+'</b></div>').join('');
   const segTotal=7,segDone=clamp(G.stage+(G.debutDone?1:0),0,segTotal);
   $('jTrack').innerHTML=Array.from({length:segTotal},(_,i)=>'<div class="jseg '+(i<segDone?'done':i===segDone?'now':'')+'"></div>').join('');
-  const ageNow=[1,4,9,14,17,19,20][Math.min(G.stage,6)];
-  const objectives=['Tumbuh sehat dan dekat dengan keluarga.','Berani ikut main dengan anak gang.',
-    'Masuk SSB dan jadi pemain inti sekolah.','Dilirik scout akademi klub besar.',
+  const ageNow=G.stage>=6?20:lifeAge();
+  const objectives=['Tumbuh sehat dan dekat dengan keluarga.','Berani ikut main dengan anak sebaya.',
+    'Masuk '+LOC().youth+' dan jadi pemain inti sekolah.','Dilirik scout akademi klub besar.',
     'Lolos trial akademi '+c.club[0]+'.','Naik ke tim utama dan debut di '+c.league+'.',
     'Buktikan diri melawan tim kuat untuk menaikkan rating.'];
   $('objectiveText').textContent=objectives[Math.min(G.stage,6)]
@@ -7057,10 +7436,15 @@ function renderStats(){
     +' (itu ceiling, bukan ratingmu). Mendominasi lawan lemah hanya membuktikan kamu siap naik tingkat; lonjakan besar harus dibuktikan melawan tim yang lebih kuat.';
 }
 function showScreen(name){
-  ['create','life','match','hub','db'].forEach(n=>$('screen-'+n).classList.toggle('hidden',n!==name));
+  ['create','life','match','hub','db','settings'].forEach(n=>$('screen-'+n).classList.toggle('hidden',n!==name));
   window.scrollTo(0,0);
 }
 function enterGame(){
+  if(G&&G.stage<STAGES.length&&G.lifeV!==2){
+    /* Save lama (2-3 keputusan/tahap): mulai tahap ini dari awal dengan
+       fase tahun-per-tahun; stats/flags tidak hilang. */
+    G.lifeV=2;G.event=0;G.lifeReply=null;G.lifeSummary=null;G.yearStats=null;save();
+  }
   if(G.debutDone||G.proSave||G.screen==='hub'||G.screen==='done'){openHub();return;}
   if(G.screen==='match'&&!G.debutDone){showScreen('match');initMatch();return;}
   if(G.stage>=STAGES.length){showScreen('match');initMatch();return;}
@@ -7073,7 +7457,7 @@ const BASE_RED =[[1,165,32],[2,58,88],[4,122,74],[5,208,74],[3,272,88],[6,165,13
 const SLOT_POS=['GK','RB','CB','CB','LB','DM','CM','AM','LW','ST','RW'];
 const SLOT_LABEL=['Kiper','Bek kanan','Bek tengah','Bek tengah','Bek kiri','Gelandang bertahan','Gelandang tengah','Gelandang serang','Sayap kiri','Striker','Sayap kanan'];
 let M=null;
-function shortName(n){const p=n.split(' ');return p.length>1?p[p.length-1]:n;}
+function shortName(n){return window.FCMatch&&window.FCMatch.displayName?window.FCMatch.displayName(n):n;}
 function buildTeams(){
   const p=COUNTRIES[C().country];
   const blue=BASE_BLUE.map((b,i)=>({num:b[0],x:b[1],y:b[2],slot:i,
@@ -7334,7 +7718,7 @@ function openDecision(now){
     box.appendChild(b);
   });
   $('decisionBox').classList.remove('hidden');
-  $('decisionBox').scrollIntoView({behavior:'smooth',block:'center'});
+  /* strip keputusan di bawah lapangan, tanpa scroll yang menutupi DOT */
 }
 function timeoutDecision(){
   const pers=PERSONALITIES.find(x=>x.code===C().personality);
@@ -7443,10 +7827,10 @@ function init(){
   }
   $('exportBtn').onclick=exportSave;
   $('importBtn').onclick=importSave;
-  $('wipeBtn').onclick=()=>{if(!confirm('Hapus simpanan karier? Ini tidak bisa dibatalkan.'))return;
+  $('wipeBtn').onclick=()=>gameConfirm('Hapus simpanan karier? Ini tidak bisa dibatalkan.',()=>{
     try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_KEY+'-backup');
     localStorage.removeItem(SAVE_KEY+'-corrupt-backup');localStorage.removeItem('karier-bola-rerolls');}catch(_){}
-    alert('Simpanan dihapus.');location.reload();};
+    gameToast('Simpanan dihapus.');setTimeout(()=>location.reload(),700);});
   $('btnSound').onclick=function(){
     initAudio();
     if(M&&!M.soundOn){M.soundOn=true;whistleSound(0.35);this.textContent='🔇 Mute';}
@@ -7482,20 +7866,29 @@ function init(){
     const n=b.dataset.nav;
     if(n==='home')window.scrollTo({top:0,behavior:'smooth'});
     else if(n==='story'){const el=$('screen-life');if(!el.classList.contains('hidden'))el.scrollIntoView({behavior:'smooth'});}
-    else if(n==='match'){const el=$('screen-match');if(!el.classList.contains('hidden'))el.scrollIntoView({behavior:'smooth'});else alert('Pertandingan berikutnya: debutmu melawan '+C().rival[0]+'. Selesaikan tahap akademi dulu.');}
-    else if(n==='hub'){if(G&&G.debutDone)openHub();else alert('Selesaikan debut dulu untuk membuka karier profesional.');}
+    else if(n==='match'){const el=$('screen-match');
+      if(!el.classList.contains('hidden'))el.scrollIntoView({behavior:'smooth'});
+      else{b.classList.remove('on');gameToast('Terkunci — pertandingan pertamamu adalah debut melawan '+(G?C().rival[0]:'rival')+'. Selesaikan tahap akademi dulu.');}}
+    else if(n==='hub'){if(G&&G.debutDone)openHub();
+      else{b.classList.remove('on');gameToast('Terkunci — selesaikan debut dulu untuk membuka karier profesional.');}}
+    else if(n==='settings'){renderSettings();showScreen('settings');}
     else if(n==='db'){showScreen('db');renderDb('');}
-    else if(n==='save'){save();alert('Karier tersimpan otomatis di perangkat ini.');}
+    else if(n==='save'){save();gameToast('Karier tersimpan otomatis di perangkat ini.');}
+    updateNavLocks();
   });
   /* mode QA/screenshot: ?qa=create|life|match|decision|gk */
   const qaParams=new URLSearchParams(location.search);
   const qa=qaParams.get('qa');
   if(qa&&(!loadSave()||qaParams.get('qaforce')==='1')){
-    $('nameInp').value='Gunawan';rerollsLeft=3;rollCharacter();
+    $('nameInp').value='Gunawan';rerollsLeft=3;
+    if(qaParams.get('country')&&COUNTRIES[qaParams.get('country')])$('countrySel').value=qaParams.get('country');
+    rollCharacter();
     if(qa!=='create'){
       if(qa==='gk'){rolled.position='GK';rolled.positionLabel='Kiper';rolled.slot=0;}
       startCareer();
-      if(qa==='life'){G.stage=3;G.event=0;renderLife();}
+      if(qa==='life'){G.stage=Math.min(5,+(qaParams.get('stage')||3));
+        G.event=Math.min(STAGES[G.stage].events.length-1,+(qaParams.get('event')||0));
+        G.yearStats=Object.assign({},S());renderLife();}
       if(qa==='hub'||qa==='db'||qa==='season'||qa==='dot'||qa==='autotest'){document.querySelector('header').style.display='none';$('statbar').style.display='none';G.stage=STAGES.length;G.debutDone=true;if(qa==='autotest'){openHub();ensurePro();PRO.player.coachTrust=99;PRO.player.rating=Math.max(PRO.player.rating,72);
         const ms=matchSettings();ms.mode='all-starter';ms.display='inline';ms.speed=8;ms.autoPauseDecisions=false;save();renderHub();simSeason();
         let steps=0,dots=0,summaries=0;
@@ -7512,7 +7905,10 @@ function init(){
           log:G.lastReport&&G.lastReport.log?G.lastReport.log.length:null,
           overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth});
         const d=document.createElement('div');d.id='autotestResult';d.textContent=document.title;document.body.appendChild(d);}
-      else if(qa==='season'||qa==='dot'){openHub();ensurePro();PRO.player.coachTrust=99;PRO.player.rating=Math.max(PRO.player.rating,72);persistPro();renderHub();if(qa==='dot'){matchSettings().display=qaParams.get('display')||'inline';simSeason();setTimeout(()=>{for(let i=0;i<40&&KEYMATCH&&!KEYMATCH.decision;i++)window.FCMatch.tick(KEYMATCH,0.5);drawKeyMatch();},80);}}
+      else if(qa==='season'||qa==='dot'){openHub();ensurePro();PRO.player.coachTrust=99;PRO.player.rating=Math.max(PRO.player.rating,72);persistPro();renderHub();if(qa==='dot'){matchSettings().display=qaParams.get('display')||'inline';simSeason();
+        setTimeout(()=>{for(let i=0;i<4000&&KEYMATCH&&!KEYMATCH.decision&&!KEYMATCH.finished;i++)window.FCMatch.tick(KEYMATCH,0.5);
+          if(qaParams.get('decision')==='1'&&KEYMATCH&&!KEYMATCH.decision)window.FCMatch.generateDecision(KEYMATCH,'final-third');
+          if(KEYMATCH&&KEYMATCH.decision)showKeyDecision();drawKeyMatch();updateDotPanels(true);},80);}}
       else if(qa==='hub'){openHub();setTimeout(()=>{document.querySelector('header').style.display='none';$('statbar').style.display='none';window.scrollTo(0,0);},50);}else{showScreen('db');renderDb('Persija');renderStats();setTimeout(()=>{document.querySelector('header').style.display='none';$('statbar').style.display='none';window.scrollTo(0,0);},50);}}
       if(qa==='match'||qa==='decision'||qa==='gk'){
         document.querySelector('header').style.display='none';$('statbar').style.display='none';G.stage=STAGES.length;startDebut();M.t=4;drawMatch(4);setTimeout(()=>{document.querySelector('header').style.display='none';$('statbar').style.display='none';window.scrollTo(0,0);},50);
@@ -7579,45 +7975,14 @@ function renderHub(){
   }
   const ms=matchSettings();
   const inSeason=!!(PRO.seasonRun&&PRO.seasonRun.phase==='playing');
-  h+='<div class="v2card"><h3 style="margin:0 0 6px">Pengaturan gameplay</h3>'
-    +'<p class="small">Semua match saat kamu <b>starter</b> ditampilkan DOT taktiknya. Semua pemain bergerak otomatis; kamu hanya mengambil keputusan penting.</p>'
-    +'<div class="setgrid">'
-    +'<label>Mode pertandingan<select id="setMode">'
-    +'<option value="all-starter"'+(ms.mode==='all-starter'?' selected':'')+'>Semua starter DOT</option>'
-    +'<option value="key"'+(ms.mode==='key'?' selected':'')+'>Match kunci saja</option>'
-    +'<option value="moments"'+(ms.mode==='moments'?' selected':'')+'>Momen penting saja</option>'
-    +'<option value="full-sim"'+(ms.mode==='full-sim'?' selected':'')+'>Simulasi penuh semusim</option></select></label>'
-    +'<label>Kecepatan DOT<select id="setSpeed">'
-    +[1,2,4,8].map(v=>'<option value="'+v+'"'+(ms.speed===v?' selected':'')+'>'+v+'×</option>').join('')+'</select></label>'
-    +'<label>Tampilan DOT<select id="setDisplay">'
-    +'<option value="full"'+(ms.display==='full'?' selected':'')+'>Layar penuh / full</option>'
-    +'<option value="inline"'+(ms.display==='inline'?' selected':'')+'>Di dalam halaman</option></select></label>'
-    +'<label>Arah lapangan<select id="setOrient">'
-    +'<option value="portrait"'+(ms.orientation==='portrait'?' selected':'')+'>Vertikal</option>'
-    +'<option value="landscape"'+(ms.orientation==='landscape'?' selected':'')+'>Horizontal</option></select></label>'
-    +'<label>Garis taktik antar pemain<select id="setLines">'
-    +'<option value="auto"'+(ms.lineMode==='auto'?' selected':'')+'>Otomatis (kadang)</option>'
-    +'<option value="always"'+(ms.lineMode==='always'?' selected':'')+'>Selalu tampil</option>'
-    +'<option value="off"'+(ms.lineMode==='off'?' selected':'')+'>Mati</option></select></label>'
-    +'<label>Fokus latihan musim ini<select id="trainFocus">'
-    +'<option value="balanced">Seimbang</option><option value="technical">Teknik</option><option value="physical">Fisik</option>'
-    +'<option value="finishing">Finishing</option><option value="defending">Bertahan</option><option value="mentality">Mental</option>'
-    +'<option value="pace">Kecepatan</option><option value="passing">Umpan</option></select></label></div>'
-    +'<div class="setchecks">'
-    +'<label><input type="checkbox" id="setAutoPause"'+(ms.autoPauseDecisions?' checked':'')+'> Auto-pause saat keputusan (3 detik)</label>'
-    +'<label><input type="checkbox" id="setPauseGoal"'+(ms.pauseOnGoal?' checked':'')+'> Pause sebentar saat gol</label>'
-    +'<label><input type="checkbox" id="setLabels"'+(ms.showLabels?' checked':'')+'> Nama pemain di DOT</label>'
-    +'<label><input type="checkbox" id="setAutoNext"'+(ms.autoNextNonStarter?' checked':'')+'> Cadangan/absen lanjut otomatis</label>'
-    +'<label><input type="checkbox" id="setZones"'+(ms.showZones?' checked':'')+'> Zona taktik 5 koridor di DOT</label>'
-    +'<label><input type="checkbox" id="setOffside"'+(ms.showOffside?' checked':'')+'> Garis offside di DOT</label>'
-    +'<label><input type="checkbox" id="setHeat"'+(ms.showHeat?' checked':'')+'> Heatmap posisi di DOT</label>'
-    +'<label><input type="checkbox" id="setSound"'+(ms.sound?' checked':'')+'> Suara stadion</label>'
-    +'<label><input type="checkbox" id="setVoice"'+(ms.voice?' checked':'')+'> Komentar suara</label>'
-    +'<label><input type="checkbox" id="setReplay"'+(ms.replayAuto?' checked':'')+'> Replay otomatis saat gol</label>'
-    +'</div>'
+  h+='<div class="v2card"><h3 style="margin:0 0 6px">Musim '+PRO.seasonYear+'</h3>'
+    +'<p class="small">Semua match saat kamu <b>starter</b> ditampilkan DOT taktiknya. Aturan game (durasi laga, kecepatan, suara, tampilan) ada di tab <b>Setting</b> biar layar match bersih.</p>'
     +'<button class="btn" id="simSeasonBtn">'+(inSeason?'Lanjutkan musim '+PRO.seasonYear+' →':'Mainkan musim '+PRO.seasonYear+' match demi match →')+'</button>'
     +'<button class="btn ghost" id="keyMatchBtn">Latihan DOT (tidak masuk musim)</button>'
-    +'<button class="btn ghost" id="lifeEventBtn">Kejadian hidup</button><div id="hubExtra"></div></div>';
+    +'<button class="btn ghost" id="lifeEventBtn">Kejadian hidup</button>'
+    +'<button class="btn ghost" id="watchBtn">Mode nonton: laga tim lain (DOT + komentator)</button>'
+    +timnasCardHtml()
+    +'<div id="hubExtra"></div></div>';
   if(last){
     h+='<div class="v2card"><h3 style="margin:0 0 6px">Musim '+last.seasonYear+' selesai</h3>'
       +'<p>Posisi klub <b>'+(last.clubPosition||'—')+'</b> · Juara '+esc(last.standings&&last.standings[0]?(window.FCCareer.findClub(PRO,last.standings[0].clubId)||{}).name||last.standings[0].clubId:'—')
@@ -7639,7 +8004,46 @@ function renderHub(){
   $('simSeasonBtn').onclick=simSeason;
   $('keyMatchBtn').onclick=startKeyMatch;
   $('lifeEventBtn').onclick=hubLifeEvent;
+  $('watchBtn').onclick=startWatchMatch;
+  const tb=$('timnasBtn');if(tb)tb.onclick=startTimnasMatch;
   renderStats();
+}
+function renderSettings(){
+  const ms=matchSettings();
+  const opt=(v,label,cur)=>'<option value="'+v+'"'+(String(cur)===String(v)?' selected':'')+'>'+label+'</option>';
+  const chk=(id,label,on)=>'<label><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'> '+label+'</label>';
+  $('settingsBody').innerHTML='<div class="v2card"><h3 style="margin:0 0 6px">Aturan pertandingan</h3>'
+    +'<p class="small">Pengaturan tersimpan otomatis dan nempel di simpanan kariermu. Layar match DOT tetap bersih: lapangan, scorebug, kontrol minimal.</p>'
+    +'<div class="setgrid">'
+    +'<label>Durasi satu laga (waktu nyata)<select id="setDuration">'
+    +[1,2,3,5,10].map(v=>opt(v,v+' menit',ms.matchMinutes)).join('')+'</select></label>'
+    +'<label>Mode pertandingan<select id="setMode">'
+    +opt('all-starter','Semua starter DOT',ms.mode)+opt('key','Match kunci saja',ms.mode)
+    +opt('moments','Momen penting saja',ms.mode)+opt('full-sim','Simulasi penuh semusim',ms.mode)+'</select></label>'
+    +'<label>Kecepatan tambahan<select id="setSpeed">'
+    +[1,2,4,8].map(v=>opt(v,v+'×',ms.speed)).join('')+'</select></label>'
+    +'<label>Tampilan DOT<select id="setDisplay">'
+    +opt('full','Layar penuh / full',ms.display)+opt('inline','Di dalam halaman',ms.display)+'</select></label>'
+    +'<label>Arah lapangan<select id="setOrient">'
+    +opt('portrait','Vertikal',ms.orientation)+opt('landscape','Horizontal',ms.orientation)+'</select></label>'
+    +'<label>Garis taktik antar pemain<select id="setLines">'
+    +opt('auto','Otomatis (kadang)',ms.lineMode)+opt('always','Selalu tampil',ms.lineMode)+opt('off','Mati',ms.lineMode)+'</select></label>'
+    +'<label>Fokus latihan musim ini<select id="trainFocus">'
+    +[['balanced','Seimbang'],['technical','Teknik'],['physical','Fisik'],['finishing','Finishing'],['defending','Bertahan'],['mentality','Mental'],['pace','Kecepatan'],['passing','Umpan']]
+      .map(o=>opt(o[0],o[1],G.trainFocus||'balanced')).join('')+'</select></label></div>'
+    +'<div class="setchecks">'
+    +chk('setAutoPause','Auto-pause saat keputusan (3 detik)',ms.autoPauseDecisions)
+    +chk('setPauseGoal','Pause sebentar saat gol',ms.pauseOnGoal)
+    +chk('setLabels','Nama pemain di DOT',ms.showLabels)
+    +chk('setAutoNext','Cadangan/absen lanjut otomatis',ms.autoNextNonStarter)
+    +chk('setZones','Zona taktik 5 koridor di DOT',ms.showZones)
+    +chk('setOffside','Garis offside di DOT',ms.showOffside)
+    +chk('setHeat','Heatmap posisi di DOT',ms.showHeat)
+    +chk('setSound','Suara stadion',ms.sound)
+    +chk('setVoice','Komentar suara (menunggu paket suara komentator)',ms.voice)
+    +chk('setReplay','Replay otomatis saat gol',ms.replayAuto)
+    +'</div><p class="small">Durasi laga = waktu nyata menonton DOT sampai fulltime pada kecepatan 1×. Pause keputusan/gol menambah sedikit waktu nyata.</p></div>';
+  wireMatchSettings();
 }
 function standingsHtml(rows){
   if(!rows||!rows.length)return '';
@@ -7648,12 +8052,13 @@ function standingsHtml(rows){
 }
 /* ---- gameplay settings ---- */
 function matchSettings(){
-  const d={mode:'all-starter',speed:2,display:'full',orientation:'portrait',
+  const d={mode:'all-starter',speed:1,matchMinutes:2,display:'full',orientation:'portrait',
     autoPauseDecisions:true,pauseOnGoal:false,showLabels:true,autoNextNonStarter:false,
     showZones:false,showOffside:true,showHeat:false,sound:true,voice:false,replayAuto:true,lineMode:'auto'};
   G.matchSettings=Object.assign({},d,G.matchSettings||{});
   if(!['all-starter','key','moments','full-sim'].includes(G.matchSettings.mode))G.matchSettings.mode='all-starter';
-  if(![1,2,4,8].includes(+G.matchSettings.speed))G.matchSettings.speed=2;
+  if(![1,2,4,8].includes(+G.matchSettings.speed))G.matchSettings.speed=1;
+  if(![1,2,3,5,10].includes(+G.matchSettings.matchMinutes))G.matchSettings.matchMinutes=2;
   if(!['auto','always','off'].includes(G.matchSettings.lineMode))G.matchSettings.lineMode='auto';
   G.matchSettings.speed=+G.matchSettings.speed;
   return G.matchSettings;
@@ -7662,6 +8067,8 @@ function wireMatchSettings(){
   const ms=matchSettings();
   const bind=(id,key,parse)=>{const el=$(id);if(!el)return;el.onchange=()=>{ms[key]=parse?parse(el):el.value;save();};};
   bind('setMode','mode');bind('setSpeed','speed',el=>+el.value);
+  bind('setDuration','matchMinutes',el=>+el.value);
+  const tf=$('trainFocus');if(tf)tf.onchange=()=>{G.trainFocus=tf.value;save();};
   bind('setDisplay','display');bind('setOrient','orientation');bind('setLines','lineMode');
   bind('setAutoPause','autoPauseDecisions',el=>el.checked);
   bind('setPauseGoal','pauseOnGoal',el=>el.checked);
@@ -7675,7 +8082,7 @@ let SEASON_UI=null;
 function simSeason(){
   clearInterval(keyTimer);KEYMATCH=null;SEASON_UI=null;
   ensurePro();const ms=matchSettings();
-  const focus=($('trainFocus')||{}).value||'balanced';
+  const focus=G.trainFocus||'balanced';
   if(ms.mode==='full-sim'&&!(PRO.seasonRun&&PRO.seasonRun.phase==='playing')){
     const rep=window.FCCareer.simulateSeason(PRO,{trainingFocus:focus,offerCount:4});
     finishSeasonUi(rep);return;
@@ -7775,11 +8182,46 @@ function formationFor(seed,userRole){
   const ok=forms.filter(f=>window.FCMatch.FORMATIONS[f].some(a=>want.includes(a[0])));
   return pickByHash(ok.length?ok:forms,seed);
 }
-function startDotMatch(nxt,exhibition){
+function timnasEligible(){
+  if(!G||!G.debutDone)return null;
+  const rating=PRO&&PRO.player?PRO.player.rating:overallRating();
+  if(rating<68)return null;
+  const fo=C().father&&C().father.origin,mo=C().mother&&C().mother.origin;
+  const blood=(fo&&fo!==C().country)?fo:(mo&&mo!==C().country)?mo:null;
+  return {country:C().country,blood,rating};
+}
+function timnasCardHtml(){
+  const t=timnasEligible();if(!t)return '';
+  const year=PRO?PRO.seasonYear:C().birthYear+20;
+  const big=year%4===2;
+  const caps=(G.timnas&&G.timnas.caps)||0,goals=(G.timnas&&G.timnas.goals)||0;
+  return '<div class="v2card" style="margin-top:10px"><h3 style="margin:0 0 6px">Timnas '+esc(t.country)+'</h3>'
+    +'<p class="small">Kamu dipanggil negara asalmu'+(t.blood?' (darah '+esc(t.blood)+' juga mengalir di keluargamu)':'')
+    +'. Caps '+caps+' · Gol timnas '+goals+'. '
+    +(big?'Tahun ini turnamen besar 4 tahunan — panggung terbesar kariermu!':'Turnamen besar berikutnya tahun '+(year+((2-(year%4)+4)%4))+'.')
+    +'</p><button class="btn ghost" id="timnasBtn">Main untuk timnas '+(big?'(turnamen besar)':'(uji coba)')+' →</button></div>';
+}
+function startWatchMatch(){
+  const pool=Object.keys(COUNTRIES).flatMap(k=>(COUNTRIES[k].clubs||[]).map(c=>c[0]));
+  const a=pool[Math.floor(Math.random()*pool.length)];
+  let b=pool[Math.floor(Math.random()*pool.length)];if(b===a)b=pool[(pool.indexOf(a)+7)%pool.length];
+  startDotMatch(null,true,{watchOnly:true,myName:a,oppName:b,title:'Mode nonton · tanpa keputusan'});
+  gameToast('Mode nonton: '+a+' vs '+b+'. Duduk santai, komentator yang bekerja.');
+}
+function startTimnasMatch(){
+  const t=timnasEligible();if(!t){gameToast('Belum dipanggil timnas — naikkan ratingmu dulu.');return;}
+  const others=Object.keys(COUNTRIES).filter(k=>k!==t.country);
+  const opp=others[Math.floor(Math.random()*others.length)];
+  const year=PRO?PRO.seasonYear:2026;
+  startDotMatch(null,true,{myName:t.country,oppName:opp,
+    title:'Timnas '+t.country+(year%4===2?' · Turnamen besar':' · Uji coba')});
+  G.timnas=G.timnas||{caps:0,goals:0};G.timnas.caps++;save();
+}
+function startDotMatch(nxt,exhibition,opts){opts=opts||{};
   ensurePro();const ms=matchSettings();
   const club=window.FCCareer.getClub(PRO);
-  const myName=exhibition?(club?club.name:C().club[0]):nxt.clubName;
-  const oppName=exhibition?C().rival[0]:(nxt.isHome?nxt.awayName:nxt.homeName);
+  const myName=opts.myName||(exhibition?(club?club.name:C().club[0]):nxt.clubName);
+  const oppName=opts.oppName||(exhibition?C().rival[0]:(nxt.isHome?nxt.awayName:nxt.homeName));
   const homeName=exhibition?myName:nxt.homeName, awayName=exhibition?oppName:nxt.awayName;
   const myQ=exhibition?70:dotQuality(nxt.isHome?nxt.homeStrength:nxt.awayStrength);
   const oppQ=exhibition?72:dotQuality(nxt.opponentStrength);
@@ -7800,12 +8242,20 @@ function startDotMatch(nxt,exhibition){
   KEYMATCH=window.FCMatch.createMatch({seed,
     teams:{blue:{name:myName,formation:myFormation,coach:myCoach,quality:myQ},
            red:{name:oppName,formation:oppFormation,coach:oppCoach,quality:oppQ}},
-    userTeam:'blue',userRole:C().position,userName:C().name,
+    watchOnly:!!opts.watchOnly,userTeam:opts.watchOnly?null:'blue',userRole:C().position,userName:opts.watchOnly?null:C().name,
     userAttrs:{shooting:S().teknik,passing:S().teknik,dribbling:S().teknik,defending:S().teknik,composure:S().mental,mental:S().mental,pace:S().kecepatan,physical:S().stamina,endurance:S().stamina},
     userPersonality:{selfish:40,teamwork:70,discipline:70},
     coachTrust:PRO.player.coachTrust,
     stadiumSize:homeInfo.capacity?clamp(homeInfo.capacity/80000,0.25,1):0.6,
-    decisionFrequency:0.5});
+    decisionFrequency:opts.watchOnly?0:0.5});
+  if(!opts.watchOnly&&oppName===C().rival[0]){
+    G.rivalMeetings=(G.rivalMeetings||0)+1;
+    if(!G.rivalPlayer)G.rivalPlayer=KEYMATCH.teams.red.players[9].name;
+    KEYMATCH.commentary.push({minute:0,tick:0,type:'rival',
+      text:'Derby lagi! Ini pertemuan ke-'+G.rivalMeetings+' '+shortName(C().name)+' melawan rival abadinya, '
+        +shortName(G.rivalPlayer)+' dari '+oppName+'. Sejarah mereka tidak pernah tenang.'});
+    save();
+  }
   SEASON_UI={nxt:exhibition?null:nxt,exhibition:!!exhibition,paused:false,
     speed:ms.speed,userMinutes:90,userOffMinute:null,goalPauseUntil:0,finished:false,
     myInfo,oppInfo,weather,referee,stadium,attendance,homeName,awayName,
@@ -7813,8 +8263,8 @@ function startDotMatch(nxt,exhibition){
     halfStats:null,heat:{blue:new Float32Array(260),red:new Float32Array(260)},
     panelAt:0,raf:0,lastCueAt:0,walkoutUntil:Date.now()+2600};
   const land=ms.orientation==='landscape';
-  const title=exhibition?'Latihan DOT':'Pekan '+nxt.round+' / '+nxt.totalRounds+' · STARTER'
-    +(nxt.keyMatch&&nxt.keyMatch.isKey?' · MATCH KUNCI':'');
+  const title=opts.title||(exhibition?'Latihan DOT':'Pekan '+nxt.round+' / '+nxt.totalRounds+' · STARTER'
+    +(nxt&&nxt.keyMatch&&nxt.keyMatch.isKey?' · MATCH KUNCI':''));
   const shortClub=n=>{const t=String(n).replace(/^(FC|CF|SC|AC|AS|SS|US|RC|CD|CA|Club)\s+/i,'').trim();if(t.length<=13)return t;const w=t.split(/\s+/);return w[0].length>=4?w[0]:t.slice(0,13);};
   const crest=info=>'<span class="dotcrest" style="background:'+info.primary+';color:'+textOn(info.primary)+'">'+esc(info.initials)+'</span>';
   $('hubExtra').innerHTML='<div class="dotwrap'+(land?' dotland':'')+'" id="dotWrap">'
@@ -7823,6 +8273,7 @@ function startDotMatch(nxt,exhibition){
     +'<div class="dotteam">'+crest(myInfo)+'<span title="'+esc(myName)+'">'+esc(shortClub(myName))+'<small>'+myFormation+'</small></span></div>'
     +'<div class="dotbigscore"><b id="dotScore">0–0</b><span id="dotClock">1\'</span></div>'
     +'<div class="dotteam dotteamr"><span title="'+esc(oppName)+'">'+esc(shortClub(oppName))+'<small>'+oppFormation+'</small></span>'+crest(oppInfo)+'</div></div>'
+    +'<div class="dotlivestats" id="dotLiveStats"></div>'
     +'<p class="dotmeta">'+esc(stadium)+(attendance?' · '+attendance.toLocaleString('id-ID')+' penonton':'')
     +' · '+esc(weather)+' · '+esc(referee)+' · Pelatih: '+esc(KEYMATCH.teams.blue.coach.label)+' vs '+esc(KEYMATCH.teams.red.coach.label)+'</p>'
      +'<div class="dotpitchbox"><div class="dotwalkout" id="dotWalkout"><div class="dotwalkrow">'+crest(clubInfo(homeName,'#2f7bff'))
@@ -7838,20 +8289,6 @@ function startDotMatch(nxt,exhibition){
     +'<button id="dotFull">⛶ Full</button>'
     +'<button id="dotReplayBtn">↺ Replay</button>'
     +'<button id="dotSkip">Lewati ⏩</button></div>'
-    +'<details class="dotsettings"><summary>Pengaturan di dalam match</summary><div class="setchecks">'
-    +'<label><input type="checkbox" id="inLabels"'+(ms.showLabels?' checked':'')+'> Nama pemain</label>'
-    +'<label><input type="checkbox" id="inZones"'+(ms.showZones?' checked':'')+'> Zona taktik 5 koridor</label>'
-    +'<label><input type="checkbox" id="inOffside"'+(ms.showOffside?' checked':'')+'> Garis offside</label>'
-    +'<label><input type="checkbox" id="inHeat"'+(ms.showHeat?' checked':'')+'> Heatmap posisi</label>'
-    +'<label><input type="checkbox" id="inSound"'+(ms.sound?' checked':'')+'> Suara stadion</label>'
-    +'<label><input type="checkbox" id="inVoice"'+(ms.voice?' checked':'')+'> Komentar suara</label>'
-    +'<label><input type="checkbox" id="inReplay"'+(ms.replayAuto?' checked':'')+'> Replay otomatis saat gol</label>'
-    +'<label><input type="checkbox" id="inAutoPause"'+(ms.autoPauseDecisions?' checked':'')+'> Auto-pause keputusan</label>'
-    +'<label>Garis taktik <select id="inLines">'
-    +'<option value="auto"'+(ms.lineMode==='auto'?' selected':'')+'>Otomatis (kadang)</option>'
-    +'<option value="always"'+(ms.lineMode==='always'?' selected':'')+'>Selalu</option>'
-    +'<option value="off"'+(ms.lineMode==='off'?' selected':'')+'>Mati</option></select></label>'
-    +'</div></details>'
     +'<div class="dotpanels">'
     +'<section class="dotpanel"><h4>Taktik live — timmu vs lawan</h4><div id="dotTactic"></div></section>'
     +'<section class="dotpanel"><h4>Statistik live</h4><div id="dotStats"></div>'
@@ -7864,6 +8301,12 @@ function startDotMatch(nxt,exhibition){
     +'</div></div>';
   $('dotWrap').scrollIntoView({behavior:'smooth',block:'start'});
   if(ms.display==='full')setTimeout(()=>toggleDotFull(true),60);
+  const cv=$('keyPitch');
+  if(cv)cv.addEventListener('click',()=>{
+    if(SEASON_UI&&SEASON_UI.replay){SEASON_UI.replay=null;
+      const bd=$('dotReplayBadge');if(bd)bd.classList.add('hidden');
+      gameToast('Replay dilewati.');}
+  });
   $('dotPause').onclick=()=>{SEASON_UI.paused=!SEASON_UI.paused;
     $('dotPause').textContent=SEASON_UI.paused?'▶ Lanjut':'⏸ Pause';};
   $('dotSpeed').onclick=()=>{const speeds=[1,2,4,8];
@@ -7881,12 +8324,6 @@ function startDotMatch(nxt,exhibition){
       if(KEYMATCH.decision)autoResolveDecision();
       window.FCMatch.tick(KEYMATCH,0.5);}
     drawKeyMatch();updateDotPanels(true);finishDotMatch();};
-  const bindIn=(id,key)=>{const el=$(id);if(el)el.onchange=()=>{matchSettings()[key]=el.checked;save();
-    if(key==='sound')applyDotSound();drawKeyMatch();};};
-  bindIn('inLabels','showLabels');bindIn('inZones','showZones');bindIn('inOffside','showOffside');
-  bindIn('inHeat','showHeat');bindIn('inSound','sound');bindIn('inVoice','voice');
-  bindIn('inReplay','replayAuto');bindIn('inAutoPause','autoPauseDecisions');
-  const inLines=$('inLines');if(inLines)inLines.onchange=()=>{matchSettings().lineMode=inLines.value;save();drawKeyMatch();updateDotPanels(true);};
   setTimeout(()=>{const w=$('dotWalkout');if(w)w.remove();},2750);
   initAudio();applyDotSound();recordSnapshot();drawKeyMatch();updateDotPanels(true);
   clearInterval(keyTimer);
@@ -7965,7 +8402,7 @@ function showEventCard(ev){
   const box=$('dotEvent');if(!box)return;
   const teamName=ev.team?KEYMATCH.teams[ev.team].name:'';
   box.innerHTML='<b>'+(DOT_EVENT_LABEL[ev.type]||ev.type)+'</b> <span>'+ev.minute+'\''
-    +(ev.playerName?' · '+esc(ev.playerName):'')+(teamName?' · '+esc(teamName):'')+'</span>';
+    +(ev.playerName?' · '+esc(shortName(ev.playerName)):'')+(teamName?' · '+esc(teamName):'')+'</span>';
   box.classList.remove('hidden');
   clearTimeout(box._t);box._t=setTimeout(()=>box.classList.add('hidden'),3000);
 }
@@ -8007,8 +8444,13 @@ function dotTick(){
     if(KEYMATCH&&KEYMATCH.finished&&!SEASON_UI.replay)finishDotMatch();
     return;
   }
-  const base=ms.mode==='moments'&&!SEASON_UI.exhibition?260:34;
-  const steps=Math.round(base*SEASON_UI.speed);
+  /* Tempo dari durasi laga pilihan Gun: 90 menit laga selesai dalam
+     matchMinutes waktu nyata (kecepatan = pengali tambahan).
+     dotTick jalan tiap 200ms; tiap tick simulasi 0,5 detik-laga. */
+  const simSecPerTick=(5400/(ms.matchMinutes*60))*0.2*SEASON_UI.speed;
+  SEASON_UI.stepAcc=(SEASON_UI.stepAcc||0)+simSecPerTick/0.5;
+  const steps=Math.max(1,Math.floor(SEASON_UI.stepAcc));
+  SEASON_UI.stepAcc-=steps;
   for(let i=0;i<steps&&!KEYMATCH.decision&&!KEYMATCH.finished;i++){
     window.FCMatch.tick(KEYMATCH,0.5);
     if(i%6===5)recordSnapshot();
@@ -8018,6 +8460,16 @@ function dotTick(){
   if(user&&!user.onPitch&&SEASON_UI.userOffMinute==null)
     SEASON_UI.userOffMinute=Math.max(1,Math.floor(KEYMATCH.minute));
   handleDotEvents();
+  const lastComm=KEYMATCH.commentary[KEYMATCH.commentary.length-1];
+  if(lastComm&&SEASON_UI.lastCommTick!==lastComm.tick){
+    SEASON_UI.lastCommTick=lastComm.tick;
+    const evBox=$('dotEvent');
+    if(evBox&&['goal','shot','save','counter','intercept','card','red','penalty','sub','halftime','fulltime'].includes(lastComm.type)){
+      evBox.innerHTML='<span>'+esc(lastComm.text)+'</span>';
+      evBox.classList.remove('hidden');
+      clearTimeout(evBox._t);evBox._t=setTimeout(()=>evBox.classList.add('hidden'),3600);
+    }
+  }
   const cues=window.FCMatch.drainAudioCues(KEYMATCH);
   if(ms.sound)cues.forEach(c=>{
     if(c.type==='whistle')whistleSound(0.35);
@@ -8061,6 +8513,11 @@ function updateDotPanels(force){
   const poss=rs.possession||{blue:50,red:50};
   const corners=t=>K.events.filter(e=>e.type==='corner'&&e.team===t).length;
   const passAcc=t=>K.stats[t].passes?Math.round(K.stats[t].passesCompleted/K.stats[t].passes*100)+'%':'—';
+  const possB=Math.round(100*K.stats.blue.possessionTicks/Math.max(1,K.stats.blue.possessionTicks+K.stats.red.possessionTicks));
+  set('dotLiveStats','<span>Penguasaan <b>'+possB+'%–'+(100-possB)+'%</b></span>'
+    +'<span>Tembakan <b>'+K.stats.blue.shots+'–'+K.stats.red.shots+'</b></span>'
+    +'<span>Operan akurat <b>'+passAcc('blue')+'–'+passAcc('red')+'</b></span>'
+    +'<span>xG <b>'+K.stats.blue.xg.toFixed(2)+'–'+K.stats.red.xg.toFixed(2)+'</b></span>');
   set('dotStats',
     statRow('Penguasaan bola',poss.blue+'%',poss.red+'%')
     +statRow('Tembakan',K.stats.blue.shots,K.stats.red.shots)
@@ -8527,11 +8984,41 @@ function drawKeyMatch(){
   // attack direction chevrons at ball
   const ballRaw=replayFrame?replayFrame.ball:{x:KEYMATCH.ball.x,y:KEYMATCH.ball.y};
   const [btx,bty]=PX(ballRaw.x,ballRaw.y);
-  if(!SEASON_UI.ballSmooth)SEASON_UI.ballSmooth={x:btx,y:bty};
-  const bs=SEASON_UI.ballSmooth;const bk=1-Math.pow(1-0.5,(SEASON_UI.smoothK||0.38)/0.38);
-  bs.x+=(btx-bs.x)*bk;bs.y+=(bty-bs.y)*bk;
-  SEASON_UI.ballTrail.push({x:bs.x,y:bs.y});
-  if(SEASON_UI.ballTrail.length>14)SEASON_UI.ballTrail.shift();
+  /* Bola digambar PERSIS di posisi simulasi (tanpa smoothing yang bikin
+     bola melayang/ngasal): saat dipegang, nempel di kaki pembawa yang
+     digambar; saat operan, terbang dari pengumpan ke penerima. */
+  const carrierDot=placed.find(d=>d.hasBall);
+  let bs;
+  if(carrierDot&&!replayFrame){
+    const [crx,cry]=PX(carrierDot.rawX,carrierDot.rawY);
+    bs={x:carrierDot.px+(btx-crx),y:carrierDot.py+(bty-cry)};
+  }else bs={x:btx,y:bty};
+  const ballFlying=!replayFrame&&(KEYMATCH.ball.mode==='pass'||KEYMATCH.ball.mode==='shot');
+  /* Animasi bola waktu-nyata: simulasi DOT berjalan ~85x, jadi operan
+     harus tetap terlihat terbang dari pengumpan ke penerima di layar
+     (bukan lompat/ngasal). Lapisan presentasi saja. */
+  if(ballFlying){
+    const fid=KEYMATCH.ball.flightId||0;
+    if(!SEASON_UI.ballAnim||SEASON_UI.ballAnim.fid!==fid){
+      const fromDot=placed.find(d=>d.id===KEYMATCH.ball.fromId);
+      SEASON_UI.ballAnim={fid,start:performance.now(),
+        dur:KEYMATCH.ball.mode==='shot'?380:560,
+        fx:fromDot?fromDot.px:bs.x,fy:fromDot?fromDot.py:bs.y};
+    }
+    const an=SEASON_UI.ballAnim;
+    const recvId=KEYMATCH.ball.mode==='pass'
+      ?(KEYMATCH.ball.outcome==='intercept'?KEYMATCH.ball.interceptorId:KEYMATCH.ball.toId):null;
+    const recv=recvId?placed.find(d=>d.id===recvId):null;
+    const tx2=recv?recv.px:btx,ty2=recv?recv.py:bty;
+    const t=clamp((performance.now()-an.start)/an.dur,0,1);
+    const e=1-Math.pow(1-t,1.6);
+    bs={x:an.fx+(tx2-an.fx)*e,y:an.fy+(ty2-an.fy)*e};
+  }else if(SEASON_UI.ballAnim&&KEYMATCH.ball.mode==='held'){
+    SEASON_UI.ballAnim=null;
+  }
+  if(ballFlying){SEASON_UI.ballTrail.push({x:bs.x,y:bs.y});
+    if(SEASON_UI.ballTrail.length>14)SEASON_UI.ballTrail.shift();}
+  else SEASON_UI.ballTrail.length=0;
   drawTacticalLines(x,placed,ms,replayFrame);
   const atkDir=KEYMATCH.possessionTeam==='red'?1:-1;
   x.strokeStyle='rgba(255,210,63,.8)';x.lineWidth=3.5;x.lineCap='round';
@@ -8546,6 +9033,12 @@ function drawKeyMatch(){
   SEASON_UI.ballTrail.forEach((t,i)=>{
     x.fillStyle='rgba(255,255,255,'+(i/SEASON_UI.ballTrail.length*0.35)+')';
     x.beginPath();x.arc(t.x,t.y,3+i*0.25,0,7);x.fill();});
+  if(ballFlying&&KEYMATCH.ball.mode==='pass'){
+    const recvId=KEYMATCH.ball.outcome==='intercept'?KEYMATCH.ball.interceptorId:KEYMATCH.ball.toId;
+    const recv=placed.find(d=>d.id===recvId);
+    if(recv){x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2;x.setLineDash([6,6]);
+      x.beginPath();x.moveTo(bs.x,bs.y);x.lineTo(recv.px,recv.py);x.stroke();x.setLineDash([]);}
+  }
   placed.forEach(d=>{
     // shadow
     x.fillStyle='rgba(0,0,0,.32)';
@@ -8651,16 +9144,20 @@ function drawKeyMatch(){
 }
 function clearKeyDecisionBox(){
   const box=$('keyDecision');if(!box)return;
-  box.innerHTML='';delete box.dataset.open;delete box.dataset.decId;}
+  box.innerHTML='';delete box.dataset.open;delete box.dataset.decId;
+  const wrap=$('dotWrap');if(wrap)wrap.classList.remove('decision-open');}
 function showKeyDecision(){
   const box=$('keyDecision');if(!box||!KEYMATCH||!KEYMATCH.decision)return;
   if(box.dataset.open&&box.dataset.decId===KEYMATCH.decision.id)return;
   const dec=KEYMATCH.decision;
   box.dataset.open='1';box.dataset.decId=dec.id;
-  box.innerHTML='<p style="margin:10px 0 4px"><b>Keputusanmu — 3 detik!</b> '
-    +esc(dec.prompt||'')+'</p>'+dec.options.map(o=>
-    '<button class="choice" data-kd="'+o.id+'"><span>'+esc(o.label)+' · '+o.success+'%</span></button>').join('');
-  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  box.className='keydecision-strip';
+  box.innerHTML='<div class="kd-prompt"><b>Keputusanmu · 3 detik</b> '+esc(dec.prompt||'')+'</div>'
+    +'<div class="kd-row">'+dec.options.map(o=>
+    '<button class="kd-btn" data-kd="'+o.id+'">'+esc(o.label)+' <b>'+o.success+'%</b></button>').join('')+'</div>';
+  /* Keputusan = strip di bawah lapangan, TANPA scroll/overlay: DOT tetap
+     terlihat bergerak di atasnya (Gun 22 Des 2026). */
+  const wrap=$('dotWrap');if(wrap)wrap.classList.add('decision-open');
   box.querySelectorAll('[data-kd]').forEach(b=>b.onclick=()=>{
     if(!KEYMATCH||!KEYMATCH.decision||KEYMATCH.decision.id!==dec.id){clearKeyDecisionBox();return;}
     window.FCMatch.resolveDecision(KEYMATCH,b.dataset.kd);
@@ -8728,7 +9225,7 @@ function renderDb(q){
     +'<div class="v2card"><h3 style="margin:0">Klub</h3><table class="v2table">'+clubs.map(c=>{
       const l=db.getLeague(c.league);return '<tr><td><span class="crest" style="background:'+(/^#[0-9a-fA-F]{3,8}$/.test(c.colorHex||'')?c.colorHex:'#333')+'">'+esc(c.initials||'')+'</span> '+esc(c.name)+'<br><small>'+esc(c.stadium||'Stadion belum tercatat')+(c.capacity?' · '+Number(c.capacity).toLocaleString('id-ID')+' kursi':'')+'</small></td><td>'+esc(c.city)+'</td><td>'+esc(l?l.name:c.league)+(l&&l.teams?'<br><small>'+l.teams+' tim liga'+(l.catalogClubs!=null?' · '+l.catalogClubs+' di katalog':'')+'</small>':'')+'</td><td>'+c.strength+'</td></tr>';}).join('')+'</table></div>'
     +'<div class="v2card"><h3 style="margin:0">Pemain</h3><table class="v2table">'+players.map(p=>
-       '<tr><td>'+esc(p.name)+'<br><small>'+(p.generated?'Generated':'Nyata')+' · '+esc(p.club||'')+'</small></td><td>'+esc(p.nationality)+'</td><td>'+esc(p.pos)+'</td><td>'+(p.age2026>38?p.peak+' puncak':(p.rating||p.peak))+'</td></tr>').join('')+'</table></div>'
+       "<tr><td title=\""+esc(p.name)+"\">"+esc(shortName(p.name))+'<br><small>'+(p.generated?'Generated':'Nyata')+' · '+esc(p.club||'')+'</small></td><td>'+esc(p.nationality)+'</td><td>'+esc(p.pos)+'</td><td>'+(p.age2026>38?p.peak+' puncak':(p.rating||p.peak))+'</td></tr>').join('')+'</table></div>'
     +'<div class="v2card"><h3 style="margin:0">Kompetisi</h3><p>'+comps.map(c=>esc(c.name)).join(' · ')+'</p>'
     +'<p class="small">Prospek akademi nyata: '+db.academyProspects.length+' · Anak bintang: '+db.starChildren.length+' · Era snapshot: '+Object.keys(db.eras).join(', ')+'</p></div>';
   const inp=$('dbSearch');if(inp&&!inp.dataset.wired){inp.dataset.wired='1';let t=null;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{const run=()=>renderDb(inp.value);if(window.requestIdleCallback)requestIdleCallback(run,{timeout:250});else run();},180);};}

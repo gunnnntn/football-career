@@ -285,20 +285,58 @@
     'Pavel Dvorak','Ruben Costa','Stefan Huber','Thiago Santos','Uros Petrovic','Viktor Lind',
     'Willem Vos','Xavi Marin','Yusuf Demir','Zoltan Nagy','Andre Bakker','Bruno Almeida',
     'Carlos Vega','Dario Fontana','Elias Roth'];
-  function shortName(name) {
-    var parts = String(name || '').trim().split(/\s+/);
-    return parts.length > 1 ? parts[parts.length - 1] : (parts[0] || 'Pemain');
+  /* Nama pendek/shirt name (Gun 22 Des 2026): Lionel Messi -> Messi,
+     Cristiano Ronaldo -> Ronaldo, Kylian Mbappé -> Mbappé. Nama penuh
+     tetap di detail/title. */
+  var DISPLAY_NAMES = {
+    'Lionel Messi':'Messi','Cristiano Ronaldo':'Ronaldo','Kylian Mbappé':'Mbappé',
+    'Vinícius Júnior':'Vini Jr','Rodrygo Goes':'Rodrygo','Raphinha':'Raphinha',
+    'Endrick':'Endrick','Estêvão Willian':'Estêvão','Alisson Becker':'Alisson',
+    'Casemiro':'Casemiro','Marquinhos':'Marquinhos','Neymar Júnior':'Neymar',
+    'Lamine Yamal':'Lamine Yamal','Rodri':'Rodri','Pedri':'Pedri','Gavi':'Gavi',
+    'Son Heung-min':'Son','Kim Min-jae':'Kim','Lee Kang-in':'Lee',
+    'Virgil van Dijk':'Van Dijk','Frenkie de Jong':'De Jong','Kevin De Bruyne':'De Bruyne',
+    'Trent Alexander-Arnold':'Alexander-Arnold','Marc-André ter Stegen':'Ter Stegen',
+    'Takefusa Kubo':'Kubo','Kaoru Mitoma':'Mitoma','Wataru Endo':'Endo',
+    'Victor Osimhen':'Osimhen','Ademola Lookman':'Lookman','Achraf Hakimi':'Hakimi',
+    'Brahim Díaz':'Brahim','Hakim Ziyech':'Ziyech','Erling Haaland':'Haaland',
+    'Jude Bellingham':'Bellingham','Bukayo Saka':'Saka','Phil Foden':'Foden',
+    'Cole Palmer':'Palmer','Harry Kane':'Kane','Mohamed Salah':'Salah',
+    'Robert Lewandowski':'Lewandowski','Jamal Musiala':'Musiala','Florian Wirtz':'Wirtz',
+    'Lautaro Martínez':'Lautaro','Julián Álvarez':'Julián Álvarez',
+    'Alexis Mac Allister':'Mac Allister','Emiliano Martínez':'E. Martínez',
+    'Rizky Ridho':'Ridho','Marselino Ferdinan':'Marselino','Pratama Arhan':'Arhan',
+    'Asnawi Mangkualam':'Asnawi','Rafael Struick':'Struick','Jay Idzes':'Idzes',
+    'Thom Haye':'Haye','Justin Hubner':'Hubner','Witan Sulaeman':'Witan',
+    'Egy Maulana Vikri':'Egy','Marc Klok':'Klok','David da Silva':'David da Silva'
+  };
+  function displayName(name) {
+    var full = String(name || '').trim();
+    if (!full) return 'Pemain';
+    if (DISPLAY_NAMES[full]) return DISPLAY_NAMES[full];
+    var parts = full.split(/\s+/);
+    if (parts.length === 1) return parts[0];
+    // Partikel marga ikut: van Dijk, de Jong, da Silva, bin/ibn, al-...
+    var particles = ['van','de','der','den','ten','di','da','dos','das','del','della','le','la','bin','ibn','al','el','st.','st'];
+    var i = parts.length - 1;
+    while (i > 0 && particles.indexOf(parts[i-1].toLowerCase()) !== -1) i--;
+    var surname = parts.slice(i).join(' ');
+    if (/^(van|de|der|den|ten) /.test(surname.toLowerCase()))
+      surname = surname.charAt(0).toUpperCase() + surname.slice(1);
+    return surname;
   }
+  function shortName(name) { return displayName(name); }
   // Dot labels live in ~30px of canvas width: a long surname (Firmansyah)
   // collides with neighbours, so fall back to a short first name, then to a
   // clipped surname. shortName itself is unchanged (commentary/contract).
   function labelName(name) {
+    // Label DOT = nama pendek yang umum dipakai, bukan potongan ellipsis
+    // bila nama pendeknya ada.
+    var d = displayName(name);
+    if (d.length <= 11) return d;
     var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) return 'Pemain';
-    var last = parts[parts.length - 1];
-    if (last.length <= 9) return last;
-    if (parts[0].length >= 3 && parts[0].length <= 7) return parts[0];
-    return last.slice(0, 8) + '…';
+    if (parts[0] && parts[0].length >= 3 && parts[0].length <= 8) return parts[0];
+    return d;
   }
 
   var AUDIO_CUES = ['crowd', 'whistle', 'kick', 'gasp', 'goal', 'boo', 'chant'];
@@ -318,30 +356,30 @@
   var COMMENTARY = {
     kickoff: ['{name} memulai pertandingan. {team} langsung merapikan bentuk {shape}-nya.',
       'Peluit berbunyi, kita mulai. {team} ingin segera menjalankan rencana {coach} mereka.'],
-    buildup: ['{name} menjaga bola tetap mengalir, {team} membangun serangan dengan sabar dari belakang.',
-      '{name} memutar bola lagi — tidak ada buru-buru dari {team}, blok lawan masih rapat.',
-      'Umpan-umpan pendek dan cepat dari {team}; {name} jadi poros pembangunan serangan {coach} ini.'],
+    buildup: ['{from} mengoper ke {name}, {team} membangun serangan dengan sabar dari belakang.',
+      '{from} memutar bola ke {name} — tidak ada buru-buru dari {team}, blok lawan masih rapat.',
+      'Satu-dua sentuhan: {from} ke {name}, {team} terus menggerakkan blok {opp}.'],
     press: ['{name} melompat menekan! Sentuhan berat itu pemicunya, {opp} terjebak di dekat garis tepi.',
       'Tekanan datang — {name} memimpinnya dan {opp} tidak punya ruang untuk berputar.',
       '{team} naik menekan bersama, {name} menutup jalur umpan ke tengah.'],
-    intercept: ['Dibaca dengan sempurna! {name} menyelinap dan memotong umpan untuk {team}.',
-      '{name} sudah mengantisipasi umpan itu sejak awal — {team} merebut bola kembali.',
-      'Dipotong {name}. Jalur umpan itu memang tidak pernah benar-benar terbuka.'],
+    intercept: ['Dibaca! {name} memotong operan {from} — bola berpindah ke {team}!',
+      '{name} mengantisipasi umpan {from} sejak awal, {team} merebut bola kembali!',
+      'Operan {from} dipotong {name}! Jalur itu memang tidak pernah terbuka.'],
     counter: ['Sekarang serangan balik! {name} menggiring bola ke depan, {team} melesat menyerang ruang yang terbuka.',
       'Bola berpindah dan {team} langsung terbang — {name} memimpin serangan cepat, pertahanan lawan kalang kabut mundur.',
       'Inilah transisi yang ditunggu {team}: {name} menyerbu ruang kosong di belakang pertahanan.'],
     tackle: ['Tekel kuat dari {name}, bola dimenangkan dengan bersih untuk {team}.',
       '{name} membaca waktu tekelnya dengan tepat, {team} bisa bernapas lagi.'],
-    shot: ['{name} melepaskan tembakan untuk {team}!',
-      '{name} membuka ruang dan menembak — penonton berdiri...',
-      'Peluang untuk {name}! Dia menyambarnya dengan sentuhan pertama.'],
-    goal: ['GOOOL! {name} mencetak gol untuk {team}! Stadion meledak!',
-      'Masuk! {name} menuntaskan serangan itu dan {team} merayakannya gila-gilaan!',
-      '{name} menguburnya ke gawang! {team} dapat golnya, tribun tandang bergemuruh.'],
-    save: ['Diselamatkan! {name} menjatuhkan badan dengan cepat untuk menggagalkannya.',
-      'Penyelamatan luar biasa dari {name} — pergelangan tangan kuat, bola ditepis menjauh dari bahaya.'],
-    miss: ['{name} menyeret tembakannya melebar. Itu tadi peluang emas {team}.',
-      'Di atas mistar dari {name}. Erangan penonton menceritakan semuanya.'],
+    shot: ['{name} menembak untuk {team}!',
+      '{name} membuka ruang dan melepaskan tembakan — penonton berdiri...',
+      'Peluang {name}! Disambar dengan sentuhan pertama!'],
+    goal: ['GOOOL! {name} mencetak gol untuk {team} di menit {minute}! Skor sekarang {score}!',
+      'Masuk! {name} menuntaskan serangan {team} — menit {minute}, skor {score}!',
+      '{name} menguburnya ke gawang {opp}! {team} unggul dalam skor {score} di menit {minute}!'],
+    save: ['Diselamatkan {name}! Tembakan {from} ditepis menjauh dari gawang {team}!',
+      'Penyelamatan luar biasa {name} menggagalkan peluang {from}!'],
+    miss: ['{name} menyeret tembakannya melebar! Peluang emas {team} di menit {minute} terbuang.',
+      'Di atas mistar dari {name}! Erangan penonton menceritakan semuanya.'],
     foul: ['Peluit berbunyi — {name} dihukum karena tekelnya. Tendangan bebas untuk {opp}.',
       'Ceroboh dari {name}. Wasit sudah cukup melihat dan menghentikan permainan.'],
     card: ['{name} masuk buku catatan wasit. Dia harus lebih hati-hati sekarang.',
@@ -355,8 +393,8 @@
       'Dingin sekali dari {name}. Penalti itu dikubur ke gawang.'],
     penaltyMiss: ['Gagal! {name} tidak bisa menuntaskannya dari titik penalti, penonton tidak percaya.',
       'Diselamatkan dari titik penalti! {name} memegangi kepalanya.'],
-    sub: ['Pergantian untuk {team}: {name} masuk, tenaga segar untuk menit-menit akhir.',
-      '{team} menoleh ke bangku cadangan — {name} masuk ke pertandingan.'],
+    sub: ['Pergantian {team} menit {minute}: {name} masuk menggantikan {from}.',
+      '{team} menarik {from}, {name} masuk membawa tenaga segar.'],
     adapt: ['{team} sudah menyesuaikan diri: perlindungan ekstra di sisi yang terus diserang {opp}. Polanya sudah terbaca.',
       'Penyesuaian taktis dari {team} — sisi lemah kini terlindungi, {opp} harus mencari jalan lain.'],
     coachAnger: ['Pelatih melambaikan tangan kesal — {name} menahan bola terlalu lama untuk sistem {coach} ini. Kepercayaan mulai turun.',
@@ -516,16 +554,17 @@
         user = pool.filter(function (p) { return p.role === wantRoles[wi]; })[0];
       user = user || pool[9];
     }
-    if (!user) user = teams.red.players.filter(function (p) { return p.role === 'ST'; })[0] || teams.red.players[9];
-    user.isUser = true; state.userPlayerId = user.id;
-    if (options.userName) { user.name = options.userName; user.shortName = shortName(options.userName); user.labelName = labelName(options.userName); }
-    if (options.userAttrs) for (var k in options.userAttrs) user.attrs[k] = clamp(options.userAttrs[k], 1, 99);
-    if (options.userPersonality) for (var p2 in options.userPersonality) { var pv = options.userPersonality[p2]; user.personality[p2] = clamp(pv <= 1 ? pv * 100 : pv, 0, 100); }
+    if (!user && !options.watchOnly)
+      user = teams.red.players.filter(function (p) { return p.role === 'ST'; })[0] || teams.red.players[9];
+    if (user) { user.isUser = true; state.userPlayerId = user.id; }
+    if (user && options.userName) { user.name = options.userName; user.shortName = shortName(options.userName); user.labelName = labelName(options.userName); }
+    if (user && options.userAttrs) for (var k in options.userAttrs) user.attrs[k] = clamp(options.userAttrs[k], 1, 99);
+    if (user && options.userPersonality) for (var p2 in options.userPersonality) { var pv = options.userPersonality[p2]; user.personality[p2] = clamp(pv <= 1 ? pv * 100 : pv, 0, 100); }
     assignMarks(state);
     kickoff(state, state.possessionTeam, true);
     pushAudio(state, 'whistle', 0.8); pushAudio(state, 'crowd', 0.5);
     if (state.stadiumSize > 0.75) pushAudio(state, 'chant', 0.6);
-    say(state, 'kickoff', user, { team: teams[state.possessionTeam].name });
+    say(state, 'kickoff', user || teams.blue.players[9], { team: teams[state.possessionTeam].name });
     return state;
   }
   function byId(state, id) {
@@ -613,6 +652,47 @@
     maybeDecision(state, player);
   }
 
+  /* Ball flight (Gun 2026-12-22: "bola kaya bukan dari operan pemain,
+     ngasal gitu aja"): the ball ALWAYS leaves a player's foot and travels
+     a real path to its target. Parametric flight from the passer's exact
+     position; the target tracks the receiver/interceptor/GK as he moves
+     to meet it, so arrival is at his feet -- never a snap/teleport. */
+  function startFlight(state, mode, from, targetPlayer, tx, ty, speed) {
+    var b = state.ball;
+    b.mode = mode; b.ownerId = null;
+    b.fromId = from ? from.id : b.fromId;
+    b.fromX = b.x; b.fromY = b.y;
+    b.toId = targetPlayer ? targetPlayer.id : null;
+    b.targetX = tx; b.targetY = ty;
+    var d = dist(b.fromX, b.fromY, tx, ty);
+    b.flightDur = clamp(d / speed, 0.28, 2.6);
+    b.flightT = 0; b.timer = b.flightDur; b.flightId = (b.flightId || 0) + 1;
+  }
+  function updateBallFlight(state, dt) {
+    var b = state.ball;
+    if (b.mode === 'loose') {
+      b.x = clamp(b.x + (b.vx || 0) * dt, 1, 99);
+      b.y = clamp(b.y + (b.vy || 0) * dt, 1, 63);
+      var fr = Math.pow(0.25, dt); // rolling friction
+      b.vx = (b.vx || 0) * fr; b.vy = (b.vy || 0) * fr;
+      return;
+    }
+    if (b.mode !== 'pass' && b.mode !== 'shot') return;
+    // Target follows the man the ball is travelling to (receiver meets it,
+    // interceptor steps into the lane, GK moves to the save).
+    var tp = null;
+    if (b.mode === 'pass') tp = byId(state, b.outcome === 'intercept' ? b.interceptorId : b.toId);
+    else if (b.outcome === 'save') {
+      var shooter = byId(state, b.shooterId);
+      if (shooter) tp = onPitch(state, other(shooter.team)).filter(function (q) { return q.role === 'GK'; })[0];
+    }
+    if (tp && tp.onPitch) { b.targetX = tp.x; b.targetY = tp.y; }
+    b.flightT = clamp((b.flightT || 0) + dt / Math.max(0.05, b.flightDur || 0.5), 0, 1);
+    var e = 1 - Math.pow(1 - b.flightT, 1.35); // fast off the boot, settles in
+    b.x = lerp(b.fromX != null ? b.fromX : b.x, b.targetX, e);
+    b.y = lerp(b.fromY != null ? b.fromY : b.y, b.targetY, e);
+  }
+
   // ------------------------------------------------------- events / audio
   function pushEvent(state, type, player, detail) {
     var ev = { type: type, tick: state.tickCount, minute: Math.floor(state.minute),
@@ -638,7 +718,8 @@
       name: player ? player.shortName : '', team: team.name,
       opp: state.teams[other(team.id)].name, coach: team.coach.label,
       shape: team.formation, phase: PHASE_LABELS[state.phase] || state.phase,
-      score: state.score.red + '-' + state.score.blue, choice: ''
+      score: state.score.blue + '-' + state.score.red, minute: Math.floor(state.minute),
+      from: '', to: '', assist: '', choice: ''
     };
     if (extra) for (var k in extra) vars[k] = extra[k];
     var text = line.replace(/\{(\w+)\}/g, function (m, k2) { return vars[k2] != null ? vars[k2] : m; });
@@ -944,13 +1025,14 @@
   }
 
   // ------------------------------------------------------------- turnovers
-  function turnover(state, winner, how) {
+  function turnover(state, winner, how, fromPlayer) {
     var prevTeam = state.possessionTeam;
     state.lastTurnover = { loser: prevTeam, winner: winner.team, clock: state.clock, how: how };
     state.stats[winner.team].interceptions += how === 'intercept' ? 1 : 0;
     state.stats[winner.team].tackles += how === 'tackle' ? 1 : 0;
     pushEvent(state, how === 'intercept' ? 'interception' : 'tackle', winner, { fromTeam: prevTeam });
-    say(state, how === 'intercept' ? 'intercept' : 'tackle', winner, {});
+    say(state, how === 'intercept' ? 'intercept' : 'tackle', winner,
+      { from: fromPlayer ? fromPlayer.shortName : 'lawan' });
     // Fast counter: launched by the picture at the turnover — how many
     // attackers are already ahead of the ball, how many defenders are still
     // goal-side, how many opponents are caught upfield, and how much pitch
@@ -1050,12 +1132,13 @@
     else if (!opts.forcedComplete && state.rng() < interceptP && lane.interceptor) outcome = 'intercept';
     else if (!opts.forcedComplete && progress(from.team, to.x) > progress(from.team, from.x) + 1 &&
              checkOffside(state, to, progress(from.team, from.x))) outcome = 'offside';
-    state.ball.mode = 'pass'; state.ball.ownerId = null;
-    state.ball.fromId = from.id; state.ball.toId = to.id;
     state.ball.outcome = outcome;
     state.ball.interceptorId = lane.interceptor ? lane.interceptor.id : null;
-    state.ball.targetX = to.x; state.ball.targetY = to.y;
-    state.ball.timer = clamp(length / 24, 0.3, 2.4); // ball travel time
+    // Ball leaves the passer's foot (ball.x/y is at his feet while held)
+    // and travels to the receiver -- or into the interceptor's lane.
+    var meet = outcome === 'intercept' && lane.interceptor ? lane.interceptor : to;
+    startFlight(state, 'pass', from, meet, meet.x, meet.y, length > 30 ? 30 : 24);
+    state.ball.toId = to.id;
     pushEvent(state, 'pass', from, { toId: to.id, toName: to.name, length: Math.round(length) });
     if (state.lastPass && state.lastPass.toId === from.id && to.id !== state.lastPass.fromId &&
         state.lastPass.progDiff < -2 && progress(from.team, to.x) > progress(from.team, from.x) + 5)
@@ -1076,25 +1159,33 @@
     }
     if (outcome === 'intercept') {
       var thief = byId(state, state.ball.interceptorId) || nearestOpponent(state, to).player;
-      thief.x = lerp(thief.x, to.x, 0.55); thief.y = lerp(thief.y, to.y, 0.55);
-      clampToBoxIfGK(thief);
-      turnover(state, thief, 'intercept');
+      // No teleport: the ball travelled into his lane and he stepped to
+      // meet it during the flight, so it arrives at his feet.
+      turnover(state, thief, 'intercept', from);
       return;
     }
     state.stats[from ? from.team : to.team].passesCompleted++;
     if (state.commentaryCooldown <= 0 && state.rng() < 0.10) {
-      say(state, 'buildup', to, {}); state.commentaryCooldown = 25;
+      say(state, 'buildup', to, { from: from ? from.shortName : 'rekannya' }); state.commentaryCooldown = 25;
+    }
+    if (state.ball.pendingHeader) {
+      var hm = byId(state, state.ball.pendingHeader);
+      state.ball.pendingHeader = null;
+      if (hm && hm.onPitch) { giveBall(state, hm); shoot(state, hm); return; }
     }
     state.lastPass = { fromId: from ? from.id : null, toId: to.id, minute: state.minute, clock: state.clock,
       backward: from ? progress(to.team, to.x) < progress(from.team, from.x) - 3 : false,
       progDiff: from ? progress(to.team, to.x) - progress(from.team, from.x) : 0 };
     giveBall(state, to);
   }
-  function looseBall(state) {
-    var nearest = onPitch(state).sort(function (a, b) {
-      return dist(a.x, a.y, state.ball.x, state.ball.y) - dist(b.x, b.y, state.ball.x, state.ball.y);
-    })[0];
-    if (nearest) giveBall(state, nearest);
+  function looseBall(state, vx, vy) {
+    // Ball is genuinely loose: it rolls with friction from where it was
+    // deflected/tackled, players chase it, first man there picks it up.
+    var b = state.ball;
+    b.mode = 'loose'; b.ownerId = null; b.setpiece = null;
+    b.vx = vx != null ? vx : (state.rng() - 0.5) * 7;
+    b.vy = vy != null ? vy : (state.rng() - 0.5) * 7;
+    b.looseTimer = 0;
   }
   function clampToBoxIfGK(p) {
     if (p.role !== 'GK') return;
@@ -1130,10 +1221,8 @@
     pushEvent(state, 'shot', player, { xg: Math.round(xg * 100) / 100 });
     say(state, 'shot', player, {});
     pushAudio(state, 'kick', 0.8); pushAudio(state, 'gasp', 0.7);
-    state.ball.mode = 'shot'; state.ball.ownerId = null; state.ball.fromId = player.id;
-    state.ball.timer = 0.55;
-    state.ball.targetX = player.team === 'red' ? 100 : 0;
-    state.ball.targetY = 32 + (state.rng() - 0.5) * 10;
+    var shotTx = player.team === 'red' ? 100 : 0;
+    var shotTy = 32 + (state.rng() - 0.5) * 10;
     var gk = onPitch(state, other(player.team)).filter(function (p) { return p.role === 'GK'; })[0];
     var gkS = gkSkill(gk);
     var goalP = clamp(xg * (0.82 - gkS / 300) + (eff(player, 'composure') - 70) * 0.002, 0.01, 0.92);
@@ -1146,6 +1235,7 @@
       : roll < goalP + onTargetP + 0.1 ? 'corner' : 'miss';
     if (forceOnTarget === true && state.ball.outcome !== 'goal') state.ball.outcome = 'save';
     state.ball.shooterId = player.id;
+    startFlight(state, 'shot', player, null, shotTx, shotTy, 40);
   }
   function arriveShot(state) {
     var shooter = byId(state, state.ball.shooterId);
@@ -1163,7 +1253,7 @@
       shooter.attrs.confidence = clamp(shooter.attrs.confidence + 6, 0, 100);
       state.stats[team].shotsOnTarget++;
       pushEvent(state, 'goal', shooter, { score: { red: state.score.red, blue: state.score.blue } });
-      say(state, 'goal', shooter, {});
+      say(state, 'goal', shooter, {}); // skor+menit terisi otomatis di say()
       pushAudio(state, 'goal', 1); pushAudio(state, 'crowd', 1);
       if (state.stadiumSize > 0.6) pushAudio(state, 'chant', 0.8);
       state.crowdIntensity = 1;
@@ -1174,8 +1264,9 @@
     if (outcome === 'save') {
       state.stats[team].shotsOnTarget++;
       pushEvent(state, 'save', gk, {});
-      say(state, 'save', gk, {}); pushAudio(state, 'gasp', 0.8); pushAudio(state, 'crowd', 0.6);
-      giveBall(state, gk);
+      say(state, 'save', gk, { from: shooter.shortName }); pushAudio(state, 'gasp', 0.8); pushAudio(state, 'crowd', 0.6);
+      // Parried: ball deflects off the GK and rolls loose for the chase.
+      looseBall(state, -dirOf(team) * (3 + state.rng() * 4), (state.rng() - 0.5) * 9);
       return;
     }
     if (outcome === 'corner') {
@@ -1188,7 +1279,9 @@
     pushEvent(state, 'miss', shooter, {});
     say(state, 'miss', shooter, {}); pushAudio(state, 'gasp', 0.5); pushAudio(state, 'boo', 0.35);
     shooter.attrs.confidence = clamp(shooter.attrs.confidence - 3, 0, 100);
-    giveBall(state, gk); // goal kick
+    // Goal kick: GK walks to collect the dead ball (set piece at his feet
+    // once he arrives -- he is NOT teleported to it).
+    startSetpiece(state, defTeam, 'free-kick', gk.x, gk.y, gk);
   }
 
   // ------------------------------------------- fouls, cards, set pieces
@@ -1235,7 +1328,8 @@
     state.ball.setpiece = { kind: kind, team: team, takerId: taker ? taker.id : null };
     state.ball.x = x; state.ball.y = y;
     state.setpieceTimer = kind === 'penalty' ? 2.6 : 2.0;
-    if (taker) { taker.x = x; taker.y = y; clampToBoxIfGK(taker); }
+    // Dead ball is placed on the spot; the taker WALKS to it (targets in
+    // setpieceTargets), never teleports. resolveSetpiece waits for him.
     pushEvent(state, 'setpiece', taker, { kind: kind });
   }
   function resolveSetpiece(state) {
@@ -1248,6 +1342,11 @@
       return;
     }
     if (!taker || !taker.onPitch) { looseBall(state); return; }
+    if (dist(taker.x, taker.y, state.ball.x, state.ball.y) > 2.2 &&
+        (state.ball.waited = (state.ball.waited || 0) + 0.5) < 6) {
+      state.ball.setpiece = sp; state.setpieceTimer = 0.5; return; // still walking up
+    }
+    state.ball.waited = 0;
     var prog = progress(sp.team, taker.x);
     if (sp.kind === 'free-kick' && prog > 72 && state.rng() < 0.45) { shoot(state, taker); return; }
     // Corner / free-kick delivery into the box or a short restart.
@@ -1263,15 +1362,30 @@
         .sort(function (a, b) { return eff(b, 'heading') - eff(a, 'heading'); })[0];
       var defGk = onPitch(state, other(sp.team)).filter(function (p) { return p.role === 'GK'; })[0];
       if (headTarget) {
-        headTarget.x = xFromProgress(sp.team, 90); headTarget.y = 32;
+        // Attackers were already positioned in the box by setpieceTargets;
+        // the delivery flies from the corner taker to the header man.
         var atkScore = eff(headTarget, 'heading') * 0.65 + eff(headTarget, 'physical') * 0.35 +
           (eff(taker, 'passing') - 70) * 0.25;
         var defScore = (marker ? eff(marker, 'heading') * 0.6 + eff(marker, 'physical') * 0.4 : 65) +
           (defGk ? (gkSkill(defGk) - 70) * 0.3 : 0);
         var headP = clamp(1 / (1 + Math.exp(-(atkScore - defScore) / 16)), 0.12, 0.88);
         pushEvent(state, 'aerial-duel', headTarget, { winPct: Math.round(headP * 100) });
-        if (state.rng() < headP) { state.phase = 'build-up'; shoot(state, headTarget); return; }
-        if (marker) { state.phase = 'build-up'; turnover(state, marker, 'intercept'); return; }
+        state.phase = 'build-up';
+        if (state.rng() < headP) {
+          // Cross flies in, header meets it: model as a pass flight to the
+          // header man, then his shot leaves his head on arrival.
+          state.ball.outcome = 'complete'; state.ball.interceptorId = null;
+          state.ball.pendingHeader = headTarget.id;
+          startFlight(state, 'pass', taker, headTarget, headTarget.x, headTarget.y, 24);
+          state.ball.toId = headTarget.id;
+          return;
+        }
+        if (marker) {
+          state.ball.outcome = 'intercept'; state.ball.interceptorId = marker.id;
+          startFlight(state, 'pass', taker, marker, marker.x, marker.y, 24);
+          state.ball.toId = headTarget.id;
+          return;
+        }
       }
     }
     var target = bestPassTarget(state, taker, 0.4);
@@ -1337,7 +1451,7 @@
       outId: out.id, outName: out.name, inId: incoming.id, inName: incoming.name };
     state.substitutions.push(record);
     pushEvent(state, 'substitution', incoming, { outId: out.id });
-    say(state, 'sub', incoming, {});
+    say(state, 'sub', incoming, { from: out.shortName });
     pushAudio(state, 'crowd', 0.45);
     return record;
   }
@@ -1783,6 +1897,27 @@
       }
       clampToBoxIfGK(p);
     });
+    // Ball in flight: receiver comes to meet it, interceptor steps into
+    // the lane -- the pass is received, not teleported onto a dot.
+    if (state.ball.mode === 'pass') {
+      var meetId = state.ball.outcome === 'intercept' ? state.ball.interceptorId : state.ball.toId;
+      var meetP = meetId ? byId(state, meetId) : null;
+      if (meetP && meetP.onPitch) {
+        meetP.targetX = lerp(meetP.x, state.ball.targetX, 0.85);
+        meetP.targetY = lerp(meetP.y, state.ball.targetY, 0.85);
+        meetP.pressing = false;
+      }
+    }
+    if (state.ball.mode === 'loose') {
+      // Nearest two chase the rolling ball.
+      onPitch(state).filter(function (p) { return p.role !== 'GK'; })
+        .sort(function (a, b) {
+          return dist(a.x, a.y, state.ball.x, state.ball.y) -
+                 dist(b.x, b.y, state.ball.x, state.ball.y);
+        }).slice(0, 2).forEach(function (p) {
+          p.targetX = state.ball.x; p.targetY = state.ball.y; p.pressing = true;
+        });
+    }
     return pressers;
   }
   function movePlayers(state, dt) {
@@ -1837,12 +1972,20 @@
       }
     }
     var holder = owner(state);
-    if (holder && state.ball.mode === 'held') { state.ball.x = holder.x; state.ball.y = holder.y; }
-    if (state.ball.mode === 'pass' || state.ball.mode === 'shot') {
-      var t = clamp(1 - state.ball.timer / 1.2, 0.25, 1);
-      state.ball.x = lerp(state.ball.x, state.ball.targetX, t * dt * 3.2);
-      state.ball.y = lerp(state.ball.y, state.ball.targetY, t * dt * 3.2);
+    if (holder && state.ball.mode === 'held') {
+      // Dribble: ball glued at his feet, touched ahead in his running
+      // direction -- further ahead the faster he runs / looser his touch.
+      var hv = Math.sqrt((holder.vx || 0) * (holder.vx || 0) + (holder.vy || 0) * (holder.vy || 0));
+      var touch = clamp(0.55 + hv * 0.09 + (72 - eff(holder, 'dribbling')) * 0.008, 0.5, 2.1);
+      if (hv > 0.4) {
+        state.ball.x = clamp(holder.x + holder.vx / hv * touch, 1, 99);
+        state.ball.y = clamp(holder.y + holder.vy / hv * touch, 1, 63);
+      } else {
+        state.ball.x = clamp(holder.x + dirOf(holder.team) * 0.7, 1, 99);
+        state.ball.y = holder.y;
+      }
     }
+    updateBallFlight(state, dt);
   }
 
   // ------------------------------------------------------------------ phase
@@ -1892,7 +2035,9 @@
     state.minute = state.clock / 60;
     if (state.decisionCooldown > 0) state.decisionCooldown -= dt;
     if (state.commentaryCooldown > 0) state.commentaryCooldown -= dt;
-    if (state.transitionTimer > 0) state.transitionTimer -= dt;
+    if (state.transitionTimer > 0 &&
+        !(state.ball.mode === 'pass' && state.phase === 'counter'))
+      state.transitionTimer -= dt; // counter window holds while ball travels
     state.stats[state.possessionTeam].possessionTicks++;
 
     // Half / full time.
@@ -1938,6 +2083,22 @@
     if (state.ball.mode === 'setpiece') {
       state.setpieceTimer -= dt;
       if (state.setpieceTimer <= 0) resolveSetpiece(state);
+      return state;
+    }
+    if (state.ball.mode === 'loose') {
+      state.ball.looseTimer = (state.ball.looseTimer || 0) + dt;
+      var chaser = onPitch(state).sort(function (a, b) {
+        return dist(a.x, a.y, state.ball.x, state.ball.y) -
+               dist(b.x, b.y, state.ball.x, state.ball.y);
+      })[0];
+      var ballSpeed = Math.sqrt((state.ball.vx || 0) * (state.ball.vx || 0) +
+                                (state.ball.vy || 0) * (state.ball.vy || 0));
+      if (chaser && dist(chaser.x, chaser.y, state.ball.x, state.ball.y) < 2.4 &&
+          (ballSpeed < 9 || state.ball.looseTimer > 2.5)) {
+        turnover(state, chaser, 'loose');
+      } else if (state.ball.looseTimer > 7 && chaser) {
+        giveBall(state, chaser); // dead ball finally collected
+      }
       return state;
     }
     var holder = owner(state);
@@ -2224,7 +2385,7 @@
     expectedGoals: expectedGoals, possessionPct: possessionPct,
     drainAudioCues: drainAudioCues, createRNG: createRNG,
     getTextSummary: getTextSummary, describeMatch: getTextSummary,
-    labelName: labelName, PHASE_LABELS: PHASE_LABELS, ROLE_LABELS: ROLE_LABELS,
+    labelName: labelName, displayName: displayName, PHASE_LABELS: PHASE_LABELS, ROLE_LABELS: ROLE_LABELS,
     topSpeed: topSpeed, acceleration: acceleration, duelProbability: duelProbability,
     effectiveAttr: eff, gkSkill: gkSkill,
     normalizeCoach: normalizeCoach, normalizeDefence: normalizeDefence,
