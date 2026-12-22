@@ -426,12 +426,110 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
 #decisionBox{margin-top:10px;background:rgba(5,18,11,.92);border:1px solid rgba(255,210,63,.8);border-radius:14px;padding:10px 12px}
 @media (max-width:480px){.dotbigscore b{font-size:26px}.dotcrest{width:34px;height:34px;font-size:10px;border-radius:10px}.dotteam{font-size:12.5px;gap:6px}.dotscore{gap:6px;padding:9px}}
 
+
+/* ---- unslop 2026-12-22: papan skor siaran + kapur + rumput malam ----
+   Identitas dari dunia sepak bola: hijau rumput gelap, garis kapur,
+   kuning papan skor siaran. Bukan panel navy + neon + kartu rounded. */
+:root{--bg:#050f09;--bg2:#08170e;--panel:#0b1d12;--panel2:#102619;--line:#2a4a35;
+ --ink:#f4f1e6;--muted:#b9c4ae;--green:#8fe3ae;--green2:#1d7a43;--red:#e5484d;
+ --gold:#ffd23f;--blue:#7db4ff;--chalk:#f4f1e6}
+body{background:#030a05}
+#app{background:
+ repeating-linear-gradient(90deg,rgba(255,255,255,.016) 0 56px,transparent 56px 112px),
+ linear-gradient(180deg,#0a2013 0,#06130b 340px,#050f09 100%)}
+header{padding:14px 18px 10px;border-bottom:2px solid var(--chalk)}
+.masthead{letter-spacing:.06em;text-transform:none;font-size:12px;font-weight:700}
+.masthead .ed{color:var(--gold)}
+h1.title{font-size:34px;letter-spacing:.01em;margin:4px 0 0}
+h1.title span{color:var(--gold)}
+.subtitle{font-size:13px;margin-top:2px}
+main{padding:14px 16px 40px}
+.kicker{letter-spacing:.04em;text-transform:none;font-size:13px;color:var(--gold)}
+h2{font-size:30px;letter-spacing:0}
+label.f{letter-spacing:.02em;text-transform:none;font-size:13px;color:var(--ink)}
+select,input[type=text]{background:#07160d;border:1px solid var(--line);border-radius:6px}
+.btn{background:var(--gold);color:#1d1602;border-radius:6px;box-shadow:0 3px 0 #9a7b12;
+ text-transform:none;letter-spacing:0}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #9a7b12}
+.btn.ghost{background:transparent;color:var(--chalk);border:1px solid var(--line);box-shadow:none}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 3px 0 #7c1d20}
+.choice{background:#0a1c11;border:1px solid var(--line);border-left:4px solid var(--line);
+ border-radius:6px}
+.choice .no{background:var(--chalk);color:#0a1c11;width:26px;height:26px;flex:0 0 26px;
+ display:inline-flex;align-items:center;justify-content:center;border-radius:3px;font-size:13px}
+.choice:active{border-left-color:var(--gold);background:#102619}
+.dossier,.dialogue{background:#0a1c11;border:1px solid var(--line);border-radius:6px}
+.dialogue{border-left:4px solid var(--gold)}
+.dialogue .who{letter-spacing:.03em;text-transform:none;font-size:12px;color:var(--gold)}
+.dossier td:first-child{letter-spacing:.02em;text-transform:none;font-size:12px}
+.stage-head{letter-spacing:.03em;text-transform:none;font-size:13px}
+.stage-head .age{color:var(--gold)}
+#statbar{background:#0a1c11;border:1px solid var(--line);border-top:4px solid var(--chalk);
+ border-radius:8px}
+#statbar .wm{color:rgba(244,241,230,.06)}
+.ovr{background:var(--gold);border:0;border-radius:6px}
+.ovr b{color:#1d1602}.ovr small{color:#4a3d08;letter-spacing:.03em}
+.chip{border-radius:3px;background:transparent;border:1px solid var(--line);color:var(--ink)}
+.chip b{color:var(--gold)}
+.ga div{border-top:2px solid var(--line)}
+.ga small{letter-spacing:.03em;text-transform:none;font-size:11px}
+.nextmatch{border-top:2px solid var(--line)}
+.nextmatch .lab{letter-spacing:.03em;text-transform:none;font-size:12px}
+.crest{border-radius:6px;border:2px solid rgba(244,241,230,.65)}
+.ability .bar{height:6px;background:#16301f;border-radius:2px}
+.ability .fill{background:var(--green);border-radius:2px}
+.journey .lab{letter-spacing:.03em;text-transform:none;font-size:12px}
+.jseg{height:5px;border-radius:1px;background:#16301f}
+.jseg.done{background:var(--green2)} .jseg.now{background:var(--gold)}
+.jlabels{letter-spacing:0;text-transform:none;font-size:10px}
+#scorebug{background:#04100a;border:1px solid var(--line);border-left:5px solid var(--gold);
+ border-radius:6px;text-transform:none;letter-spacing:0}
+#bugScore{color:var(--chalk);font-variant-numeric:tabular-nums}
+#bugClock{color:var(--gold)}
+#pitchwrap{background:#0d2b1a;border:1px solid var(--line);border-radius:8px}
+canvas{border-radius:4px}
+#playerInfo{background:#0a1c11;border-radius:6px}
+.controls button{background:transparent;border-radius:6px}
+.controls button.on{background:var(--gold);color:#1d1602;border-color:var(--gold)}
+#timerTrack{border-radius:2px;background:#16301f}
+footer{letter-spacing:.02em;text-transform:none;font-size:12px}
+#bottomNav{background:rgba(4,16,10,.97);border-top:2px solid var(--chalk);backdrop-filter:none}
+#bottomNav button{letter-spacing:.02em;text-transform:none;font-size:11px;position:relative}
+#bottomNav button.on{color:var(--gold)}
+#bottomNav button.on::before{content:"";position:absolute;top:-2px;left:18%;right:18%;
+ height:3px;background:var(--gold)}
+#gameToast{background:#04100a;border:1px solid var(--gold);border-radius:8px}
+#gameConfirm .sheet{background:#0a1c11;border:1px solid var(--gold);border-radius:8px}
+.v2card{background:#0a1c11;border:1px solid var(--line);border-radius:8px}
+.v2grid>div{background:transparent;border:0;border-top:2px solid var(--line);border-radius:0}
+.setgrid select{background:#07160d;border-radius:6px}
+.setchecks label{background:transparent;border:0;border-bottom:1px solid var(--line);
+ border-radius:0;padding:12px 4px}
+.dotwrap{background:#071a0f;border:1px solid var(--line);border-radius:8px}
+.dotscore{background:#04100a;border:1px solid var(--line);border-left:5px solid var(--gold);
+ border-radius:6px}
+.dotcrest{border-radius:6px}
+.dotbigscore b{font-variant-numeric:tabular-nums}
+.dotbigscore span{color:var(--gold)}
+.dotlivestats{gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.dotlivestats span{background:transparent;border:0;border-right:1px solid var(--line);
+ border-radius:0;padding:5px 9px}
+.dotlivestats span:last-child{border-right:0}
+.statuspill{border-radius:3px;background:transparent}
+.dotcontrols button{background:transparent;border-radius:6px}
+.dotcontrols button.on{background:var(--gold);color:#1d1602;border-color:var(--gold)}
+.dotpanel{background:transparent;border:0;border-top:2px solid var(--line);border-radius:0}
+.dotevent{border-radius:6px;background:rgba(4,16,10,.9)}
+.keydecision-strip,#decisionBox{border-radius:8px;background:rgba(4,16,10,.95)}
+.kd-btn{background:transparent;border-radius:6px}
+.awardline{color:var(--gold);font-weight:800}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 </head>
 <body>
 <div id="app">
 <header>
-  <div class="masthead"><span>Edisi Pribadi</span><span class="ed">Bukan untuk dijual</span><span id="headYear">—</span></div>
+  <div class="masthead"><span>Satu karier, dari bayi</span><span class="ed">Sepak bola</span><span id="headYear">—</span></div>
   <h1 class="title">KARI<span>ER</span></h1>
   <p class="subtitle">Dari bayi, jadi pemain bola. Satu karier panjang, keputusanmu yang menentukan.</p>
 </header>
@@ -463,7 +561,7 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
     <select id="countrySel"></select>
     <label class="f" for="nameInp">Namamu</label>
     <input type="text" id="nameInp" maxlength="24" placeholder="mis. Gunawan">
-    <button class="btn" id="rollBtn">🎲 Tentukan nasibku</button>
+    <button class="btn" id="rollBtn">Tentukan nasibku</button>
     <div id="dossier" class="hidden">
       <div class="dossier"><table id="dossierTable"></table></div>
       <button class="btn red" id="startBtn">Mulai hidupku →</button>
@@ -497,7 +595,7 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
     <div id="pitchwrap" class="vert"><canvas id="pitch" width="330" height="470" role="img" aria-label="Lapangan taktik: pemain ditampilkan sebagai dot bernomor merah dan biru dengan nama singkat. Tekan dot untuk detail pemain."></canvas></div>
     <div id="playerInfo" aria-live="polite">Tekan dot pemain untuk melihat nama, posisi, stamina, dan rating.</div>
     <div class="controls">
-      <button id="btnSound">🔊 Suara</button>
+      <button id="btnSound">Suara: mati</button>
       <button id="btnPause">Pause</button>
       <button id="btnSpeed">1×</button>
       <button id="btnSkip">Lewati</button>
@@ -532,7 +630,7 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
   <button aria-label="Tanding" data-nav="match"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8l3 2.2-1.1 3.6h-3.8L9 10.2 12 8z"/><path d="M12 3v5M20.5 9.5L15 10.2M17 19.5l-2.9-5.7M7 19.5l2.9-5.7M3.5 9.5L9 10.2"/></svg></span>Tanding</button>
   <button aria-label="Karier profesional" data-nav="hub"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8L12 3z"/></svg></span>Karier</button><button aria-label="Pengaturan" data-nav="settings"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></span>Setting</button><button aria-label="Database" data-nav="db"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg></span>Data</button>
 </nav>
-<footer><span>Karier · v3 database 100+ negara + musim penuh</span><span>Offline · tersimpan otomatis</span></footer>
+<footer><span>Karier</span><span>Tersimpan otomatis di perangkat ini</span></footer>
 </div>
 
 
@@ -6963,7 +7061,7 @@ function newStats(c){/* stat anak pada skala dunia yang sama: bakat mentah bukan
 let saveFailed=false;
 function save(){if(!G)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(G));saveFailed=false;}
   catch(e){saveFailed=true;console.warn('Gagal menyimpan',e);
-    const el=$('saveNote');if(el)el.textContent='⚠️ Gagal menyimpan otomatis (penyimpanan penuh). Export simpananmu sekarang.';}}
+    const el=$('saveNote');if(el)el.textContent='Gagal menyimpan otomatis (penyimpanan penuh). Export simpananmu sekarang.';}}
 function validSave(s){
   return !!(s&&typeof s==='object'&&s.char&&typeof s.char==='object'
     &&typeof s.char.name==='string'&&s.char.name.length<=40
@@ -7543,7 +7641,7 @@ function initMatch(){
   $('bugHome').textContent=C().club[1];
   $('bugAway').textContent=C().rival[1];
   $('btnAfterMatch').classList.add('hidden');
-  updateBug();setCommentary(`Debutmu! ${C().club[0]} melawan ${C().rival[0]} di ${C().league}. Kamu bermain sebagai ${C().positionLabel.toLowerCase()}. Tekan 🔊 untuk suara stadion.`);
+  updateBug();setCommentary(`Debutmu! ${C().club[0]} melawan ${C().rival[0]} di ${C().league}. Kamu bermain sebagai ${C().positionLabel.toLowerCase()}. Tekan tombol Suara untuk suara stadion.`);
   drawMatch(0);
   M.raf=requestAnimationFrame(matchFrame);
 }
@@ -7882,9 +7980,9 @@ function init(){
     gameToast('Simpanan dihapus.');setTimeout(()=>location.reload(),700);});
   $('btnSound').onclick=function(){
     initAudio();
-    if(M&&!M.soundOn){M.soundOn=true;whistleSound(0.35);this.textContent='🔇 Mute';}
+    if(M&&!M.soundOn){M.soundOn=true;whistleSound(0.35);this.textContent='Suara: nyala';}
     else{muted=!muted;if(masterGain)masterGain.gain.value=muted?0:0.85;
-      this.textContent=muted?'🔊 Suara':'🔇 Mute';}
+      this.textContent=muted?'Suara: mati':'Suara: nyala';}
   };
   $('btnPause').onclick=function(){if(!M)return;M.paused=!M.paused;this.textContent=M.paused?'Lanjut':'Pause';};
   $('btnSpeed').onclick=function(){if(!M)return;M.speed=M.speed===1?2:M.speed===2?0.5:1;this.textContent=M.speed+'×';};
@@ -8037,7 +8135,7 @@ function renderHub(){
       +'<p>Posisi klub <b>'+(last.clubPosition||'—')+'</b> · Juara '+esc(last.standings&&last.standings[0]?(window.FCCareer.findClub(PRO,last.standings[0].clubId)||{}).name||last.standings[0].clubId:'—')
       +' · Main '+(last.stats?last.stats.apps:0)+' · Gol '+(last.stats?last.stats.goals:0)
       +' · Assist '+(last.stats?last.stats.assists:0)+' · Rating laga '+(last.stats?last.stats.avgRating:'—')+'</p>'
-      +((last.awards&&last.awards.length)?'<p>🏆 '+last.awards.map(a=>esc(a.label||a.name||a.type||a)).join(', ')+'</p>':'')
+      +((last.awards&&last.awards.length)?'<p class="awardline">Penghargaan: '+last.awards.map(a=>esc(a.label||a.name||a.type||a)).join(', ')+'</p>':'')
       +((last.national&&last.stats&&last.stats.nationalCaps)?'<p>Tim nasional: +'+last.stats.nationalCaps+' caps, +'+(last.national.goals||0)+' gol</p>':'')
       +standingsHtml(last.standings)+'</div>';
   }
@@ -8148,7 +8246,7 @@ function finishSeasonUi(rep){
   S().uang+=Math.round((PRO.player.contract?PRO.player.contract.wageWeeklyEUR*52:0)/10000);
   persistPro();renderHub();
   const el=$('hubExtra');
-  if(el)el.innerHTML='<p>✅ Musim '+rep.seasonYear+' selesai. Starter '+(rep.stats?rep.stats.starts:0)
+  if(el)el.innerHTML='<p>Musim '+rep.seasonYear+' selesai. Starter '+(rep.stats?rep.stats.starts:0)
     +'× · main '+(rep.stats?rep.stats.apps:0)+'× · gol '+(rep.stats?rep.stats.goals:0)
     +' · assist '+(rep.stats?rep.stats.assists:0)+'.</p>'+seasonLogHtml(rep.log||[]);
 }
@@ -8158,7 +8256,7 @@ function seasonLogHtml(log){
   return '<div class="matchlog" aria-label="Hasil pertandingan musim ini">'+log.slice().reverse().map(e=>
     '<div>Pekan '+e.round+' · '+esc(e.homeName)+' <b>'+e.homeGoals+'–'+e.awayGoals+'</b> '+esc(e.awayName)
     +' · <span class="statuspill">'+(st[e.status]||e.status)+'</span>'
-    +(e.minutes?' · '+e.minutes+' mnt':'')+(e.goals?' · ⚽'+e.goals:'')+(e.assists?' · assist '+e.assists:'')
+    +(e.minutes?' · '+e.minutes+' mnt':'')+(e.goals?' · gol '+e.goals:'')+(e.assists?' · assist '+e.assists:'')
     +(e.rating?' · rating '+e.rating:'')+(e.source==='dot'?' · DOT':'')+'</div>').join('')+'</div>';
 }
 function shouldShowDot(nxt){
@@ -8184,7 +8282,7 @@ function advanceSeason(){
     +'<span class="statuspill">'+(st[entry.status]||entry.status)+'</span></div>'
     +'<p style="font-size:18px;margin:6px 0">'+esc(entry.homeName)+' <b>'+entry.homeGoals+'–'+entry.awayGoals+'</b> '+esc(entry.awayName)+'</p>'
     +'<p class="small">'+(entry.minutes?'Kamu main '+entry.minutes+' menit':'Kamu tidak main')
-    +(entry.goals?' · ⚽ '+entry.goals+' gol':'')+(entry.assists?' · assist '+entry.assists:'')
+    +(entry.goals?' · '+entry.goals+' gol':'')+(entry.assists?' · assist '+entry.assists:'')
     +(entry.rating?' · rating '+entry.rating:'')
     +' · Starter musim ini: '+PRO.seasonRun.stats.starts+'× · Main: '+PRO.seasonRun.stats.apps+'×</p>'
     +'<button class="btn" id="nextMatchBtn">Match berikutnya →</button>'
@@ -8335,7 +8433,7 @@ function startDotMatch(nxt,exhibition,opts){opts=opts||{};
     +'<button id="dotPause">⏸ Pause</button>'
     +'<button id="dotSpeed">Kecepatan '+SEASON_UI.speed+'×</button>'
     +'<button id="dotOrient">'+(land?'Vertikal':'Melebar')+'</button>'
-    +'<button id="dotFull">⛶ Full</button>'
+    +'<button id="dotFull">Layar penuh</button>'
     +'<button id="dotReplayBtn">↺ Replay</button>'
     +'<button id="dotSkip">Lewati ⏩</button></div>'
     +'<div class="dotpanels">'
@@ -8597,7 +8695,7 @@ function updateDotPanels(force){
   const u=K.players.find(p=>p.isUser);
   if(u)set('dotUser','<div class="dotuserrow"><b class="dotrating">'+liveUserRating().toFixed(1)+'</b>'
     +'<span>Rating live · '+esc(u.role)+' · '+(u.tacticalRole||'posisi dasar')+'<br>'
-    +'⚽ '+(u.goals||0)+' gol · assist '+(u.assists||0)+' · sentuhan '+(u.touches||0)+'</span></div>'
+    +(u.goals||0)+' gol · assist '+(u.assists||0)+' · sentuhan '+(u.touches||0)+'</span></div>'
     +'<small>Stamina '+Math.round(u.stamina)+'%</small><div class="dotstatbar"><i style="width:'
     +Math.round(u.stamina)+'%;background:#37c978"></i></div>');
   set('dotTactic',tacticExplanationHtml(rs));
@@ -8648,7 +8746,7 @@ function finishDotMatch(){
   box.innerHTML='<div class="v2card"><div class="dotbar"><b>Pekan '+entry.round+' selesai · STARTER · DOT</b>'
     +'<span class="statuspill">Rating '+(entry.rating||'—')+'</span></div>'
     +'<p style="font-size:20px;margin:6px 0">'+esc(entry.homeName)+' <b>'+entry.homeGoals+'–'+entry.awayGoals+'</b> '+esc(entry.awayName)+'</p>'
-    +'<p class="small">Kamu main '+entry.minutes+' menit · ⚽ '+entry.goals+' gol · assist '+entry.assists
+    +'<p class="small">Kamu main '+entry.minutes+' menit · '+entry.goals+' gol · assist '+entry.assists
     +' · Starter musim ini: '+PRO.seasonRun.stats.starts+'× · Main: '+PRO.seasonRun.stats.apps+'×'
     +' · Gol musim ini: '+PRO.seasonRun.stats.goals+'</p>'
     +'<button class="btn" id="nextMatchBtn">Match berikutnya →</button>'
@@ -9229,7 +9327,7 @@ function showKeyDecision(){
 function acceptOffer(i){
   const o=(G.offers||[])[i];if(!o)return;
   window.FCCareer.acceptTransfer(PRO,o);G.offers=[];persistPro();renderHub();
-  $('hubExtra').innerHTML='<p>✍️ Kamu resmi pindah. Adaptasi dengan pelatih dan sistem baru dimulai.</p>';
+  $('hubExtra').innerHTML='<p>Kamu resmi pindah. Adaptasi dengan pelatih dan sistem baru dimulai.</p>';
 }
 function rejectOffer(i){G.offers.splice(i,1);save();renderHub();}
 function hubLifeEvent(){
