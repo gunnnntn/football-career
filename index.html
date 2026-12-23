@@ -547,6 +547,30 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
    efek meriah hanya tier tinggi; biasa/langka polos. */
 .r-biasa .gcard-orbit,.r-langka .gcard-orbit{display:none}
 .r-biasa .gcard-halo{opacity:.25}.r-langka .gcard-halo{opacity:.45}
+/* Keadaan sebelum/during putaran (bug Gun 24 Des: panel hitam semua).
+   Panel reveal memang hitam lega, jadi teks putaran harus terang dan ada
+   bola berputar + label kemampuan berganti yang terlihat jelas. Cahaya
+   luar kartu hasil reveal tidak diubah. */
+.gacharesult{color:#f4f1e6}
+.gacharesult.spinning,.gacharesult.secretspin{color:#fff8dc;
+ background:radial-gradient(circle at 50% 42%,rgba(245,215,110,.20),rgba(196,212,152,.07) 38%,transparent 68%),#050605;
+ border-color:rgba(232,210,138,.55)}
+.gacha-spin{position:relative;z-index:2;text-align:center;padding:18px 8px}
+.gacha-spin-ball{width:118px;height:118px;margin:0 auto 24px;display:block;
+ filter:drop-shadow(0 14px 18px rgba(0,0,0,.8)) drop-shadow(0 0 22px rgba(245,215,110,.45));
+ animation:gspinball .72s linear infinite}
+@keyframes gspinball{from{transform:rotate(0deg) translateY(0)}50%{transform:rotate(180deg) translateY(-7px)}to{transform:rotate(360deg) translateY(0)}}
+.gacha-spin-ring{width:150px;height:150px;margin:-158px auto 0;border:2px solid rgba(240,220,154,.28);
+ border-top-color:#f5d76e;border-radius:50%;animation:gspinring 1.05s linear infinite}
+@keyframes gspinring{to{transform:rotate(360deg)}}
+.gacha-spin-label{min-height:34px;font-size:min(27px,7.4vw);font-weight:900;letter-spacing:.05em;
+ text-transform:uppercase;color:#fff8dc;text-shadow:0 0 18px rgba(245,215,110,.5)}
+.gacha-spin-note{margin-top:10px;font-size:15px;font-weight:700;color:rgba(244,241,230,.86)}
+.gacha-empty{position:relative;z-index:2;text-align:center;padding:18px 8px;color:#f4f1e6}
+.gacha-empty .gacha-spin-ball{animation:none;opacity:.92}
+.gacha-empty-title{font-size:24px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#fff8dc}
+.gacha-empty-note{margin-top:10px;font-size:15px;font-weight:700;line-height:1.5;color:rgba(244,241,230,.86)}
+@media (prefers-reduced-motion:reduce){.gacha-spin-ball,.gacha-spin-ring{animation:none}}
 
 .fitrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .fitchip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}
@@ -7361,6 +7385,27 @@ function rollGacha(pity){
   g.synergy=gachaSynergy(g);
   return g;
 }
+function gachaSpinBallSvg(){
+  return '<svg class="gacha-spin-ball" viewBox="0 0 100 100" aria-hidden="true">'
+    +'<defs><radialGradient id="gspinballg" cx="36%" cy="30%" r="78%">'
+    +'<stop offset="0%" stop-color="#ffffff"/><stop offset="38%" stop-color="#e7e0cb"/>'
+    +'<stop offset="72%" stop-color="#8a8474"/><stop offset="100%" stop-color="#23231f"/></radialGradient>'
+    +'<clipPath id="gspinballc"><circle cx="50" cy="50" r="44"/></clipPath></defs>'
+    +'<circle cx="50" cy="50" r="44" fill="url(#gspinballg)"/><g clip-path="url(#gspinballc)" fill="#171713">'
+    +'<polygon points="50,33 66,45 60,63 40,63 34,45"/>'
+    +'<polygon points="50,-4 66,7 60,22 40,22 34,7"/>'
+    +'<polygon points="98,26 104,46 92,56 78,47 81,30"/>'
+    +'<polygon points="2,26 19,30 22,47 8,56 -4,46"/>'
+    +'<polygon points="82,88 66,98 52,88 58,72 76,72"/>'
+    +'<polygon points="18,88 24,72 42,72 48,88 34,98"/></g>'
+    +'<ellipse cx="35" cy="27" rx="17" ry="10" fill="#ffffff" opacity=".5" transform="rotate(-24 35 27)"/>'
+    +'<circle cx="50" cy="50" r="44" fill="none" stroke="#f0dc9a" stroke-width="2.6"/></svg>';
+}
+function gachaEmptyHtml(){
+  return '<div class="gacha-empty">'+gachaSpinBallSvg()
+    +'<div class="gacha-empty-title">Belum diputar</div>'
+    +'<div class="gacha-empty-note">Tekan tombol putar gacha untuk mengacak kemampuan bawaanmu.</div></div>';
+}
 function gachaCardHtml(g){
   if(!g)return 'Belum diputar';
   /* Hierarki kartu (blueprint 24 Des): rarity besar -> peluang -> bintang ->
@@ -7431,8 +7476,8 @@ function gachaCardHtml(g){
     +'<div class="gcard-obtained">Skill '+esc(g.label)+' telah diperoleh!</div>'
     /* Informasi tidak langsung di kartu (Gun 24 Des): kartu bersih fokus
        visual; tombol Informasi di bawah banget, penjelasan baru dibuka. */
-    +'<button type="button" class="gcard-info-btn" aria-expanded="true" onclick="toggleGachaInfo(this)"><span class="gcard-info-ico" aria-hidden="true">i</span>Informasi</button>'
-    +'<div class="gcard-info-panel"><div class="gcard-meta">'+explain
+    +'<button type="button" class="gcard-info-btn" aria-expanded="false" onclick="toggleGachaInfo(this)"><span class="gcard-info-ico" aria-hidden="true">i</span>Informasi</button>'
+    +'<div class="gcard-info-panel" hidden><div class="gcard-meta">'+explain
     +(g.physical?'<div><span class="k">Fisik bawaan:</span> '+esc(g.physical.label)+'</div>':'')
     +(g.hidden?'<div><span class="k">Bakat tersembunyi:</span> '+(g.hidden.revealed?esc(g.hidden.label):'??? (baru terbuka saat masuk akademi)')+'</div>':'')
     +(g.synergy?'<div><span class="k">Sinergi:</span> <b>'+esc(g.synergy.label)+'</b> — '+esc(g.synergy.desc)+'</div>':'')
@@ -7445,7 +7490,7 @@ function toggleGachaInfo(btn){
   const open=panel.hidden;
   panel.hidden=!open;
   btn.setAttribute('aria-expanded',open?'true':'false');
-  btn.lastChild.textContent='Informasi';
+  btn.lastChild.textContent=open?'Tutup informasi':'Informasi';
 }
 function gachaRevealSound(rank){
   /* Chime naik bertingkat sesuai rarity; secret paling heboh. Suara saja,
@@ -7470,8 +7515,15 @@ function spinGacha(){
   const result=rollGacha(gachaPity);
   const isSecret=result.rarity==='secret';
   box.className='gacharesult '+(isSecret?'secretspin':'spinning');
+  box.setAttribute('aria-live','polite');
+  box.innerHTML='<div class="gacha-spin">'+gachaSpinBallSvg()+'<div class="gacha-spin-ring"></div>'
+    +'<div class="gacha-spin-label">'+(isSecret?'???':esc(pick(GACHA_ABILITIES).label))+'</div>'
+    +'<div class="gacha-spin-note">Mengacak kemampuan bawaanmu…</div></div>';
+  const spinLabel=box.querySelector('.gacha-spin-label');
+  $('gachaBtn').disabled=true;
+  const rerollBtn=$('rerollBtn');if(rerollBtn)rerollBtn.disabled=true;
   let ticks=0;
-  const iv=setInterval(()=>{box.textContent=isSecret?'???':pick(GACHA_ABILITIES).label+' …';
+  const iv=setInterval(()=>{if(spinLabel)spinLabel.textContent=isSecret?'???':pick(GACHA_ABILITIES).label;
     if(++ticks>=(isSecret?22:14)){clearInterval(iv);
       if(GACHA_RANK[result.rarity]>=2)gachaPity=0;else gachaPity++;
       /* Reroll tidak menghukum: hasil terbaik selalu dipertahankan. */
@@ -7484,6 +7536,7 @@ function spinGacha(){
         +'Sisa putaran: '+gachaLeft+'x. Pity epik+: tingkat '+gachaPity+' (peluang naik tiap putaran tanpa epik+). Posisi tetap bebas dibentuk pilihan hidupmu.';
       $('gachaBtn').disabled=gachaLeft<=0;
       $('gachaBtn').textContent=gachaLeft>0?'Putar ulang gacha ('+gachaLeft+'x lagi)':'Gacha terkunci';
+      if(rerollBtn)rerollBtn.disabled=rerollsLeft<=0;
     }},isSecret?160:90);
 }
 function rollCharacter(){
@@ -7539,7 +7592,7 @@ function showDossier(){
   $('dossierTable').innerHTML=rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('');
   $('dossier').classList.remove('hidden');
   gachaLeft=3;gachaPity=0;rolled.gacha=null;
-  const gr=$('gachaResult');if(gr){gr.className='gacharesult';gr.textContent='Belum diputar';}
+  const gr=$('gachaResult');if(gr){gr.className='gacharesult';gr.innerHTML=gachaEmptyHtml();}
   const gb2=$('gachaBtn');if(gb2){gb2.disabled=false;gb2.textContent='Putar gacha kemampuan';}
   const gn=$('gachaNote');if(gn)gn.textContent='Maksimal 3 putaran, hasil terbaik dipertahankan. Peluang lengkap di atas.';
   $('rerollBtn').disabled=rerollsLeft<=0;
