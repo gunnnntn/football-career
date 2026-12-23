@@ -485,6 +485,52 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
 .gcard-explain div{margin:0 0 7px}
 .gcard-explain .k{color:rgba(255,233,168,.95);opacity:1}
 .gcard-meta>div{text-align:left;max-width:320px;margin:0 auto 5px}
+/* Kartu v4 (Gun 24 Des: cahaya/animasi LUAR kartu sudah bagus, jangan
+   diganti — cukup ganti kartunya; warna seperti referensi: perak/emas
+   terang di panel hitam, cahaya emas-hijau). Isi kartu lebih dalam:
+   adegan stadion mini (lampu sorot, garis lapangan kapur), cincin orbit
+   bola, pelat nama. Sinar luar/vignette/sudut/backlight/debu TIDAK diubah. */
+.gcard-stage{width:min(202px,60vw)}
+.gcard-frame{padding:36px 14px 18px;border:1.5px solid #d7dce2;border-radius:14px 14px 10px 10px;
+ background:radial-gradient(circle at 50% 30%,rgba(245,230,175,.34),transparent 56%),
+ radial-gradient(ellipse at 50% 112%,rgba(0,0,0,.9),transparent 62%),
+ linear-gradient(180deg,#22262a 0%,#101315 46%,#040505 100%);
+ box-shadow:0 26px 54px rgba(0,0,0,.88),0 0 44px rgba(240,230,180,.30),
+ inset 0 1px 0 rgba(255,255,255,.35),inset 0 -20px 32px rgba(0,0,0,.7)}
+.gcard-frame::before{inset:7px;border:1px solid rgba(215,220,226,.85);border-radius:92px 92px 6px 6px;z-index:2}
+.gcard-frame::after{border-color:#e8d28a;background:#14161a;box-shadow:0 0 10px rgba(245,215,110,.55),inset 0 0 0 3px #14161a,inset 0 0 0 4.5px rgba(232,210,138,.9);z-index:3}
+.r-secret .gcard-frame{border-color:#f0dc9a;box-shadow:0 26px 54px rgba(0,0,0,.9),0 0 58px rgba(245,215,110,.6),inset 0 1px 0 rgba(255,248,220,.5),inset 0 -20px 32px rgba(0,0,0,.7)}
+.gcard-scene{position:absolute;inset:7px;border-radius:92px 92px 6px 6px;overflow:hidden;pointer-events:none;
+ background:radial-gradient(circle at 12% 6%,rgba(255,250,220,.5),transparent 34%),
+ radial-gradient(circle at 88% 6%,rgba(255,250,220,.5),transparent 34%),
+ repeating-conic-gradient(from 0deg at 50% 36%,rgba(240,230,175,.10) 0deg 2deg,transparent 2deg 10deg),
+ radial-gradient(circle at 50% 36%,rgba(196,212,152,.30),transparent 62%),
+ linear-gradient(180deg,rgba(38,44,40,.55),rgba(4,8,6,.9) 78%)}
+.gcard-pitch{position:absolute;left:-18%;right:-18%;bottom:-26px;height:96px;border:1.5px solid rgba(244,241,230,.5);border-radius:50%;
+ background:repeating-linear-gradient(90deg,rgba(143,227,174,.10) 0 18px,transparent 18px 36px),
+ radial-gradient(ellipse at 50% 0%,rgba(29,122,67,.5),rgba(6,24,14,.92) 72%)}
+.gcard-pitch::before{content:"";position:absolute;left:50%;top:6px;width:64px;height:64px;margin-left:-33px;border:1.5px solid rgba(244,241,230,.45);border-radius:50%}
+.gcard-pitch::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1.5px;background:rgba(244,241,230,.4)}
+.gcard-frame .gcard-ball{width:112px;height:112px;margin:10px auto 12px;color:#f0dc9a}
+.r-biasa .gcard-frame .gcard-ball,.r-langka .gcard-frame .gcard-ball,.r-epik .gcard-frame .gcard-ball{color:#d7dce2}
+.gcard-orbit{position:absolute;left:50%;top:96px;width:156px;height:44px;margin-left:-78px;border:1.5px solid rgba(240,220,154,.65);border-radius:50%;transform:rotate(-14deg);pointer-events:none;z-index:1}
+.gcard-orbit::after{content:"";position:absolute;right:8px;top:-4px;width:7px;height:7px;border-radius:50%;background:#fff8dc;box-shadow:0 0 9px rgba(245,215,110,.95)}
+.gcard-frame .gcard-stars,.gcard-frame-name,.gcard-ballshadow{position:relative;z-index:2}
+.gcard-frame .gcard-stars{font-size:16px;color:#f5d76e;text-shadow:0 0 8px rgba(245,215,110,.65);margin:2px 0 9px}
+.gcard-plate{position:relative;z-index:2;margin:0 -4px;padding:8px 6px;border-top:1px solid rgba(232,210,138,.8);border-bottom:1px solid rgba(232,210,138,.8);
+ background:linear-gradient(90deg,transparent,rgba(20,22,26,.92) 18%,rgba(20,22,26,.92) 82%,transparent)}
+.gcard-frame-name{font-size:14.5px;letter-spacing:.14em;color:#fff8dc}
+/* Penjelasan skill terbaca jelas: panel terang, label blok, chip bonus. */
+.gcard-meta{font-size:14px;line-height:1.55;color:rgba(244,241,230,.92)}
+.gcard-explain{max-width:330px;margin:0 auto 12px;padding:14px 16px 10px;text-align:left;
+ background:rgba(255,248,220,.05);border:1px solid rgba(232,210,138,.4);border-radius:10px}
+.gcard-explain div{margin:0 0 11px;font-size:14.5px;line-height:1.55;color:#f4f1e6}
+.gcard-explain .k{display:block;margin-bottom:2px;font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#f5d76e}
+.gcard-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.gcard-chips span{border:1px solid rgba(245,215,110,.65);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800;color:#ffe9a8;background:rgba(245,215,110,.08)}
+.gcard-meta>div{max-width:330px;font-size:13.5px;color:rgba(244,241,230,.85)}
+.gcard-meta .k{color:#f5d76e}
+@media (max-width:380px){.gcard-stage{width:min(188px,62vw)}.gcard-frame .gcard-ball{width:102px;height:102px}}
 
 .fitrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .fitchip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}
@@ -7341,8 +7387,9 @@ function gachaCardHtml(g){
      angka bonus — bahasa sederhana, tiga baris berlabel di kartu. */
   const STAT_LBL={kecepatan:'kecepatan',teknik:'teknik',mental:'mental',stamina:'stamina'};
   const TEND_LBL={pace:'lari',dribbling:'dribel',passing:'umpan',finishing:'penyelesaian gol',workrate:'kerja keras',aerial:'duel udara',defending:'bertahan',goalkeeping:'kiper'};
-  const bonusTxt=Object.entries(g.fx).map(([k,v])=>(STAT_LBL[k]||k)+' +'+v)
-    .concat(Object.entries(g.tend||{}).map(([k,v])=>(TEND_LBL[k]||k)+' +'+v)).join(' · ');
+  const bonusList=Object.entries(g.fx).map(([k,v])=>(STAT_LBL[k]||k)+' +'+v)
+    .concat(Object.entries(g.tend||{}).map(([k,v])=>(TEND_LBL[k]||k)+' +'+v));
+  const bonusChips='<span class="gcard-chips">'+bonusList.map(b=>'<span>'+esc(b)+'</span>').join('')+'</span>';
   const boost=g.rarity==='secret'?8:g.rarity==='mythic'?6:g.rarity==='legendaris'?5:0;
   const aktifTxt=boost
     ?'bonus di bawah selalu aktif sejak lahir. Tambahan: sekali tiap pertandingan, saat menit 75 ke atas, tim tertinggal, atau derby, skill ini bangkit — tembakan, lari, dribel, dan umpanmu naik +'+boost+' sampai pertandingan selesai. Bukan jaminan menang, strategi tim tetap menentukan.'
@@ -7350,7 +7397,7 @@ function gachaCardHtml(g){
   const explain='<div class="gcard-explain">'
     +'<div><span class="k">Efek di pertandingan:</span> '+esc(g.desc||'kemampuan bawaan yang membuatmu lebih unggul dari pemain seusiamu')+'.</div>'
     +'<div><span class="k">Kapan aktif:</span> '+aktifTxt+'</div>'
-    +'<div><span class="k">Bonus angka (Lv.'+(g.level||1)+'):</span> '+esc(bonusTxt)+'</div></div>';
+    +'<div><span class="k">Bonus angka (Lv.'+(g.level||1)+')</span>'+bonusChips+'</div></div>';
   const note=g.rarity==='mythic'?'MYTHIC — sekali segenerasi. Komentator dan media akan membicarakannya.'
     :g.rarity==='secret'?'??? — tidak ada di daftar rarity mana pun. Media menyebutnya fenomena sekali seabad.':'';
   const corners='<span class="gcorner tl"></span><span class="gcorner tr"></span><span class="gcorner bl"></span><span class="gcorner br"></span>';
@@ -7359,10 +7406,11 @@ function gachaCardHtml(g){
     +(chanceTxt?' · <span class="gcard-chance">Peluang '+chanceTxt+'</span>':'')
     +'<br>Cahaya baru telah datang.</div>'
     +'<div class="gcard-stage"><span class="gcard-backlight"></span>'+dust
-    +'<div class="gcard-frame"><span class="gcard-halo"></span>'+ball
+    +'<div class="gcard-frame"><span class="gcard-scene"><span class="gcard-pitch"></span></span><span class="gcard-halo"></span>'+ball
+    +'<span class="gcard-orbit"></span>'
     +'<div class="gcard-ballshadow"></div>'
     +'<div class="gcard-stars" aria-label="'+(rank+1)+' bintang">'+stars+'</div>'
-    +'<div class="gcard-frame-name">'+esc(g.label)+'</div></div></div>'
+    +'<div class="gcard-plate"><div class="gcard-frame-name">'+esc(g.label)+'</div></div></div></div>'
     +'<div class="gcard-name">'+esc(g.label)+' ('+stars+')</div>'
     +'<div class="gcard-obtained">Skill '+esc(g.label)+' telah diperoleh!</div>'
     +'<div class="gcard-meta">'+explain
