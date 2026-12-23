@@ -413,35 +413,53 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
 @keyframes gfoil{0%{transform:translateX(-55%)}55%,100%{transform:translateX(55%)}}
 @media (prefers-reduced-motion:reduce){.gcard,.gcard-spark,.r-epik::before,.r-legendaris::before,.r-mythic::before,.r-secret::before,.r-legendaris::after,.r-mythic::after,.r-secret::after,.gacharesult.r-mythic,.gacharesult.r-secret{animation:none}}
 
-/* Reveal gaya manhwa (referensi Gun 24 Des): panel gelap, sinar meledak dari
-   kartu pusat berbingkai ornamen, teks besar bertingkat. Digambar CSS/SVG
-   terarah, bukan gambar AI. Kemeriahan bertingkat per rarity. */
-.gacharesult{background:radial-gradient(circle at 50% 42%,#1c2a20,#050807 72%);padding:20px 16px 18px;border-radius:16px}
+/* Reveal gaya manhwa v2 (referensi Gun 24 Des, revisi: 1.8 terlalu jauh):
+   panel hitam lega, sinar emas-hijau HALUS (blur + mask tengah hitam, terang
+   di tepi seperti referensi), kartu perak berbingkai lengkung di pusat,
+   teks putih sedikit bertingkat. Detail bonus = catatan kecil di bawah. */
+.gacharesult{background:#020302;border:1px solid rgba(255,255,255,.10);border-radius:4px;padding:40px 20px 34px;min-height:520px;display:flex;align-items:center;justify-content:center}
 .gacharesult.r-biasa{color:#c7cedb}.gacharesult.r-langka{color:#7dd3fc}
 .gacharesult.r-epik{color:#c4b5fd}.gacharesult.r-legendaris{color:#ffd23f}
-.gcard-top{font-size:13px;font-weight:900;letter-spacing:.16em;color:#fff;text-transform:uppercase;text-shadow:0 2px 10px rgba(0,0,0,.8)}
-.gcard-rarity{font-size:34px;text-shadow:0 0 18px currentColor,0 2px 6px rgba(0,0,0,.85)}
-.gcard-frame{position:relative;width:154px;margin:16px auto 6px;padding:20px 12px 14px;border:2px solid currentColor;border-radius:12px;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.14),rgba(0,0,0,.72) 75%);box-shadow:0 0 0 4px rgba(0,0,0,.55),0 0 0 6px currentColor,0 14px 34px rgba(0,0,0,.65),0 0 26px currentColor}
-.gcard-frame::before{content:"";position:absolute;inset:7px;border:1px solid currentColor;border-radius:8px;opacity:.65;pointer-events:none}
-.gcard-frame .gcard-ball{margin:2px auto 6px}
-.gcard-frame .gcard-stars{margin:2px 0 4px}
-.gcard-frame-name{font-size:13px;font-weight:900;letter-spacing:.14em;color:#fff;text-transform:uppercase;line-height:1.25}
-.gcard-name{font-size:23px;overflow-wrap:anywhere;text-transform:uppercase;letter-spacing:.04em;text-shadow:0 2px 10px rgba(0,0,0,.85)}
-.r-biasa .gcard-name,.r-langka .gcard-name{color:#fff}
-.gcard-obtained{font-size:14px;overflow-wrap:anywhere;font-weight:900;letter-spacing:.1em;color:#fff;text-transform:uppercase;margin-top:4px;text-shadow:0 0 14px currentColor}
-.gcard-rows{color:#e6eef8;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px 12px}
-.r-biasa .gcard-rows,.r-langka .gcard-rows{color:#e6eef8}
-/* Sinar meledak dari kartu pusat: semua rarity, intensitas naik bertingkat. */
-.gacharesult.r-biasa::before,.gacharesult.r-langka::before,.gacharesult.r-epik::before,.gacharesult.r-legendaris::before,.gacharesult.r-mythic::before,.gacharesult.r-secret::before{content:"";position:absolute;z-index:0;left:50%;top:44%;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;background:repeating-conic-gradient(from 0deg,currentColor 0deg 2.5deg,transparent 2.5deg 7deg);-webkit-mask-image:radial-gradient(circle,#000 0%,transparent 68%);mask-image:radial-gradient(circle,#000 0%,transparent 68%);pointer-events:none}
-.gacharesult.r-biasa::before{opacity:.07;animation:none}
-.gacharesult.r-langka::before{opacity:.12;animation:grays 40s linear infinite}
-.gacharesult.r-epik::before{opacity:.2;animation:grays 30s linear infinite}
-.gacharesult.r-legendaris::before{opacity:.3;animation:grays 24s linear infinite}
-.gacharesult.r-mythic::before{opacity:.4;animation:grays 18s linear infinite}
-.gacharesult.r-secret::before{opacity:.55;animation:grays 14s linear infinite}
-.r-secret .gcard-frame{box-shadow:0 0 0 4px #050505,0 0 0 6px #f5d76e,0 0 44px rgba(245,215,110,.95),inset 0 0 30px rgba(245,215,110,.28)}
-.r-mythic .gcard-frame{box-shadow:0 0 0 4px rgba(0,0,0,.6),0 0 0 6px currentColor,0 0 38px rgba(255,77,109,.85)}
+.gcard{font-family:"Roboto Condensed","Arial Narrow","Liberation Sans Narrow",sans-serif;width:100%;max-width:340px;margin:0 auto}
+.gcard-top{font-size:16px;font-weight:700;letter-spacing:.05em;line-height:1.4;color:#f5f5f0;text-transform:uppercase}
+.gcard-top .gcard-rarity{font-size:16px;letter-spacing:.05em;text-shadow:none}
+.gcard-chance{font-size:16px;font-weight:700;opacity:1}
+.gcard-frame{position:relative;width:min(172px,52vw);aspect-ratio:.70;margin:32px auto 36px;padding:30px 12px 16px;border:1.5px solid #c9ced4;border-radius:8px;background:radial-gradient(circle at 50% 32%,rgba(255,255,255,.17),transparent 58%),repeating-conic-gradient(from 0deg at 50% 34%,rgba(255,255,255,.055) 0deg 2deg,transparent 2deg 9deg),linear-gradient(#171a1c,#040505);box-shadow:0 18px 44px rgba(0,0,0,.8),0 0 34px rgba(240,230,180,.22)}
+.gcard-frame::before{content:"";position:absolute;inset:8px;border:1px solid rgba(201,206,212,.75);border-radius:84px 84px 5px 5px;pointer-events:none}
+.gcard-frame::after{content:"";position:absolute;left:50%;top:5px;width:15px;height:15px;margin-left:-8px;border:1.5px solid #c9ced4;border-radius:50%;background:#0a0b0b;box-shadow:inset 0 0 0 3px #0a0b0b,inset 0 0 0 4.5px rgba(201,206,212,.8)}
+.r-secret .gcard-frame{border-color:#e8d28a;box-shadow:0 18px 44px rgba(0,0,0,.85),0 0 52px rgba(245,215,110,.55)}
+.r-secret .gcard-frame::before{border-color:rgba(232,210,138,.8)}
+.gcard-frame .gcard-ball{width:94px;height:94px;margin:8px auto 14px;color:#e8e4d8;filter:drop-shadow(0 0 12px rgba(245,235,200,.45))}
+.r-secret .gcard-frame .gcard-ball{color:#f5d76e}
+.gcard-frame .gcard-stars{font-size:15px;letter-spacing:.22em;margin:0 0 7px;color:#f5f5f0}
+.gcard-frame-name{font-size:13px;font-weight:700;letter-spacing:.18em;color:#f5f5f0;text-transform:uppercase;line-height:1.3}
+.gcard-name{font-size:min(25px,7vw);font-weight:700;line-height:1.25;color:#fff;text-transform:uppercase;letter-spacing:.03em}
+.gcard-obtained{font-size:min(17px,4.8vw);font-weight:700;letter-spacing:.04em;color:#fff;text-transform:uppercase;margin-top:16px;line-height:1.35}
+.gcard-meta{margin-top:30px;padding-top:15px;border-top:1px solid rgba(255,255,255,.13);font-size:12.5px;font-weight:600;line-height:1.65;color:rgba(230,238,248,.72);text-align:center}
+.gcard-meta .k{opacity:.75;font-weight:800}
+.gcard-meta .gcard-bonus{display:block;margin:4px 0 0}
+.gcard-meta .gcard-bonus span{border:0;border-radius:0;padding:0;background:none;font-size:12.5px;font-weight:800;color:rgba(255,233,168,.9)}
+.gcard-meta .gcard-bonus span+span::before{content:" · ";color:rgba(230,238,248,.5)}
+.gcard-meta .gcard-note{font-size:12.5px;font-weight:600;color:rgba(230,238,248,.72);margin-top:4px}
+/* Sinar halus meledak dari kartu: blur + tengah hitam, terang di tepi. */
+.gacharesult.r-biasa::before,.gacharesult.r-langka::before,.gacharesult.r-epik::before,.gacharesult.r-legendaris::before,.gacharesult.r-mythic::before,.gacharesult.r-secret::before{content:"";position:absolute;z-index:0;left:50%;top:46%;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(240,230,175,.95) 0deg 1.1deg,rgba(196,212,152,.5) 1.1deg 1.8deg,transparent 1.8deg 3.6deg);filter:blur(4px);-webkit-mask-image:radial-gradient(circle,transparent 0 18%,#000 42%,#000 78%,transparent 99%);mask-image:radial-gradient(circle,transparent 0 18%,#000 42%,#000 78%,transparent 99%);pointer-events:none}
+.gacharesult.r-biasa::before{opacity:.16;animation:none}
+.gacharesult.r-langka::before{opacity:.28;animation:grays 60s linear infinite}
+.gacharesult.r-epik::before{opacity:.42;animation:grays 48s linear infinite}
+.gacharesult.r-legendaris::before{opacity:.58;animation:grays 40s linear infinite}
+.gacharesult.r-mythic::before{opacity:.72;animation:grays 32s linear infinite}
+.gacharesult.r-secret::before{opacity:.92;animation:grays 26s linear infinite}
+/* Vignette: tepi panel menggelap, pusat tetap hitam lega. */
+.gacharesult.r-biasa::after,.gacharesult.r-langka::after,.gacharesult.r-epik::after,.gacharesult.r-legendaris::after,.gacharesult.r-mythic::after,.gacharesult.r-secret::after{content:"";position:absolute;z-index:1;inset:0;background:radial-gradient(ellipse at 50% 46%,transparent 34%,rgba(0,0,0,.5) 80%,rgba(0,0,0,.92) 100%);animation:none;pointer-events:none}
+.gcard{z-index:2}
+/* Ornamen sudut putih sobek seperti panel referensi. */
+.gcorner{position:absolute;z-index:3;width:34px;height:28px;background:rgba(245,245,240,.88);pointer-events:none;filter:drop-shadow(0 0 7px rgba(255,250,220,.65))}
+.gcorner.tl{top:-4px;left:-4px;clip-path:polygon(0 0,100% 8%,72% 30%,88% 52%,52% 44%,40% 78%,18% 52%,0 72%)}
+.gcorner.tr{top:-4px;right:-4px;transform:scaleX(-1);clip-path:polygon(0 0,100% 8%,72% 30%,88% 52%,52% 44%,40% 78%,18% 52%,0 72%)}
+.gcorner.bl{bottom:-4px;left:-4px;transform:scaleY(-1);clip-path:polygon(0 0,100% 8%,72% 30%,88% 52%,52% 44%,40% 78%,18% 52%,0 72%)}
+.gcorner.br{bottom:-4px;right:-4px;transform:scale(-1,-1);clip-path:polygon(0 0,100% 8%,72% 30%,88% 52%,52% 44%,40% 78%,18% 52%,0 72%)}
 @media (prefers-reduced-motion:reduce){.gacharesult::before{animation:none!important}}
+@media (max-width:380px){.gacharesult{padding:32px 14px 28px;min-height:500px}.gcard-name{font-size:24px}.gcard-obtained{font-size:18px}.gcard-frame{margin:28px auto 32px}}
 
 .fitrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .fitchip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}
@@ -7275,25 +7293,24 @@ function gachaCardHtml(g){
   const note=g.rarity==='legendaris'?'Efek legendaris: bangkit di menit akhir / derby / saat tertinggal.'
     :g.rarity==='mythic'?'MYTHIC — sekali segenerasi. Komentator dan media akan membicarakannya; efek bangkit lebih kuat di momen besar, tapi strategi tetap menentukan.'
     :g.rarity==='secret'?'??? — tidak ada di daftar rarity mana pun. Media menyebutnya fenomena sekali seabad; bangkit paling kuat di momen terbesar, tapi strategi tim tetap menentukan hasil.':'';
-  return sparks+gems+'<div class="gcard">'
-    +'<div class="gcard-top">Kemampuan baru diperoleh!</div>'
-    +'<div class="gcard-rarity">'+g.rarity.toUpperCase()+'</div>'
-    +(chanceTxt?'<div class="gcard-chance">Peluang '+chanceTxt+'</div>':'')
+  const corners='<span class="gcorner tl"></span><span class="gcorner tr"></span><span class="gcorner bl"></span><span class="gcorner br"></span>';
+  return corners+'<div class="gcard">'
+    +'<div class="gcard-top"><span class="gcard-rarity">'+g.rarity.toUpperCase()+' ('+stars+')</span>'
+    +(chanceTxt?' · <span class="gcard-chance">Peluang '+chanceTxt+'</span>':'')
+    +'<br>Cahaya baru telah datang.</div>'
     +'<div class="gcard-frame">'+ball
     +'<div class="gcard-stars" aria-label="'+(rank+1)+' bintang">'+stars+'</div>'
     +'<div class="gcard-frame-name">'+esc(g.label)+'</div></div>'
     +'<div class="gcard-name">'+esc(g.label)+' ('+stars+')</div>'
     +'<div class="gcard-obtained">Skill '+esc(g.label)+' telah diperoleh!</div>'
-    +'<div class="gcard-lv">Lv.'+(g.level||1)+'</div>'
-    +'<div class="gcard-rows">'
-    +(g.desc?'<div>'+esc(g.desc)+'. Latih kecenderungan sejenis untuk naik level — Lv.5 trait biasa menyaingi langka.</div>':'')
-    +row('Fisik bawaan',g.physical?esc(g.physical.label):'')
-    +row('Bakat tersembunyi',g.hidden?(g.hidden.revealed?esc(g.hidden.label):'??? (terbuka di akademi)'):'')
-    +row('Sinergi',g.synergy?'<b>'+esc(g.synergy.label)+'</b> — '+esc(g.synergy.desc):'')
-    +'</div>'
-    +'<div class="gcard-bonus">'+Object.entries(g.fx).map(([k,v])=>'<span>'+esc(k)+' +'+v+'</span>').join('')+'</div>'
+    +'<div class="gcard-meta">Lv.'+(g.level||1)
+    +(g.desc?' · '+esc(g.desc)+'. Latih kecenderungan sejenis untuk naik level.':'')
+    +(g.physical?'<br><span class="k">Fisik bawaan:</span> '+esc(g.physical.label):'')
+    +(g.hidden?'<br><span class="k">Bakat tersembunyi:</span> '+(g.hidden.revealed?esc(g.hidden.label):'??? (terbuka di akademi)'):'')
+    +(g.synergy?'<br><span class="k">Sinergi:</span> <b>'+esc(g.synergy.label)+'</b> — '+esc(g.synergy.desc):'')
+    +'<span class="gcard-bonus">'+Object.entries(g.fx).map(([k,v])=>'<span>'+esc(k)+' +'+v+'</span>').join('')+'</span>'
     +(note?'<div class="gcard-note">'+note+'</div>':'')
-    +'</div>';
+    +'</div></div>';
 }
 function gachaRevealSound(rank){
   /* Chime naik bertingkat sesuai rarity; secret paling heboh. Suara saja,
