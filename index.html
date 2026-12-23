@@ -531,6 +531,18 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
 .gcard-meta>div{max-width:330px;font-size:13.5px;color:rgba(244,241,230,.85)}
 .gcard-meta .k{color:#f5d76e}
 @media (max-width:380px){.gcard-stage{width:min(188px,62vw)}.gcard-frame .gcard-ball{width:102px;height:102px}}
+/* v5 (Gun 24 Des): kartu bersih fokus visual, informasi tidak langsung
+   ditampilkan — tombol Informasi di bawah banget kartu, baru penjelasan
+   skill (efek/kapan aktif/bonus) dibuka. Cahaya luar & warna referensi
+   tidak diubah. */
+.gcard-info-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:30px auto 0;min-height:48px;padding:12px 30px;border:1px solid rgba(232,210,138,.75);border-radius:999px;background:linear-gradient(180deg,rgba(255,248,220,.10),rgba(20,22,26,.92));color:#fff8dc;font:inherit;font-size:15px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.65),0 0 18px rgba(245,215,110,.20)}
+.gcard-info-btn .gcard-info-ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1.5px solid #f5d76e;border-radius:50%;color:#f5d76e;font-size:13px;font-weight:900;letter-spacing:0;text-transform:none}
+.gcard-info-btn:active{transform:scale(.98)}
+.gcard-info-btn:focus-visible{outline:2px solid #f5d76e;outline-offset:3px}
+.gcard-info-panel[hidden]{display:none}
+.gcard-info-panel{margin-top:18px;animation:ginfoin .28s ease-out}
+@keyframes ginfoin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.gcard-info-panel{animation:none}}
 
 .fitrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .fitchip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}
@@ -7413,12 +7425,23 @@ function gachaCardHtml(g){
     +'<div class="gcard-plate"><div class="gcard-frame-name">'+esc(g.label)+'</div></div></div></div>'
     +'<div class="gcard-name">'+esc(g.label)+' ('+stars+')</div>'
     +'<div class="gcard-obtained">Skill '+esc(g.label)+' telah diperoleh!</div>'
-    +'<div class="gcard-meta">'+explain
+    /* Informasi tidak langsung di kartu (Gun 24 Des): kartu bersih fokus
+       visual; tombol Informasi di bawah banget, penjelasan baru dibuka. */
+    +'<button type="button" class="gcard-info-btn" aria-expanded="false" onclick="toggleGachaInfo(this)"><span class="gcard-info-ico" aria-hidden="true">i</span>Informasi</button>'
+    +'<div class="gcard-info-panel" hidden><div class="gcard-meta">'+explain
     +(g.physical?'<div><span class="k">Fisik bawaan:</span> '+esc(g.physical.label)+'</div>':'')
     +(g.hidden?'<div><span class="k">Bakat tersembunyi:</span> '+(g.hidden.revealed?esc(g.hidden.label):'??? (baru terbuka saat masuk akademi)')+'</div>':'')
     +(g.synergy?'<div><span class="k">Sinergi:</span> <b>'+esc(g.synergy.label)+'</b> — '+esc(g.synergy.desc)+'</div>':'')
     +(note?'<div class="gcard-note">'+note+'</div>':'')
-    +'</div></div>';
+    +'</div></div></div>';
+}
+function toggleGachaInfo(btn){
+  const panel=btn.parentElement.querySelector('.gcard-info-panel');
+  if(!panel)return;
+  const open=panel.hidden;
+  panel.hidden=!open;
+  btn.setAttribute('aria-expanded',open?'true':'false');
+  btn.lastChild.textContent=open?'Tutup informasi':'Informasi';
 }
 function gachaRevealSound(rank){
   /* Chime naik bertingkat sesuai rarity; secret paling heboh. Suara saja,
