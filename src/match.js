@@ -723,7 +723,7 @@
     };
     if (extra) for (var k in extra) vars[k] = extra[k];
     var text = line.replace(/\{(\w+)\}/g, function (m, k2) { return vars[k2] != null ? vars[k2] : m; });
-    var entry = { minute: Math.floor(state.minute), tick: state.tickCount, type: key, text: text };
+    var entry = { minute: Math.floor(state.minute), tick: state.tickCount, type: key, text: text, name: vars.name || '', from: vars.from || '' };
     state.commentary.push(entry);
     return entry;
   }
