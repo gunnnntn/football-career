@@ -741,7 +741,7 @@
       if (filtered.length) candidates = filtered;
     }
     var chosen = pick(rng, candidates);
-    state.seen = seen; seen[chosen.id] = turn;
+    state.seen = seen; state.turn = turn + 1; seen[chosen.id] = state.turn;
     state.lastEventId = chosen.id;
     return chosen;
   }
@@ -774,7 +774,7 @@
       if (filtered.length) candidates = filtered;
     }
     var chosen = pick(rng, candidates);
-    state.seen = seen; seen[chosen.id] = state.turn || 0;
+    state.seen = seen; state.turn = (state.turn || 0) + 1; seen[chosen.id] = state.turn;
     state.lastEventId = chosen.id;
     return chosen;
   }

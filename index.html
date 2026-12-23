@@ -6559,7 +6559,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
       if (filtered.length) candidates = filtered;
     }
     var chosen = pick(rng, candidates);
-    state.seen = seen; seen[chosen.id] = turn;
+    state.seen = seen; state.turn = turn + 1; seen[chosen.id] = state.turn;
     state.lastEventId = chosen.id;
     return chosen;
   }
@@ -6592,7 +6592,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=FCDB;
       if (filtered.length) candidates = filtered;
     }
     var chosen = pick(rng, candidates);
-    state.seen = seen; seen[chosen.id] = state.turn || 0;
+    state.seen = seen; state.turn = (state.turn || 0) + 1; seen[chosen.id] = state.turn;
     state.lastEventId = chosen.id;
     return chosen;
   }
@@ -7827,32 +7827,163 @@ function setPosition(code){
    melengkapi event cerita sampai 5/tahun. Gain kecil + diminishing
    return di applyFx supaya stats tidak meledak. ---- */
 const YEAR_MOMENTS=[
- {min:0,max:2,text:()=>`Di ${LOC().play}, kamu mengejar bola plastik yang menggelinding.`,
+ /* Bayi 0-2: 12 momen berbeda (kebutuhan pengisi 11 slot) */
+ {min:0,max:2,text:()=>`Di ${LOC().play}, kamu mengejar bola plastik yang menggelinding pelan.`,
   choices:[['Kejar sampai dapat, tendang lagi',{kecepatan:1,teknik:1,pace:2}],['Duduk, putar-putar bola pakai tangan',{teknik:1,hubungan:1}]]},
+ {min:0,max:2,text:()=>`Mainan berbunyi digoyang ${LOC().neighbor} di depanmu. Matamu mengikuti gerakannya ke kiri-kanan.`,
+  choices:[['Ikuti terus, kepala ikut bergerak',{mental:1,teknik:1}],['Raih mainannya, gigit-gigit penasaran',{stamina:1,hubungan:1}]]},
+ {min:0,max:2,text:()=>`Ayah menggendongmu keliling ${LOC().hood} sore-sore. Angin sepoi-sepoi, kamu mengoceh sepanjang jalan.`,
+  choices:[['Oceh terus, tunjuk-tunjuk yang lewat',{hubungan:2,mental:1}],['Tertidur pulas di gendongan',{stamina:2}]]},
+ {min:0,max:2,text:()=>`Ibu menyuapimu ${LOC().snack} pertama. Rasanya baru, mukamu berubah-ubah.`,
+  choices:[['Makan lahap, minta tambah',{stamina:2}],['Semburkan, pilih susu saja',{hubungan:1,mental:1}]]},
+ {min:0,max:2,text:()=>`Bola kain dilempar pelan ke arahmu di lantai. Kamu mencoba menangkapnya dengan dua tangan.`,
+  choices:[['Tangkap, lalu lempar balik semampunya',{teknik:1,goalkeeping:2}],['Tendang saja, lebih seru',{teknik:1,finishing:2}]]},
+ {min:0,max:2,text:()=>`Suara musik dari rumah ${LOC().neighbor} terdengar. Badanmu bergoyang mengikuti irama sambil pegangan kursi.`,
+  choices:[['Goyang terus sampai capek',{stamina:1,kecepatan:1}],['Tepuk tangan mengikuti ketukan',{mental:1,hubungan:1}]]},
+ {min:0,max:2,text:()=>`Kamu belajar naik-turun undakan kecil di depan rumah, diawasi Ibu dari belakang.`,
+  choices:[['Naik-turun berulang, tidak mau berhenti',{stamina:2,mental:1}],['Sekali coba, lalu minta digendong',{hubungan:2}]]},
+ {min:0,max:2,text:()=>`Di bak mandi, kamu menendang-nendang air sampai cipratannya ke mana-mana.`,
+  choices:[['Tendang air sekuatnya, tertawa keras',{kecepatan:1,stamina:1}],['Main cipratan pelan-pelan saja',{mental:1,hubungan:1}]]},
+ {min:0,max:2,text:()=>`Buku gambar hewan dibuka Ibu. Kamu menunjuk-nunjuk gambar sambil bersuara.`,
+  choices:[['Tunjuk semua gambar, minta diceritakan',{mental:2}],['Balik halaman sendiri cepat-cepat',{teknik:1,mental:1}]]},
+ {min:0,max:2,text:()=>`Kucing ${LOC().neighbor} lewat di depan rumah. Kamu merangkak mengejarnya, kucingnya santai saja.`,
+  choices:[['Kejar terus sampai kucingnya pergi',{kecepatan:2}],['Duduk menonton, takut-takut penasaran',{mental:1,hubungan:1}]]},
+ {min:0,max:2,text:()=>`Ayah meletakkan bola kecil di kakimu saat kamu duduk. Refleks kakimu mendorongnya.`,
+  choices:[['Dorong lagi, lagi, lagi',{finishing:2,teknik:1}],['Pegang bolanya, peluk erat',{hubungan:1,mental:1}]]},
+ {min:0,max:2,text:()=>`Hujan gerimis di ${LOC().hood}. Kamu menatap tetesan air di jendela lama sekali.`,
+  choices:[['Tatap terus, tenang dan fokus',{mental:2}],['Ketuk-ketuk kaca, ajak main',{hubungan:1,stamina:1}]]},
+ /* Balita 3-5: 10 momen (kebutuhan 9 slot) */
  {min:3,max:5,text:()=>`Anak-anak ${LOC().hood} main bola kecil-kecilan di ${LOC().play}. Kamu ikut.`,
   choices:[['Lari paling depan, minta bola terus',{kecepatan:2,finishing:2}],['Jaga belakang, jangan sampai kebobolan',{defending:2,mental:1}],['Oper-operan sama teman sebelah',{passing:2,teknik:1}]]},
+ {min:3,max:5,text:()=>`Guru mengajak main lompat tali dan engklek di halaman. Giliranmu tiba.`,
+  choices:[['Lompat paling tinggi, tidak takut jatuh',{kecepatan:2,stamina:1}],['Pelan-pelan, yang penting tidak kena tali',{mental:2,teknik:1}]]},
+ {min:3,max:5,text:()=>`Di ${LOC().play} ada perosotan dan ayunan. Teman-temanmu antre, kamu memilih yang paling seru.`,
+  choices:[['Perosotan berulang-ulang, lari naik lagi',{stamina:2,kecepatan:1}],['Ayunan tinggi-tinggi sambil tertawa',{mental:1,hubungan:2}]]},
+ {min:3,max:5,text:()=>`Kamu belajar menendang bola ke target: botol plastik disusun Ibu di halaman.`,
+  choices:[['Tendang sampai botolnya roboh semua',{finishing:3}],['Dekati dulu, tendang dari dekat saja',{teknik:2,mental:1}]]},
+ {min:3,max:5,text:()=>`Teman sebayamu menangis karena bolanya diambil anak yang lebih besar. Kamu melihatnya.`,
+  choices:[['Ambilkan bolanya, kembalikan ke dia',{mental:2,hubungan:2}],['Ajak dia main pakai bolamu saja',{hubungan:3}]]},
+ {min:3,max:5,text:()=>`Sepeda kecilmu rodanya kempes. Ayah mengajarimu memompa sambil bercerita.`,
+  choices:[['Pompa sendiri sampai keras',{stamina:2,mental:1}],['Tonton Ayah, pegangi sepedanya',{hubungan:2,teknik:1}]]},
+ {min:3,max:5,text:()=>`Di acara keluarga, orang dewasa main bola santai. Kamu diajak jadi kiper gawang kecil.`,
+  choices:[['Berani tangkap tendangan pelan mereka',{goalkeeping:3,mental:1}],['Minta jadi penendang saja',{finishing:2,teknik:1}]]},
+ {min:3,max:5,text:()=>`Kamu menghafal lagu anak sambil bertepuk tangan. Ibu merekamnya dengan bangga.`,
+  choices:[['Nyanyi keras, hafal semua baitnya',{mental:2,populer:1}],['Malu-malu, suara kecil saja',{hubungan:2}]]},
+ {min:3,max:5,text:()=>`Genangan air sisa hujan di ${LOC().hood} jadi tempat main favorit anak-anak sore ini.`,
+  choices:[['Lari menerjang genangan, basah kuyup',{stamina:2,kecepatan:1}],['Lempar batu kecil, lihat riaknya',{mental:2}]]},
+ {min:3,max:5,text:()=>`Kamu belajar mengikat tali sepatu sendiri. Susah, tapi Ibu sabar menunggu.`,
+  choices:[['Coba terus sampai bisa sendiri',{mental:2,teknik:1}],['Minta diikatkan, mau cepat main',{hubungan:1,kecepatan:1}]]},
+ /* SD awal 6-9: 13 momen (kebutuhan 12 slot) */
  {min:6,max:9,text:()=>`Jam olahraga di sekolah: guru membagi tim. Kamu dapat bola di tengah lapangan.`,
   choices:[['Dribel lewati dua teman',{dribbling:3,teknik:1}],['Oper ke teman yang kosong',{passing:3,mental:1}],['Tembak dari jauh, siapa tahu masuk',{finishing:3}]]},
- {min:6,max:12,text:()=>`Latihan sore di ${LOC().play}. Teman-temanmu memilih permainan hari ini.`,
+ {min:6,max:9,text:()=>`Latihan sore di ${LOC().play}. Teman-temanmu memilih permainan hari ini.`,
   choices:[['Latihan tembakan ke gawang kecil',{finishing:3,teknik:1}],['Latihan rebut bola satu lawan satu',{defending:3,stamina:1}],['Latihan operan segitiga',{passing:3,teknik:1}]]},
- {min:10,max:14,text:()=>`Pertandingan ${LOC().schoolTeam}: pelatih bertanya siapa berani ambil peran baru hari ini.`,
+ {min:6,max:9,text:()=>`Lomba lari antar-kelas di sekolah. Garis start penuh anak-anak yang tidak sabar.`,
+  choices:[['Start meledak, lari sekuat tenaga',{pace:3,kecepatan:1}],['Simpan tenaga, salip di akhir',{mental:2,stamina:2}]]},
+ {min:6,max:9,text:()=>`Temanmu membawa bola baru ke ${LOC().play}. Semua anak ingin mencobanya bergantian.`,
+  choices:[['Antre sabar, jaga bola barunya baik-baik',{hubungan:2,mental:1}],['Minta giliran pertama, pamer trik',{dribbling:3,populer:1}]]},
+ {min:6,max:9,text:()=>`Guru memberi tugas kelompok: membuat poster tentang olahraga favorit.`,
+  choices:[['Gambar lapangan dan pemain besar-besar',{mental:2,populer:1}],['Tulis cerita pertandingan impianmu',{mental:3}]]},
+ {min:6,max:9,text:()=>`Hujan deras membatalkan latihan sore. Di rumah, kamu gelisah tidak bisa main bola.`,
+  choices:[['Latihan juggling di ruang tengah hati-hati',{teknik:3}],['Nonton pertandingan lama sama Ayah',{mental:2,hubungan:2}]]},
+ {min:6,max:9,text:()=>`Anak kelas sebelah menantang adu penalti sepulang sekolah di ${LOC().play}.`,
+  choices:[['Ambil tendangan penentu, berani',{finishing:3,mental:1}],['Jadi kiper, tebak arah tendangan',{goalkeeping:3,mental:1}]]},
+ {min:6,max:9,text:()=>`Kamu menemukan lapangan kosong lebih jauh dari rumah, rumputnya lebih bagus.`,
+  choices:[['Ajak teman-teman pindah main ke sana',{hubungan:2,populer:2}],['Latihan sendiri diam-diam di sana',{teknik:3,mental:1}]]},
+ {min:6,max:9,text:()=>`Uang jajanmu cukup untuk satu ${LOC().snack} atau ditabung untuk kaus kaki bola baru.`,
+  choices:[['Tabung, kaus kaki lama sudah bolong',{mental:2}],['Beli sekarang, besok nabung lagi',{hubungan:1,stamina:1}]]},
+ {min:6,max:9,text:()=>`Di ${LOC().schoolTeam}, pelatih mengajarkan operan satu sentuhan. Awalnya bola sering lepas.`,
+  choices:[['Ulangi terus sampai lancar',{passing:3,teknik:1}],['Minta operan pelan dulu dari teman',{passing:2,hubungan:1}]]},
+ {min:6,max:9,text:()=>`Kakak kelas yang jago bola mau mengajarimu trik baru kalau kamu mau jadi ball boy latihannya.`,
+  choices:[['Mau, sekalian belajar dari dekat',{teknik:3,mental:1}],['Tidak, latihan sendiri saja',{dribbling:2,stamina:1}]]},
+ {min:6,max:9,text:()=>`Pertandingan persahabatan antar-sekolah: kamu masuk sebagai pemain pengganti di babak kedua.`,
+  choices:[['Langsung lari menekan lawan',{workrate:3,stamina:1}],['Main tenang, jangan bikin kesalahan',{passing:2,mental:2}]]},
+ {min:6,max:9,text:()=>`Sepatu bolamu basah kehujanan kemarin. Hari ini latihan lagi, sepatu masih lembap.`,
+  choices:[['Pakai saja, main tetap semangat',{mental:2,stamina:1}],['Pinjam sepatu teman yang kekecilan',{teknik:1,hubungan:2}]]},
+ /* SD akhir-SMP awal 10-12: 10 momen (kebutuhan 9 slot) */
+ {min:10,max:12,text:()=>`Pertandingan ${LOC().schoolTeam}: pelatih bertanya siapa berani ambil peran baru hari ini.`,
   choices:[['Saya di depan, kejar gol',{finishing:3,kecepatan:1}],['Saya di sayap, adu lari',{pace:3,dribbling:2}],['Saya jaga pertahanan',{defending:3,mental:1}],['Saya atur tempo di tengah',{passing:3,mental:1}]]},
- {min:13,max:17,text:()=>`Sesi latihan ${LOC().youth}: pelatih memberi menu tambahan 20 menit, pilih fokusmu.`,
+ {min:10,max:12,text:()=>`Latihan fisik pertama yang serius: lari keliling lapangan lima putaran.`,
+  choices:[['Selesaikan di barisan depan',{stamina:3,workrate:2}],['Atur napas, finis tanpa berhenti',{stamina:2,mental:2}]]},
+ {min:10,max:12,text:()=>`Video trik pemain bintang menyebar di grup kelas. Semua anak mencobanya di ${LOC().play}.`,
+  choices:[['Latih trik itu sampai bisa',{dribbling:3,teknik:1}],['Fokus dasar-dasar saja, trik belakangan',{passing:2,mental:2}]]},
+ {min:10,max:12,text:()=>`Timmu kalah telak di turnamen antar-sekolah. Di perjalanan pulang semua diam.`,
+  choices:[['Ajak teman evaluasi, latihan lagi besok',{mental:3,hubungan:1}],['Diam saja, simpan sebagai dendam positif',{mental:2,workrate:2}]]},
+ {min:10,max:12,text:()=>`Pelatih ${LOC().youth} mengajarkan cara menyundul bola yang benar, dahi bukan ubun-ubun.`,
+  choices:[['Berani duel udara tiap umpan silang',{aerial:3,stamina:1}],['Latihan timing lompatan dulu',{aerial:2,mental:1}]]},
+ {min:10,max:12,text:()=>`Kamu diminta jadi kapten tim kelas untuk turnamen sekolah. Ban kaptennya kebesaran.`,
+  choices:[['Atur teman-teman, teriak memberi arahan',{mental:3,populer:2}],['Pimpin lewat contoh, main paling keras',{workrate:3,hubungan:1}]]},
+ {min:10,max:12,text:()=>`Jadwal latihan bentrok dengan les tambahan. Orang tua menunggu keputusanmu.`,
+  choices:[['Bagi waktu: les dua kali, latihan tetap jalan',{mental:3,hubungan:2}],['Kurangi les, fokus bola semester ini',{teknik:3,hubungan:-1}]]},
+ {min:10,max:12,text:()=>`Lawanmu di turnamen badannya jauh lebih besar, tapi larinya lambat.`,
+  choices:[['Ajak adu lari di ruang kosong',{pace:3,dribbling:1}],['Oper cepat, jangan duel badan',{passing:3,mental:1}]]},
+ {min:10,max:12,text:()=>`Kamu mulai mencatat hasil latihanmu di buku kecil: juggling terbanyak, sprint tercepat.`,
+  choices:[['Catat rapi, target naik tiap bulan',{mental:3,teknik:1}],['Catat yang bagus-bagus saja buat pamer',{populer:2,mental:1}]]},
+ {min:10,max:12,text:()=>`Sepatu bola incaranmu diskon besar, tapi uang tabunganmu belum cukup.`,
+  choices:[['Minta Ayah talangi, cicil dari uang jajan',{hubungan:2,mental:1}],['Tunggu, pakai sepatu lama dulu',{mental:2,stamina:1}]]},
+ /* SMP-SMA awal 13-15: 8 momen (kebutuhan 7 slot) */
+ {min:13,max:15,text:()=>`Sesi latihan ${LOC().youth}: pelatih memberi menu tambahan 20 menit, pilih fokusmu.`,
   choices:[['Finishing: tembakan satu sentuhan',{finishing:4,teknik:1}],['Dribel + kecepatan sayap',{dribbling:3,pace:3}],['Bertahan: duel + posisi badan',{defending:4,stamina:1}],['Visi: operan menembus lini',{passing:4,mental:1}]]},
- {min:15,max:20,text:()=>`Analisis video latihan: staf pelatih menunjukkan area permainanmu yang paling menonjol. Kamu minta program khusus.`,
+ {min:13,max:15,text:()=>`Latihan gym pertama dengan beban ringan, diawasi pelatih fisik. Badanmu pegal dua hari.`,
+  choices:[['Ikuti programnya disiplin, tidak berlebihan',{stamina:3,mental:1}],['Tambah beban sendiri biar cepat besar',{stamina:2,mental:-1}]]},
+ {min:13,max:15,text:()=>`Analisis pertandingan timmu diputar di kelas. Kesalahanmu terlihat jelas di layar.`,
+  choices:[['Catat, perbaiki di latihan berikutnya',{mental:3,passing:1}],['Malu, tapi jadikan bahan bakar',{mental:2,workrate:2}]]},
+ {min:13,max:15,text:()=>`Teman setimmu cedera dan posisinya kosong sebulan. Pelatih melirikmu.`,
+  choices:[['Siap isi posisi apa pun, pelatih',{defending:2,passing:2,mental:1}],['Fokus posisiku saja, jangan digeser',{teknik:3}]]},
+ {min:13,max:15,text:()=>`Media sosial mulai ramai: teman-teman mengunggah cuplikan main mereka. Kamu ikut?`,
+  choices:[['Unggah cuplikan terbaikmu, secukupnya',{populer:3,mental:1}],['Tidak usah, biar permainan yang bicara',{mental:3}]]},
+ {min:13,max:15,text:()=>`Ujian semester dan turnamen daerah datang bersamaan. Jadwalmu penuh sesak.`,
+  choices:[['Susun jadwal ketat, tidur cukup',{mental:3,stamina:1}],['Korbankan tidur demi dua-duanya',{teknik:2,stamina:-2}]]},
+ {min:13,max:15,text:()=>`Pelatih mengajarkan pressing: kapan menekan, kapan menunggu. Awalnya membingungkan.`,
+  choices:[['Pelajari pemicunya, tekan bersama tim',{workrate:3,mental:1}],['Tekan terus sendirian, capek sendiri',{workrate:2,stamina:1}]]},
+ {min:13,max:15,text:()=>`Kamu kalah adu sprint dari rivalmu di latihan. Dia tertawa, kamu panas.`,
+  choices:[['Latihan sprint ekstra diam-diam',{pace:4,mental:1}],['Balas lewat permainan, bukan adu lari',{dribbling:3,mental:1}]]},
+ /* Akademi 16-20: 11 momen (kebutuhan 10 slot) */
+ {min:16,max:20,text:()=>`Analisis video latihan: staf pelatih menunjukkan area permainanmu yang paling menonjol. Kamu minta program khusus.`,
   choices:[['Program penyerang: gerak tanpa bola + finishing',{finishing:4,kecepatan:1}],['Program gelandang: scanning + operan progresif',{passing:4,teknik:1}],['Program bek: duel udara + tekel',{defending:4,aerial:2}],['Program fisik: sprint berulang',{pace:3,stamina:2}]]},
- {min:3,max:20,text:()=>`Hari libur di ${LOC().hood}. Badanmu minta gerak, tapi ada juga ajakan santai dari keluarga.`,
-  choices:[['Main bola sampai sore',{stamina:2,workrate:2}],['Istirahat, makan enak di rumah',{hubungan:2,stamina:1}],['Latihan sendiri diam-diam',{teknik:2,mental:1}]]}];
+ {min:16,max:20,text:()=>`Tes kebugaran berkala akademi: beep test sampai level terakhir yang kamu sanggup.`,
+  choices:[['Paksa satu level lagi dari biasanya',{stamina:3,mental:2}],['Jaga ritme, hasil stabil saja',{stamina:2,mental:1}]]},
+ {min:16,max:20,text:()=>`Nutrisionis akademi menyusun menu makanmu. Makanan favoritmu harus dikurangi.`,
+  choices:[['Ikuti menunya, badan terasa lebih ringan',{stamina:3,mental:1}],['Sesekali curang, yang penting latihan keras',{hubungan:1,stamina:1}]]},
+ {min:16,max:20,text:()=>`Kamu diminta membantu melatih anak-anak ${LOC().youth} di hari libur akademi.`,
+  choices:[['Mau, sekalian belajar membaca permainan',{mental:3,hubungan:2}],['Istirahat total, badan butuh pulih',{stamina:2}]]},
+ {min:16,max:20,text:()=>`Latihan taktik papan: pelatih menggambar pola build-up baru. Kamu mencatatnya.`,
+  choices:[['Tanya sampai paham peranmu di pola itu',{mental:3,passing:1}],['Dengarkan saja, praktiknya di lapangan',{teknik:2,mental:1}]]},
+ {min:16,max:20,text:()=>`Pertandingan uji coba lawan tim senior: tempo jauh lebih cepat dari biasanya.`,
+  choices:[['Berani minta bola, main satu-dua sentuhan',{passing:3,mental:2}],['Main aman, oper balik ke belakang',{passing:2,mental:1}]]},
+ {min:16,max:20,text:()=>`Fisioterapis mengajarkan rutinitas pencegahan cedera: karet resistansi dan keseimbangan.`,
+  choices:[['Lakukan tiap hari tanpa disuruh',{stamina:2,mental:2}],['Kalau ingat saja, yang penting latihan bola',{teknik:2}]]},
+ {min:16,max:20,text:()=>`Kamu belajar bahasa asing dasar untuk masa depan karier, dua kali seminggu setelah latihan.`,
+  choices:[['Serius belajar, siapa tahu main di luar negeri',{mental:3}],['Seadanya saja, fokus bola dulu',{teknik:2,mental:1}]]},
+ {min:16,max:20,text:()=>`Evaluasi tengah musim: pelatih memberi rapor perkembangan dan target baru.`,
+  choices:[['Targetkan kelemahan terbesarmu semester ini',{mental:2,workrate:2}],['Pertahankan kekuatanmu, itu identitasmu',{teknik:3}]]},
+ {min:16,max:20,text:()=>`Hari libur akademi. Badanmu minta gerak, tapi ada juga ajakan santai dari keluarga.`,
+  choices:[['Main bola santai sampai sore',{stamina:2,workrate:2}],['Istirahat, makan enak di rumah',{hubungan:2,stamina:1}],['Latihan sendiri diam-diam',{teknik:2,mental:1}]]},
+ {min:16,max:20,text:()=>`Kamu menonton pertandingan tim utama dari tribun, mempelajari pemain di posisimu.`,
+  choices:[['Catat gerak tanpa bolanya sepanjang laga',{mental:3}],['Nikmati saja sebagai penonton',{hubungan:2,populer:1}]]}];
 (function expandYearMoments(){
+  /* Anti-pengulangan (Gun 24 Des): momen pengisi tidak boleh sama
+     terus-menerus dari bayi sampai dewasa. Tiap template hanya dipakai
+     sekali selama masa kecil (pool per kelompok umur lebih besar dari
+     kebutuhan slotnya); kalau pool habis, yang paling lama tidak
+     dipakai yang diulang — tidak pernah berturut-turut dan tidak
+     pernah dua kali dalam tahun yang sama. */
   const counts={};
   STAGES.forEach(st=>st.events.forEach(ev=>counts[ev.age]=(counts[ev.age]||0)+1));
+  const usedAt=new Map(); let lastMoment=-1, slot=0;
   for(let age=0;age<=20;age++){
     let need=5-(counts[age]||0);if(need<=0)continue;
     const stage=STAGES.find(st=>st.events.some(ev=>ev.age===age))||STAGES[STAGES.length-1];
-    const pool=YEAR_MOMENTS.filter(m=>age>=m.min&&age<=m.max);
-    for(let i=0;i<need;i++){
-      const m=pool[(age*2+i)%pool.length];
-      stage.events.push(E(age,m.text,m.choices.map(c=>[c[0],Object.assign({},c[1])])));
+    const pool=YEAR_MOMENTS.map((m,i)=>({m,i})).filter(x=>age>=x.m.min&&age<=x.m.max);
+    const usedThisYear=new Set();
+    for(let k=0;k<need;k++){
+      let cand=pool.filter(x=>!usedAt.has(x.i)&&x.i!==lastMoment&&!usedThisYear.has(x.i));
+      if(!cand.length)cand=pool.filter(x=>x.i!==lastMoment&&!usedThisYear.has(x.i))
+        .sort((a,b)=>(usedAt.get(a.i)||0)-(usedAt.get(b.i)||0));
+      if(!cand.length)cand=pool;
+      const chosen=cand[(age*7+slot*3)%cand.length];
+      usedAt.set(chosen.i,++slot);lastMoment=chosen.i;usedThisYear.add(chosen.i);
+      stage.events.push(E(age,chosen.m.text,chosen.m.choices.map(c=>[c[0],Object.assign({},c[1])])));
     }
     stage.events.sort((a,b)=>a.age-b.age);
   }
