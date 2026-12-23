@@ -460,6 +460,31 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
 .gcorner.br{bottom:-4px;right:-4px;transform:scale(-1,-1);clip-path:polygon(0 0,100% 8%,72% 30%,88% 52%,52% 44%,40% 78%,18% 52%,0 72%)}
 @media (prefers-reduced-motion:reduce){.gacharesult::before{animation:none!important}}
 @media (max-width:380px){.gacharesult{padding:32px 14px 28px;min-height:500px}.gcard-name{font-size:24px}.gcard-obtained{font-size:18px}.gcard-frame{margin:28px auto 32px}}
+/* Kedalaman reveal v3 (Gun 24 Des: "kurang dalam, gambar bolanya ditambahkan
+   apa gitu"): lapisan cahaya berjenjang di belakang kartu, halo di belakang
+   bola, bola berpanel dengan shading bola sungguhan + bayangan lantai,
+   partikel halus naik pelan. Tetap lega, fokus satu, tanpa ornamen acak. */
+.gcard-stage{position:relative;margin:32px auto 36px;width:min(172px,52vw)}
+.gcard-stage .gcard-frame{margin:0;width:100%}
+.gcard-backlight{position:absolute;left:50%;top:44%;width:330px;height:330px;margin:-165px 0 0 -165px;border-radius:50%;background:radial-gradient(circle,rgba(245,235,200,.30) 0%,rgba(240,230,175,.13) 42%,transparent 70%);filter:blur(6px);pointer-events:none}
+.r-biasa .gcard-backlight{opacity:.45}.r-langka .gcard-backlight{opacity:.6}
+.r-epik .gcard-backlight{opacity:.75}.r-legendaris .gcard-backlight{opacity:.9}
+.r-mythic .gcard-backlight{opacity:1;background:radial-gradient(circle,rgba(255,214,224,.34) 0%,rgba(255,120,150,.14) 42%,transparent 70%)}
+.r-secret .gcard-backlight{opacity:1;background:radial-gradient(circle,rgba(245,215,110,.42) 0%,rgba(245,215,110,.18) 42%,transparent 70%)}
+.gcard-frame{background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.20),transparent 55%),radial-gradient(ellipse at 50% 108%,rgba(0,0,0,.85),transparent 62%),repeating-conic-gradient(from 0deg at 50% 34%,rgba(255,255,255,.055) 0deg 2deg,transparent 2deg 9deg),linear-gradient(#1b1f22,#040505);box-shadow:0 26px 54px rgba(0,0,0,.88),0 0 44px rgba(240,230,180,.26),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -18px 30px rgba(0,0,0,.65)}
+.gcard-halo{position:absolute;left:50%;top:31%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(circle,rgba(255,248,220,.38) 0%,rgba(245,235,200,.14) 48%,transparent 72%);filter:blur(3px);pointer-events:none}
+.r-secret .gcard-halo{background:radial-gradient(circle,rgba(245,215,110,.52) 0%,rgba(245,215,110,.20) 48%,transparent 72%)}
+.gcard-frame .gcard-ball{position:relative;z-index:1;filter:drop-shadow(0 10px 14px rgba(0,0,0,.75)) drop-shadow(0 0 16px rgba(245,235,200,.5))}
+.gcard-ballshadow{width:74px;height:13px;margin:-8px auto 10px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.82) 0%,rgba(0,0,0,.45) 55%,transparent 78%);filter:blur(2px)}
+.gcard-dust{position:absolute;border-radius:50%;background:rgba(255,248,220,.85);box-shadow:0 0 6px rgba(255,240,200,.9);pointer-events:none;animation:gdust 5s ease-in-out infinite alternate}
+@keyframes gdust{from{transform:translateY(4px);opacity:.25}to{transform:translateY(-9px);opacity:.95}}
+@media (prefers-reduced-motion:reduce){.gcard-dust{animation:none}}
+@media (max-width:380px){.gcard-stage{margin:28px auto 32px}}
+/* Penjelasan skill: rata kiri agar mudah dibaca, label emas, tetap ringkas. */
+.gcard-explain{text-align:left;margin:0 auto 10px;max-width:320px}
+.gcard-explain div{margin:0 0 7px}
+.gcard-explain .k{color:rgba(255,233,168,.95);opacity:1}
+.gcard-meta>div{text-align:left;max-width:320px;margin:0 auto 5px}
 
 .fitrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .fitchip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}
@@ -7210,25 +7235,25 @@ let rolled=null,rerollsLeft=3,gachaLeft=3,gachaPity=0;
 /* Gacha kemampuan awal (Gun 24 Des): bonus stats + trait terasa di DOT,
    TIDAK mengunci posisi/karier. Legendaris ±2,5%. Reroll maks 3x. */
 const GACHA_ABILITIES=[
- {id:'kecepatan-alami',desc:'sprint DOT lebih kencang, menang adu lari',label:'Kecepatan alami',fx:{kecepatan:5},tend:{pace:6}},
- {id:'kaki-kiri-ajaib',desc:'dribel + umpan kaki kiri lebih lengket',label:'Kaki kiri ajaib',fx:{teknik:4},tend:{dribbling:6,passing:3}},
- {id:'visi-lapangan',desc:'umpan terobosan lebih sering terbuka',label:'Visi lapangan',fx:{mental:4,teknik:2},tend:{passing:7}},
- {id:'insting-finishing',desc:'shooting DOT naik, posisi di kotak lebih tajam',label:'Insting finishing',fx:{teknik:3},tend:{finishing:8}},
- {id:'stamina-kuda',desc:'endurance tinggi, stats tidak drop akhir match',label:'Stamina kuda',fx:{stamina:6},tend:{workrate:6}},
- {id:'duel-udara',desc:'physical + sundulan duel udara menang',label:'Duel udara',fx:{stamina:3},tend:{aerial:8,defending:3}},
- {id:'mental-baja',desc:'composure tinggi, keputusan tetap dingin',label:'Mental baja',fx:{mental:6},tend:{workrate:3}},
- {id:'sentuhan-pertama',desc:'kontrol pertama lengket, dribel aman',label:'Sentuhan pertama lembut',fx:{teknik:5},tend:{dribbling:4,passing:3}},
- {id:'tekel-bersih',desc:'defending DOT naik, rebut bola bersih',label:'Tekel bersih',fx:{mental:3},tend:{defending:8}},
- {id:'refleks-kiper',desc:'refleks kiper, penyelamatan lebih sering',label:'Refleks kilat',fx:{kecepatan:3},tend:{goalkeeping:9}}];
+ {id:'kecepatan-alami',desc:'kamu lari lebih kencang dari lawan, lebih sering menang adu sprint dan lolos di belakang bek',label:'Kecepatan alami',fx:{kecepatan:5},tend:{pace:6}},
+ {id:'kaki-kiri-ajaib',desc:'bola lengket di kaki kirimu: dribel lebih aman dan umpan kaki kiri lebih akurat',label:'Kaki kiri ajaib',fx:{teknik:4},tend:{dribbling:6,passing:3}},
+ {id:'visi-lapangan',desc:'kamu melihat celah umpan lebih cepat, umpan terobosan ke teman lebih sering berhasil',label:'Visi lapangan',fx:{mental:4,teknik:2},tend:{passing:7}},
+ {id:'insting-finishing',desc:'kamu lebih tajam di kotak penalti: posisi menyambut bola lebih tepat, tembakan lebih berbahaya',label:'Insting finishing',fx:{teknik:3},tend:{finishing:8}},
+ {id:'stamina-kuda',desc:'napasmu panjang: di akhir pertandingan kamu tetap segar saat lawan sudah lelah',label:'Stamina kuda',fx:{stamina:6},tend:{workrate:6}},
+ {id:'duel-udara',desc:'kamu menang duel bola atas: sundulan dan perebutan bola silang lebih sering jadi milikmu',label:'Duel udara',fx:{stamina:3},tend:{aerial:8,defending:3}},
+ {id:'mental-baja',desc:'kepalamu dingin di momen tegang: keputusanmu tetap tepat saat ditekan lawan',label:'Mental baja',fx:{mental:6},tend:{workrate:3}},
+ {id:'sentuhan-pertama',desc:'sentuhan pertamamu lengket: bola tidak mental jauh, sulit direbut lawan',label:'Sentuhan pertama lembut',fx:{teknik:5},tend:{dribbling:4,passing:3}},
+ {id:'tekel-bersih',desc:'tekelmu bersih: merebut bola dari lawan tanpa melanggar, serangan lawan berhenti',label:'Tekel bersih',fx:{mental:3},tend:{defending:8}},
+ {id:'refleks-kiper',desc:'refleksmu kilat: tembakan lawan lebih sering kamu tepis, terutama jarak dekat',label:'Refleks kilat',fx:{kecepatan:3},tend:{goalkeeping:9}}];
 const GACHA_RARITY=[['biasa',61.15,1],['langka',25,1.6],['epik',10.5,2.1],['legendaris',2.5,2.7],['mythic',0.75,3.0],['secret',0.1,3.6]]; /* secret: tier tersembunyi, tidak ditampilkan di daftar rarity UI */
 const GACHA_SECRET=[
- {id:'denyut-terakhir',label:'Denyut Terakhir',fx:{mental:5,teknik:4},tend:{finishing:11,workrate:7}},
- {id:'bayangan-sembilan',label:'Bayangan Sembilan',fx:{kecepatan:5,teknik:4},tend:{pace:10,dribbling:9,finishing:6}},
- {id:'waktu-melambat',label:'Waktu Melambat',fx:{mental:6,teknik:4},tend:{passing:11,dribbling:8}}];
+ {id:'denyut-terakhir',desc:'di momen paling menentukan kamu justru paling tajam: tembakan dan larimu naik saat tim butuh gol',label:'Denyut Terakhir',fx:{mental:5,teknik:4},tend:{finishing:11,workrate:7}},
+ {id:'bayangan-sembilan',desc:'gerakanmu sulit dibaca bek: lari dan dribelmu seperti bayangan, sering lolos tanpa tersentuh',label:'Bayangan Sembilan',fx:{kecepatan:5,teknik:4},tend:{pace:10,dribbling:9,finishing:6}},
+ {id:'waktu-melambat',desc:'kamu membaca permainan seolah waktu melambat: umpan dan dribelmu selalu selangkah lebih dulu',label:'Waktu Melambat',fx:{mental:6,teknik:4},tend:{passing:11,dribbling:8}}];
 const GACHA_MYTHIC=[
- {id:'sentuhan-dewa',label:'Sentuhan Dewa',fx:{teknik:6,mental:4},tend:{dribbling:10,passing:8,finishing:6}},
- {id:'insting-predator-abadi',label:'Insting Predator Abadi',fx:{kecepatan:5,teknik:4},tend:{finishing:12,pace:8}},
- {id:'mata-seribu',label:'Mata Seribu Lapangan',fx:{mental:7,teknik:4},tend:{passing:12,defending:6}}];
+ {id:'sentuhan-dewa',desc:'sentuhan bolamu kelas dewa: dribel, umpan, dan tembakanmu semua naik kelas',label:'Sentuhan Dewa',fx:{teknik:6,mental:4},tend:{dribbling:10,passing:8,finishing:6}},
+ {id:'insting-predator-abadi',desc:'insting golmu seperti predator: selalu berada di tempat bola muntah dan jarang buang peluang',label:'Insting Predator Abadi',fx:{kecepatan:5,teknik:4},tend:{finishing:12,pace:8}},
+ {id:'mata-seribu',desc:'kamu melihat seluruh lapangan: umpanmu membuka serangan dan kamu cepat menutup ruang lawan',label:'Mata Seribu Lapangan',fx:{mental:7,teknik:4},tend:{passing:12,defending:6}}];
 /* Gacha berlapis (Gun 24 Des): kemampuan utama + rarity, bakat tersembunyi
    (terbuka di akademi), fisik bawaan, latar keluarga. Sinergi antar trait
    memberi bonus mekanik; legendaris punya efek kondisional di DOT
@@ -7283,32 +7308,67 @@ function gachaCardHtml(g){
   const chance=(GACHA_RARITY.find(r=>r[0]===g.rarity)||[])[1];
   const chanceTxt=chance==null?'':String(chance).replace('.',',')+'%';
   const stars='★'.repeat(rank+1);
-  const sparkCount=[0,0,4,8,14,22][rank]||0;
-  let sparks='';
-  for(let i=0;i<sparkCount;i++){const x=(i*37+13)%94+3,y=(i*53+9)%88+5,sz=3+(i%3)*2;
-    sparks+='<span class="gcard-spark" style="left:'+x+'%;top:'+y+'%;width:'+sz+'px;height:'+sz+'px;animation-delay:'+((i%7)*0.35)+'s"></span>';}
-  const gems=rank>=4?'<span class="gcard-gem tl"></span><span class="gcard-gem tr"></span><span class="gcard-gem bl"></span><span class="gcard-gem br"></span>':'';
-  const ball='<svg class="gcard-ball" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="rgba(0,0,0,.45)" stroke="currentColor" stroke-width="4"/><polygon points="50,34 65,45 59,62 41,62 35,45" fill="currentColor"/><path d="M50 34 V10 M65 45 L87 36 M59 62 L72 82 M41 62 L28 82 M35 45 L13 36" stroke="currentColor" stroke-width="3.5" fill="none"/></svg>';
+  /* Partikel debu cahaya halus di sekitar kartu; makin tinggi rarity makin
+     banyak, tetap tipis agar panel lega (bukan taburan ornamen). */
+  const dustCount=[3,5,8,11,15,20][rank]||0;
+  let dust='';
+  for(let i=0;i<dustCount;i++){const x=(i*41+7)%96-14,y=(i*57+11)%92-4,sz=2+(i%3);
+    dust+='<span class="gcard-dust" style="left:'+x+'%;top:'+y+'%;width:'+sz+'px;height:'+sz+'px;animation-delay:'+((i%9)*0.45)+'s"></span>';}
+  /* Bola berpanel dengan shading bola: gradasi radial terang kiri-atas,
+     panel segi lima tengah + panel tepi terpotong lengkung bola, jahitan
+     melengkung, kilau specular, rim light bawah. Bukan ikon datar. */
+  const ball='<svg class="gcard-ball" viewBox="0 0 100 100" aria-hidden="true">'
+    +'<defs><radialGradient id="gballg" cx="36%" cy="30%" r="78%">'
+    +'<stop offset="0%" stop-color="#ffffff" stop-opacity=".95"/>'
+    +'<stop offset="34%" stop-color="#d9d4c4" stop-opacity=".88"/>'
+    +'<stop offset="68%" stop-color="#6f6a5c" stop-opacity=".92"/>'
+    +'<stop offset="100%" stop-color="#171713" stop-opacity="1"/></radialGradient>'
+    +'<clipPath id="gballc"><circle cx="50" cy="50" r="44"/></clipPath></defs>'
+    +'<circle cx="50" cy="50" r="44" fill="url(#gballg)"/>'
+    +'<g clip-path="url(#gballc)">'
+    +'<polygon points="50,33 66,45 60,63 40,63 34,45" fill="currentColor" fill-opacity=".92"/>'
+    +'<polygon points="50,-4 66,7 60,22 40,22 34,7" fill="currentColor" fill-opacity=".8"/>'
+    +'<polygon points="98,26 104,46 92,56 78,47 81,30" fill="currentColor" fill-opacity=".8"/>'
+    +'<polygon points="2,26 19,30 22,47 8,56 -4,46" fill="currentColor" fill-opacity=".8"/>'
+    +'<polygon points="82,88 66,98 52,88 58,72 76,72" fill="currentColor" fill-opacity=".8"/>'
+    +'<polygon points="18,88 24,72 42,72 48,88 34,98" fill="currentColor" fill-opacity=".8"/>'
+    +'<path d="M50 33 C50 27 50 24 50 22 M66 45 C72 43 76 45 81 47 M60 63 C64 67 70 70 76 72 M40 63 C36 67 30 70 24 72 M34 45 C28 43 24 45 19 47" stroke="rgba(20,20,18,.75)" stroke-width="2.4" fill="none"/>'
+    +'<ellipse cx="35" cy="27" rx="17" ry="10" fill="#ffffff" opacity=".55" transform="rotate(-24 35 27)"/>'
+    +'<path d="M16 78 A44 44 0 0 0 84 78" stroke="rgba(255,248,220,.75)" stroke-width="3" fill="none"/>'
+    +'</g><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>';
   const row=(k,v)=>v?'<div><span class="k">'+k+':</span> '+v+'</div>':'';
-  const note=g.rarity==='legendaris'?'Efek legendaris: bangkit di menit akhir / derby / saat tertinggal.'
-    :g.rarity==='mythic'?'MYTHIC — sekali segenerasi. Komentator dan media akan membicarakannya; efek bangkit lebih kuat di momen besar, tapi strategi tetap menentukan.'
-    :g.rarity==='secret'?'??? — tidak ada di daftar rarity mana pun. Media menyebutnya fenomena sekali seabad; bangkit paling kuat di momen terbesar, tapi strategi tim tetap menentukan hasil.':'';
+  /* Penjelasan skill jelas (Gun 24 Des): efek di pertandingan, kapan aktif,
+     angka bonus — bahasa sederhana, tiga baris berlabel di kartu. */
+  const STAT_LBL={kecepatan:'kecepatan',teknik:'teknik',mental:'mental',stamina:'stamina'};
+  const TEND_LBL={pace:'lari',dribbling:'dribel',passing:'umpan',finishing:'penyelesaian gol',workrate:'kerja keras',aerial:'duel udara',defending:'bertahan',goalkeeping:'kiper'};
+  const bonusTxt=Object.entries(g.fx).map(([k,v])=>(STAT_LBL[k]||k)+' +'+v)
+    .concat(Object.entries(g.tend||{}).map(([k,v])=>(TEND_LBL[k]||k)+' +'+v)).join(' · ');
+  const boost=g.rarity==='secret'?8:g.rarity==='mythic'?6:g.rarity==='legendaris'?5:0;
+  const aktifTxt=boost
+    ?'bonus di bawah selalu aktif sejak lahir. Tambahan: sekali tiap pertandingan, saat menit 75 ke atas, tim tertinggal, atau derby, skill ini bangkit — tembakan, lari, dribel, dan umpanmu naik +'+boost+' sampai pertandingan selesai. Bukan jaminan menang, strategi tim tetap menentukan.'
+    :'selalu aktif sejak lahir, di setiap pertandingan. Bonus di bawah permanen dan skill ini naik level kalau kamu sering melatih hal sejenis.';
+  const explain='<div class="gcard-explain">'
+    +'<div><span class="k">Efek di pertandingan:</span> '+esc(g.desc||'kemampuan bawaan yang membuatmu lebih unggul dari pemain seusiamu')+'.</div>'
+    +'<div><span class="k">Kapan aktif:</span> '+aktifTxt+'</div>'
+    +'<div><span class="k">Bonus angka (Lv.'+(g.level||1)+'):</span> '+esc(bonusTxt)+'</div></div>';
+  const note=g.rarity==='mythic'?'MYTHIC — sekali segenerasi. Komentator dan media akan membicarakannya.'
+    :g.rarity==='secret'?'??? — tidak ada di daftar rarity mana pun. Media menyebutnya fenomena sekali seabad.':'';
   const corners='<span class="gcorner tl"></span><span class="gcorner tr"></span><span class="gcorner bl"></span><span class="gcorner br"></span>';
   return corners+'<div class="gcard">'
     +'<div class="gcard-top"><span class="gcard-rarity">'+g.rarity.toUpperCase()+' ('+stars+')</span>'
     +(chanceTxt?' · <span class="gcard-chance">Peluang '+chanceTxt+'</span>':'')
     +'<br>Cahaya baru telah datang.</div>'
-    +'<div class="gcard-frame">'+ball
+    +'<div class="gcard-stage"><span class="gcard-backlight"></span>'+dust
+    +'<div class="gcard-frame"><span class="gcard-halo"></span>'+ball
+    +'<div class="gcard-ballshadow"></div>'
     +'<div class="gcard-stars" aria-label="'+(rank+1)+' bintang">'+stars+'</div>'
-    +'<div class="gcard-frame-name">'+esc(g.label)+'</div></div>'
+    +'<div class="gcard-frame-name">'+esc(g.label)+'</div></div></div>'
     +'<div class="gcard-name">'+esc(g.label)+' ('+stars+')</div>'
     +'<div class="gcard-obtained">Skill '+esc(g.label)+' telah diperoleh!</div>'
-    +'<div class="gcard-meta">Lv.'+(g.level||1)
-    +(g.desc?' · '+esc(g.desc)+'. Latih kecenderungan sejenis untuk naik level.':'')
-    +(g.physical?'<br><span class="k">Fisik bawaan:</span> '+esc(g.physical.label):'')
-    +(g.hidden?'<br><span class="k">Bakat tersembunyi:</span> '+(g.hidden.revealed?esc(g.hidden.label):'??? (terbuka di akademi)'):'')
-    +(g.synergy?'<br><span class="k">Sinergi:</span> <b>'+esc(g.synergy.label)+'</b> — '+esc(g.synergy.desc):'')
-    +'<span class="gcard-bonus">'+Object.entries(g.fx).map(([k,v])=>'<span>'+esc(k)+' +'+v+'</span>').join('')+'</span>'
+    +'<div class="gcard-meta">'+explain
+    +(g.physical?'<div><span class="k">Fisik bawaan:</span> '+esc(g.physical.label)+'</div>':'')
+    +(g.hidden?'<div><span class="k">Bakat tersembunyi:</span> '+(g.hidden.revealed?esc(g.hidden.label):'??? (baru terbuka saat masuk akademi)')+'</div>':'')
+    +(g.synergy?'<div><span class="k">Sinergi:</span> <b>'+esc(g.synergy.label)+'</b> — '+esc(g.synergy.desc)+'</div>':'')
     +(note?'<div class="gcard-note">'+note+'</div>':'')
     +'</div></div>';
 }
