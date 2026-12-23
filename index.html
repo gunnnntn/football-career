@@ -377,6 +377,42 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
 @keyframes secretglow{from{box-shadow:0 0 4px rgba(245,215,110,.35),inset 0 0 18px rgba(0,0,0,.9)}to{box-shadow:0 0 34px rgba(245,215,110,.95),inset 0 0 6px rgba(245,215,110,.25)}}
 .gacharesult.secretspin{animation:secretspin .5s ease-in-out infinite alternate;background:#050505;color:#f5d76e;border-color:#f5d76e}
 @keyframes secretspin{from{transform:scale(1);filter:brightness(.6)}to{transform:scale(1.06);filter:brightness(1.5)}}
+/* Kartu gacha meriah terkendali (Gun 24 Des): hierarki rarity>peluang>bintang>
+   bola>nama>deskripsi>bonus; efek naik bertingkat, warna = warna rarity. */
+.gacharesult{position:relative;overflow:hidden;overflow-wrap:anywhere}
+.gcard{position:relative;z-index:2;text-align:center;animation:gcardpop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes gcardpop{from{transform:scale(.86);opacity:0}to{transform:scale(1);opacity:1}}
+.gcard-rarity{font-size:26px;font-weight:900;letter-spacing:.14em;line-height:1.1}
+.gcard-chance{font-size:13px;font-weight:800;opacity:.92;margin-top:2px}
+.gcard-stars{font-size:19px;letter-spacing:.18em;margin-top:4px;line-height:1}
+.gcard-ball{width:74px;height:74px;margin:10px auto 4px;display:block;filter:drop-shadow(0 0 10px currentColor)}
+.r-biasa .gcard-ball{width:52px;height:52px;filter:none;opacity:.85}
+.r-langka .gcard-ball{width:58px;height:58px}
+.r-secret .gcard-ball{width:88px;height:88px}
+.gcard-name{font-size:22px;font-weight:900;line-height:1.2;color:#fff}
+.r-biasa .gcard-name,.r-langka .gcard-name{color:var(--ink)}
+.gcard-lv{font-size:12px;font-weight:800;opacity:.85;letter-spacing:.08em}
+.gcard-rows{text-align:left;font-size:14px;font-weight:600;line-height:1.5;color:#e6eef8;margin-top:10px}
+.r-biasa .gcard-rows,.r-langka .gcard-rows{color:var(--ink)}
+.gcard-rows .k{opacity:.75;font-weight:800}
+.gcard-bonus{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.gcard-bonus span{border:1px solid currentColor;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:900;background:rgba(0,0,0,.35)}
+.gcard-note{font-size:13px;font-weight:700;line-height:1.5;margin-top:10px;color:#ffe9a8}
+.gcard-spark{position:absolute;z-index:1;border-radius:50%;background:currentColor;opacity:0;pointer-events:none;animation:gspark 2.6s ease-in-out infinite}
+@keyframes gspark{0%,100%{opacity:0;transform:translateY(6px) scale(.6)}45%{opacity:.95;transform:translateY(-8px) scale(1)}}
+.gcard-gem{position:absolute;z-index:2;width:11px;height:11px;background:currentColor;transform:rotate(45deg);box-shadow:0 0 10px currentColor;pointer-events:none}
+.gcard-gem.tl{top:9px;left:9px}.gcard-gem.tr{top:9px;right:9px}.gcard-gem.bl{bottom:9px;left:9px}.gcard-gem.br{bottom:9px;right:9px}
+/* Sinar berputar pelan di belakang bola: epik ke atas, makin terasa ke secret. */
+.r-epik::before,.r-legendaris::before,.r-mythic::before,.r-secret::before{content:"";position:absolute;z-index:0;left:50%;top:118px;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;background:repeating-conic-gradient(from 0deg,currentColor 0deg 5deg,transparent 5deg 16deg);opacity:.10;animation:grays 26s linear infinite;pointer-events:none}
+.r-legendaris::before{opacity:.14}.r-mythic::before{opacity:.17;animation-duration:18s}
+.r-secret::before{opacity:.22;animation-duration:13s;top:132px}
+@keyframes grays{to{transform:rotate(360deg)}}
+/* Kilau foil menyapu: legendaris ke atas. */
+.r-legendaris::after,.r-mythic::after,.r-secret::after{content:"";position:absolute;z-index:3;inset:-40% -80%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.20) 50%,transparent 58%);animation:gfoil 3.4s ease-in-out infinite;pointer-events:none}
+.r-secret::after{animation-duration:2.6s;background:linear-gradient(105deg,transparent 40%,rgba(245,215,110,.34) 50%,transparent 60%)}
+@keyframes gfoil{0%{transform:translateX(-55%)}55%,100%{transform:translateX(55%)}}
+@media (prefers-reduced-motion:reduce){.gcard,.gcard-spark,.r-epik::before,.r-legendaris::before,.r-mythic::before,.r-secret::before,.r-legendaris::after,.r-mythic::after,.r-secret::after,.gacharesult.r-mythic,.gacharesult.r-secret{animation:none}}
+
 .fitrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .fitchip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}
 .fitchip b{color:#ffd23f}
@@ -7192,16 +7228,55 @@ function rollGacha(pity){
 }
 function gachaCardHtml(g){
   if(!g)return 'Belum diputar';
-  return '<div style="text-align:left"><b style="font-size:20px">'+esc(g.label)+'</b> '
-    +'<small>'+g.rarity.toUpperCase()+' · Lv.'+(g.level||1)+'</small><br>'
-    +(g.desc?'<small>'+esc(g.desc)+'. Latih kecenderungan sejenis untuk naik level — Lv.5 trait biasa menyaingi langka.<br></small>':'')
-    +'<small>'+(g.physical?'Fisik bawaan: '+esc(g.physical.label)+'<br>':'')
-    +(g.hidden?'Bakat tersembunyi: '+(g.hidden.revealed?esc(g.hidden.label):'??? (terbuka di akademi)')+'<br>':'')
-    +(g.synergy?'Sinergi: <b>'+esc(g.synergy.label)+'</b> — '+esc(g.synergy.desc)+'<br>':'')
-    +(g.rarity==='legendaris'?'Efek legendaris: bangkit di menit akhir / derby / saat tertinggal.<br>':'')
-    +(g.rarity==='mythic'?'MYTHIC — sekali segenerasi. Komentator dan media akan membicarakannya; efek bangkit lebih kuat di momen besar, tapi strategi tetap menentukan.<br>':'')
-    +(g.rarity==='secret'?'??? — tidak ada di daftar rarity mana pun. Media menyebutnya fenomena sekali seabad; bangkit paling kuat di momen terbesar, tapi strategi tim tetap menentukan hasil.<br>':'')
-    +'Bonus: '+Object.entries(g.fx).map(([k,v])=>k+' +'+v).join(', ')+'</small></div>';
+  /* Hierarki kartu (blueprint 24 Des): rarity besar -> peluang -> bintang ->
+     bola bercahaya -> nama -> deskripsi/baris -> chip bonus -> catatan reveal.
+     Peluang dibaca dari GACHA_RARITY apa adanya; balance tidak diubah. */
+  const rank=GACHA_RANK[g.rarity]||0;
+  const chance=(GACHA_RARITY.find(r=>r[0]===g.rarity)||[])[1];
+  const chanceTxt=chance==null?'':String(chance).replace('.',',')+'%';
+  const stars='★'.repeat(rank+1);
+  const sparkCount=[0,0,4,8,14,22][rank]||0;
+  let sparks='';
+  for(let i=0;i<sparkCount;i++){const x=(i*37+13)%94+3,y=(i*53+9)%88+5,sz=3+(i%3)*2;
+    sparks+='<span class="gcard-spark" style="left:'+x+'%;top:'+y+'%;width:'+sz+'px;height:'+sz+'px;animation-delay:'+((i%7)*0.35)+'s"></span>';}
+  const gems=rank>=4?'<span class="gcard-gem tl"></span><span class="gcard-gem tr"></span><span class="gcard-gem bl"></span><span class="gcard-gem br"></span>':'';
+  const ball='<svg class="gcard-ball" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="rgba(0,0,0,.45)" stroke="currentColor" stroke-width="4"/><polygon points="50,34 65,45 59,62 41,62 35,45" fill="currentColor"/><path d="M50 34 V10 M65 45 L87 36 M59 62 L72 82 M41 62 L28 82 M35 45 L13 36" stroke="currentColor" stroke-width="3.5" fill="none"/></svg>';
+  const row=(k,v)=>v?'<div><span class="k">'+k+':</span> '+v+'</div>':'';
+  const note=g.rarity==='legendaris'?'Efek legendaris: bangkit di menit akhir / derby / saat tertinggal.'
+    :g.rarity==='mythic'?'MYTHIC — sekali segenerasi. Komentator dan media akan membicarakannya; efek bangkit lebih kuat di momen besar, tapi strategi tetap menentukan.'
+    :g.rarity==='secret'?'??? — tidak ada di daftar rarity mana pun. Media menyebutnya fenomena sekali seabad; bangkit paling kuat di momen terbesar, tapi strategi tim tetap menentukan hasil.':'';
+  return sparks+gems+'<div class="gcard">'
+    +'<div class="gcard-rarity">'+g.rarity.toUpperCase()+'</div>'
+    +(chanceTxt?'<div class="gcard-chance">Peluang '+chanceTxt+'</div>':'')
+    +'<div class="gcard-stars" aria-label="'+(rank+1)+' bintang">'+stars+'</div>'
+    +ball
+    +'<div class="gcard-name">'+esc(g.label)+'</div>'
+    +'<div class="gcard-lv">Lv.'+(g.level||1)+'</div>'
+    +'<div class="gcard-rows">'
+    +(g.desc?'<div>'+esc(g.desc)+'. Latih kecenderungan sejenis untuk naik level — Lv.5 trait biasa menyaingi langka.</div>':'')
+    +row('Fisik bawaan',g.physical?esc(g.physical.label):'')
+    +row('Bakat tersembunyi',g.hidden?(g.hidden.revealed?esc(g.hidden.label):'??? (terbuka di akademi)'):'')
+    +row('Sinergi',g.synergy?'<b>'+esc(g.synergy.label)+'</b> — '+esc(g.synergy.desc):'')
+    +'</div>'
+    +'<div class="gcard-bonus">'+Object.entries(g.fx).map(([k,v])=>'<span>'+esc(k)+' +'+v+'</span>').join('')+'</div>'
+    +(note?'<div class="gcard-note">'+note+'</div>':'')
+    +'</div>';
+}
+function gachaRevealSound(rank){
+  /* Chime naik bertingkat sesuai rarity; secret paling heboh. Suara saja,
+     tidak menyentuh peluang/bonus. Diam bila audio belum/mati. */
+  try{
+    if(typeof initAudio==='function')initAudio();
+    if(!AC||!masterGain)return;
+    const base=[392,440,494,587,698,784][rank]||392;
+    const notes=rank>=5?[196,392,587,784,1047,1319]:Array.from({length:rank+2},(_,i)=>base*Math.pow(1.335,i));
+    notes.forEach((f,i)=>{const t=AC.currentTime+i*0.11,o=AC.createOscillator(),gn=AC.createGain();
+      o.type=rank>=4?'triangle':'sine';o.frequency.value=f;
+      gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(0.14,t+0.02);
+      gn.gain.exponentialRampToValueAtTime(0.001,t+0.55);
+      o.connect(gn);gn.connect(masterGain);o.start(t);o.stop(t+0.6);});
+    if(navigator.vibrate)navigator.vibrate(rank>=4?[40,60,90]:25);
+  }catch(e){}
 }
 function spinGacha(){
   if(!rolled||gachaLeft<=0)return;
@@ -7219,6 +7294,7 @@ function spinGacha(){
       if(!keptBest)rolled.gacha=result;
       box.className='gacharesult r-'+rolled.gacha.rarity;
       box.innerHTML=gachaCardHtml(rolled.gacha);
+      gachaRevealSound(GACHA_RANK[rolled.gacha.rarity]||0);
       $('gachaNote').textContent=(keptBest?'Hasil baru lebih rendah — hasil terbaikmu dipertahankan. ':'')
         +'Sisa putaran: '+gachaLeft+'x. Pity epik+: tingkat '+gachaPity+' (peluang naik tiap putaran tanpa epik+). Posisi tetap bebas dibentuk pilihan hidupmu.';
       $('gachaBtn').disabled=gachaLeft<=0;
