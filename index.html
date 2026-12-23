@@ -373,6 +373,10 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
 .gacharesult.r-epik{border-color:#a78bfa;color:#c4b5fd}.gacharesult.r-legendaris{border-color:#ffd23f;color:#ffd23f}
 .gacharesult.r-mythic{border-color:#ff4d6d;color:#ffd23f;background:linear-gradient(150deg,#2a0a18,#0a1c11);animation:mythicpulse 1.2s ease-in-out infinite alternate}
 @keyframes mythicpulse{from{box-shadow:0 0 6px rgba(255,77,109,.5)}to{box-shadow:0 0 26px rgba(255,210,63,.9)}}
+.gacharesult.r-secret{border-color:#f5d76e;color:#f5d76e;background:radial-gradient(circle at 50% 0%,#3a2f05,#050505 70%);animation:secretglow 2.4s ease-in-out infinite alternate}
+@keyframes secretglow{from{box-shadow:0 0 4px rgba(245,215,110,.35),inset 0 0 18px rgba(0,0,0,.9)}to{box-shadow:0 0 34px rgba(245,215,110,.95),inset 0 0 6px rgba(245,215,110,.25)}}
+.gacharesult.secretspin{animation:secretspin .5s ease-in-out infinite alternate;background:#050505;color:#f5d76e;border-color:#f5d76e}
+@keyframes secretspin{from{transform:scale(1);filter:brightness(.6)}to{transform:scale(1.06);filter:brightness(1.5)}}
 .fitrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .fitchip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}
 .fitchip b{color:#ffd23f}
@@ -586,6 +590,8 @@ footer{letter-spacing:.02em;text-transform:none;font-size:12px}
       <div class="dossier" id="gachaBox">
         <b>Gacha kemampuan awal</b>
         <p class="small">Satu kemampuan bawaan lahir. Bonus awal saja — posisi dan kariermu tetap dibentuk pilihan hidupmu, bukan gacha ini.</p>
+        <p class="small">Peluang terbuka: biasa 61,15% · langka 25% · epik 10,5% · legendaris 2,5% · mythic 0,75% · ???<br>
+        Adil: tiap putaran tanpa epik ke atas menaikkan peluang epik+ putaran berikutnya (pity). Putar ulang tidak pernah menurunkan hasil terbaikmu. Trait biasa pun tetap berguna — tidak ada trait sampah.</p>
         <div id="gachaResult" class="gacharesult">Belum diputar</div>
         <button class="btn" id="gachaBtn">Putar gacha kemampuan</button>
         <p class="small" id="gachaNote"></p>
@@ -7116,21 +7122,25 @@ function importSave(){try{
   else doImport();}catch(e){gameToast('Kode simpanan tidak valid.');}}
 
 /* ============ pembuatan karakter ============ */
-let rolled=null,rerollsLeft=3,gachaLeft=3;
+let rolled=null,rerollsLeft=3,gachaLeft=3,gachaPity=0;
 /* Gacha kemampuan awal (Gun 24 Des): bonus stats + trait terasa di DOT,
    TIDAK mengunci posisi/karier. Legendaris ±2,5%. Reroll maks 3x. */
 const GACHA_ABILITIES=[
- {id:'kecepatan-alami',label:'Kecepatan alami',fx:{kecepatan:5},tend:{pace:6}},
- {id:'kaki-kiri-ajaib',label:'Kaki kiri ajaib',fx:{teknik:4},tend:{dribbling:6,passing:3}},
- {id:'visi-lapangan',label:'Visi lapangan',fx:{mental:4,teknik:2},tend:{passing:7}},
- {id:'insting-finishing',label:'Insting finishing',fx:{teknik:3},tend:{finishing:8}},
- {id:'stamina-kuda',label:'Stamina kuda',fx:{stamina:6},tend:{workrate:6}},
- {id:'duel-udara',label:'Duel udara',fx:{stamina:3},tend:{aerial:8,defending:3}},
- {id:'mental-baja',label:'Mental baja',fx:{mental:6},tend:{workrate:3}},
- {id:'sentuhan-pertama',label:'Sentuhan pertama lembut',fx:{teknik:5},tend:{dribbling:4,passing:3}},
- {id:'tekel-bersih',label:'Tekel bersih',fx:{mental:3},tend:{defending:8}},
- {id:'refleks-kiper',label:'Refleks kilat',fx:{kecepatan:3},tend:{goalkeeping:9}}];
-const GACHA_RARITY=[['biasa',61.25,1],['langka',25,1.6],['epik',10.5,2.3],['legendaris',2.5,3.2],['mythic',0.75,4]];
+ {id:'kecepatan-alami',desc:'sprint DOT lebih kencang, menang adu lari',label:'Kecepatan alami',fx:{kecepatan:5},tend:{pace:6}},
+ {id:'kaki-kiri-ajaib',desc:'dribel + umpan kaki kiri lebih lengket',label:'Kaki kiri ajaib',fx:{teknik:4},tend:{dribbling:6,passing:3}},
+ {id:'visi-lapangan',desc:'umpan terobosan lebih sering terbuka',label:'Visi lapangan',fx:{mental:4,teknik:2},tend:{passing:7}},
+ {id:'insting-finishing',desc:'shooting DOT naik, posisi di kotak lebih tajam',label:'Insting finishing',fx:{teknik:3},tend:{finishing:8}},
+ {id:'stamina-kuda',desc:'endurance tinggi, stats tidak drop akhir match',label:'Stamina kuda',fx:{stamina:6},tend:{workrate:6}},
+ {id:'duel-udara',desc:'physical + sundulan duel udara menang',label:'Duel udara',fx:{stamina:3},tend:{aerial:8,defending:3}},
+ {id:'mental-baja',desc:'composure tinggi, keputusan tetap dingin',label:'Mental baja',fx:{mental:6},tend:{workrate:3}},
+ {id:'sentuhan-pertama',desc:'kontrol pertama lengket, dribel aman',label:'Sentuhan pertama lembut',fx:{teknik:5},tend:{dribbling:4,passing:3}},
+ {id:'tekel-bersih',desc:'defending DOT naik, rebut bola bersih',label:'Tekel bersih',fx:{mental:3},tend:{defending:8}},
+ {id:'refleks-kiper',desc:'refleks kiper, penyelamatan lebih sering',label:'Refleks kilat',fx:{kecepatan:3},tend:{goalkeeping:9}}];
+const GACHA_RARITY=[['biasa',61.15,1],['langka',25,1.6],['epik',10.5,2.3],['legendaris',2.5,3.2],['mythic',0.75,4],['secret',0.1,4.6]]; /* secret: tier tersembunyi, tidak ditampilkan di daftar rarity UI */
+const GACHA_SECRET=[
+ {id:'denyut-terakhir',label:'Denyut Terakhir',fx:{mental:5,teknik:4},tend:{finishing:11,workrate:7}},
+ {id:'bayangan-sembilan',label:'Bayangan Sembilan',fx:{kecepatan:5,teknik:4},tend:{pace:10,dribbling:9,finishing:6}},
+ {id:'waktu-melambat',label:'Waktu Melambat',fx:{mental:6,teknik:4},tend:{passing:11,dribbling:8}}];
 const GACHA_MYTHIC=[
  {id:'sentuhan-dewa',label:'Sentuhan Dewa',fx:{teknik:6,mental:4},tend:{dribbling:10,passing:8,finishing:6}},
  {id:'insting-predator-abadi',label:'Insting Predator Abadi',fx:{kecepatan:5,teknik:4},tend:{finishing:12,pace:8}},
@@ -7160,16 +7170,23 @@ function gachaSynergy(g){
   if((t.aerial||0)>=7&&(t.finishing||0)>=5)return {label:'Target Man',desc:'duel udara + finishing: bola silang jadi peluang'};
   return null;
 }
-function rollGacha(){
-  const r=Math.random()*100;let acc=0,rarity=GACHA_RARITY[0];
-  for(const g of GACHA_RARITY){acc+=g[1];if(r<acc){rarity=g;break;}}
-  const ab=rarity[0]==='mythic'?pick(GACHA_MYTHIC):pick(GACHA_ABILITIES);
+const GACHA_RANK={biasa:0,langka:1,epik:2,legendaris:3,mythic:4,secret:5};
+function rollGacha(pity){
+  /* Pity adil (Gun 24 Des): putaran tanpa epik+ menaikkan bobot epik+
+     putaran berikutnya (x1,6 per tingkat pity, maks x4). */
+  const boost=Math.min(4,Math.pow(1.6,pity||0));
+  const weights=GACHA_RARITY.map(g=>[g[0],g[1]*(GACHA_RANK[g[0]]>=2?boost:1),g[2]]);
+  const total=weights.reduce((a,g)=>a+g[1],0);
+  const r=Math.random()*total;let acc=0,rarity=weights[0];
+  for(const g of weights){acc+=g[1];if(r<acc){rarity=g;break;}}
+  const ab=rarity[0]==='secret'?pick(GACHA_SECRET):rarity[0]==='mythic'?pick(GACHA_MYTHIC):pick(GACHA_ABILITIES);
   const hidden=pick(GACHA_HIDDEN),physical=pick(GACHA_PHYSICAL);
-  const g={id:ab.id,label:ab.label,rarity:rarity[0],mult:rarity[2],level:1,xp:0,
+  const g={id:ab.id,label:ab.label,desc:ab.desc||'',rarity:rarity[0],mult:rarity[2],level:1,xp:0,
     hidden:{id:hidden.id,label:hidden.label,tend:hidden.tend,fx:hidden.fx,revealed:false},
     physical:{id:physical.id,label:physical.label,fx:physical.fx,tend:physical.tend},
-    fx:Object.fromEntries(Object.entries(ab.fx).map(([k,v])=>[k,Math.round(v*rarity[2])])),
-    tend:Object.fromEntries(Object.entries(ab.tend).map(([k,v])=>[k,Math.round(v*rarity[2])]))};
+    /* Lantai bonus: trait biasa tetap terasa, tidak ada trait sampah. */
+    fx:Object.fromEntries(Object.entries(ab.fx).map(([k,v])=>[k,Math.max(3,Math.round(v*rarity[2]))])),
+    tend:Object.fromEntries(Object.entries(ab.tend).map(([k,v])=>[k,Math.max(5,Math.round(v*rarity[2]))]))};
   g.synergy=gachaSynergy(g);
   return g;
 }
@@ -7177,27 +7194,36 @@ function gachaCardHtml(g){
   if(!g)return 'Belum diputar';
   return '<div style="text-align:left"><b style="font-size:20px">'+esc(g.label)+'</b> '
     +'<small>'+g.rarity.toUpperCase()+' · Lv.'+(g.level||1)+'</small><br>'
+    +(g.desc?'<small>'+esc(g.desc)+'. Latih kecenderungan sejenis untuk naik level — Lv.5 trait biasa menyaingi langka.<br></small>':'')
     +'<small>'+(g.physical?'Fisik bawaan: '+esc(g.physical.label)+'<br>':'')
     +(g.hidden?'Bakat tersembunyi: '+(g.hidden.revealed?esc(g.hidden.label):'??? (terbuka di akademi)')+'<br>':'')
     +(g.synergy?'Sinergi: <b>'+esc(g.synergy.label)+'</b> — '+esc(g.synergy.desc)+'<br>':'')
     +(g.rarity==='legendaris'?'Efek legendaris: bangkit di menit akhir / derby / saat tertinggal.<br>':'')
     +(g.rarity==='mythic'?'MYTHIC — sekali segenerasi. Komentator dan media akan membicarakannya; efek bangkit lebih kuat di momen besar, tapi strategi tetap menentukan.<br>':'')
+    +(g.rarity==='secret'?'??? — tidak ada di daftar rarity mana pun. Media menyebutnya fenomena sekali seabad; bangkit paling kuat di momen terbesar, tapi strategi tim tetap menentukan hasil.<br>':'')
     +'Bonus: '+Object.entries(g.fx).map(([k,v])=>k+' +'+v).join(', ')+'</small></div>';
 }
 function spinGacha(){
   if(!rolled||gachaLeft<=0)return;
   gachaLeft--;
-  const box=$('gachaResult');box.className='gacharesult spinning';
+  const box=$('gachaResult');
+  const result=rollGacha(gachaPity);
+  const isSecret=result.rarity==='secret';
+  box.className='gacharesult '+(isSecret?'secretspin':'spinning');
   let ticks=0;
-  const iv=setInterval(()=>{box.textContent=pick(GACHA_ABILITIES).label+' …';
-    if(++ticks>=14){clearInterval(iv);
-      rolled.gacha=rollGacha();
+  const iv=setInterval(()=>{box.textContent=isSecret?'???':pick(GACHA_ABILITIES).label+' …';
+    if(++ticks>=(isSecret?22:14)){clearInterval(iv);
+      if(GACHA_RANK[result.rarity]>=2)gachaPity=0;else gachaPity++;
+      /* Reroll tidak menghukum: hasil terbaik selalu dipertahankan. */
+      const keptBest=rolled.gacha&&GACHA_RANK[rolled.gacha.rarity]>GACHA_RANK[result.rarity];
+      if(!keptBest)rolled.gacha=result;
       box.className='gacharesult r-'+rolled.gacha.rarity;
       box.innerHTML=gachaCardHtml(rolled.gacha);
-      $('gachaNote').textContent='Sisa putaran ulang: '+gachaLeft+'x. Posisi tetap bebas dibentuk pilihan hidupmu.';
+      $('gachaNote').textContent=(keptBest?'Hasil baru lebih rendah — hasil terbaikmu dipertahankan. ':'')
+        +'Sisa putaran: '+gachaLeft+'x. Pity epik+: tingkat '+gachaPity+' (peluang naik tiap putaran tanpa epik+). Posisi tetap bebas dibentuk pilihan hidupmu.';
       $('gachaBtn').disabled=gachaLeft<=0;
       $('gachaBtn').textContent=gachaLeft>0?'Putar ulang gacha ('+gachaLeft+'x lagi)':'Gacha terkunci';
-    }},90);
+    }},isSecret?160:90);
 }
 function rollCharacter(){
   const country=$('countrySel').value;
@@ -7251,10 +7277,10 @@ function showDossier(){
    ['Klub favorit keluarga',c.club[0]+' — '+c.league]];
   $('dossierTable').innerHTML=rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('');
   $('dossier').classList.remove('hidden');
-  gachaLeft=3;rolled.gacha=null;
+  gachaLeft=3;gachaPity=0;rolled.gacha=null;
   const gr=$('gachaResult');if(gr){gr.className='gacharesult';gr.textContent='Belum diputar';}
   const gb2=$('gachaBtn');if(gb2){gb2.disabled=false;gb2.textContent='Putar gacha kemampuan';}
-  const gn=$('gachaNote');if(gn)gn.textContent='Maksimal 3 putaran. Legendaris ±2,5%.';
+  const gn=$('gachaNote');if(gn)gn.textContent='Maksimal 3 putaran, hasil terbaik dipertahankan. Peluang lengkap di atas.';
   $('rerollBtn').disabled=rerollsLeft<=0;
   $('rerollNote').textContent=rerollsLeft>0?'Sisa acak ulang: '+rerollsLeft+' kali. Setelah itu nasib diterima.':'Acak ulang habis. Ini hidupmu.';
   $('headYear').textContent=c.birthYear;
@@ -7537,8 +7563,11 @@ function applyFx(fx){const out=[];for(const k in fx){
     /* Trait gacha naik level lewat latihan sejenis. */
     const g=C().gacha;
     if(g&&g.tend&&g.tend[k]){g.xp=(g.xp||0)+gain;
-      if(g.xp>=25*(g.level||1)&&g.level<5){g.level=(g.level||1)+1;g.xp=0;
+      /* Lv.5 trait biasa menyaingi langka (Gun: tidak ada trait sampah):
+         ambang realistis, tiap level +2 kecenderungan +1 stats terkait. */
+      if(g.xp>=12*(g.level||1)&&g.level<5){g.level=(g.level||1)+1;g.xp=0;
         for(const tk in g.tend)t[tk]=clamp((t[tk]||0)+2,0,99);
+        for(const sk in g.fx)S()[sk]=clamp((S()[sk]||0)+1,0,99);
         out.push('<span class="up">'+esc(g.label)+' naik ke Lv.'+g.level+'</span>');}}
     continue;}
   const caps=STAGE_STAT_CAPS[k];
@@ -8961,17 +8990,19 @@ function dotTick(){
   /* Legendaris kondisional: bangkit menit akhir/derby/tertinggal.
      Bonus kecil +6 atribut kunci, sekali per match — bukan auto-menang. */
   const gg=C().gacha;
-  if(gg&&(gg.rarity==='legendaris'||gg.rarity==='mythic')&&!SEASON_UI.legendaryOn){
+  if(gg&&(gg.rarity==='legendaris'||gg.rarity==='mythic'||gg.rarity==='secret')&&!SEASON_UI.legendaryOn){
     const trailing=KEYMATCH.score.blue<KEYMATCH.score.red;
     const derby=C().rival&&KEYMATCH.teams.red.name===C().rival[0];
     if(KEYMATCH.minute>=75||trailing||derby){
       SEASON_UI.legendaryOn=true;
       const u=KEYMATCH.players.find(p=>p.isUser);
-      if(u&&u.attrs){const boost=gg.rarity==='mythic'?8:6;
+      if(u&&u.attrs){const boost=gg.rarity==='secret'?10:gg.rarity==='mythic'?8:6;
         ['shooting','pace','dribbling','passing'].forEach(k=>{
         if(u.attrs[k]!=null)u.attrs[k]=clamp(u.attrs[k]+boost,1,99);});
         KEYMATCH.commentary.push({minute:Math.floor(KEYMATCH.minute),tick:KEYMATCH.tick||0,
-          type:'legendary',text:gg.rarity==='mythic'
+          type:'legendary',text:gg.rarity==='secret'
+            ?'TIDAK MUNGKIN! '+shortName(C().name)+' — '+gg.label+'! Komentator kehabisan kata, kamera media semua mengarah ke satu orang!'
+            :gg.rarity==='mythic'
             ?'INI DIA! '+shortName(C().name)+' — '+gg.label+'! Stadion berdiri, momen sekali segenerasi!'
             :shortName(C().name)+' bangkit! '+gg.label+'-nya terasa di momen ini.'});}
     }
