@@ -360,8 +360,24 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
 .dotcontrols{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .dotcontrols button{flex:1 1 7rem;min-height:48px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
 .dotcontrols button.on{background:var(--green);color:#04140a}
-.dotfull{position:fixed;inset:0;z-index:60;background:#07130d;padding:10px;overflow:auto}
-.dotfull canvas{width:min(100%,calc((100dvh - 240px)*0.72));max-height:calc(100dvh - 240px);margin:0 auto}
+.dotfull{position:fixed;inset:0;z-index:60;background:#07130d;padding:10px 10px 92px;overflow:auto}
+.dotfull canvas{display:block;width:min(100%,max(260px,calc((100dvh - 240px)*0.72)));max-height:max(370px,calc(100dvh - 240px));margin:0 auto}
+/* Nav bawah SELALU di atas overlay match: Setting dll tetap bisa dipencet
+   selama mode nonton/match (bug Gun 24 Des: layar terkunci). */
+#bottomNav{z-index:70}
+.dotsetsheet{margin:8px 0;background:var(--panel2);border:1px solid var(--gold,#ffd23f);border-radius:14px;padding:12px}
+.gacharesult{border:2px solid var(--line);border-radius:12px;padding:14px;text-align:center;font-weight:900;font-size:18px;margin:10px 0;min-height:58px}
+.gacharesult.spinning{animation:gachaspin .12s linear infinite alternate}
+@keyframes gachaspin{from{transform:scale(1)}to{transform:scale(1.03)}}
+.gacharesult.r-biasa{border-color:#8a94a6}.gacharesult.r-langka{border-color:#38bdf8;color:#7dd3fc}
+.gacharesult.r-epik{border-color:#a78bfa;color:#c4b5fd}.gacharesult.r-legendaris{border-color:#ffd23f;color:#ffd23f}
+.gacharesult.r-mythic{border-color:#ff4d6d;color:#ffd23f;background:linear-gradient(150deg,#2a0a18,#0a1c11);animation:mythicpulse 1.2s ease-in-out infinite alternate}
+@keyframes mythicpulse{from{box-shadow:0 0 6px rgba(255,77,109,.5)}to{box-shadow:0 0 26px rgba(255,210,63,.9)}}
+.fitrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.fitchip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}
+.fitchip b{color:#ffd23f}
+.dotsetsheet h4{margin:0 0 8px;font-size:14px}
+.dotsetsheet .setgrid{margin:0}
 .dotwrap:fullscreen{background:#07130d;padding:12px;overflow:auto}
 .dotwrap:fullscreen canvas{max-height:calc(100dvh - 220px)}
 .matchlog{max-height:220px;overflow:auto;font-size:13px;line-height:1.55}
@@ -370,6 +386,9 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
 @media (max-width:400px){.dotwrap{padding:6px}.dotcontrols button{flex-basis:5.5rem}}
 /* ---- DOT perfect: scorebug, panels, fullscreen ---- */
 .dotwrap{position:relative}
+/* .dotfull harus menang dari .dotwrap:relative di atas (bug Gun 24 Des:
+   overlay tidak pernah fixed, canvas jatuh di bawah lipatan layar). */
+.dotwrap.dotfull{position:fixed;inset:0;z-index:60;overflow:auto}
 .dotscore{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;min-width:0}
 .dotteam{display:flex;align-items:center;gap:9px;min-width:0;font-weight:800;flex:1 1 0;font-size:15px;line-height:1.2}
 .dotteam>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
@@ -411,8 +430,8 @@ button.fc-chip,a.fc-chip{min-height:3rem;display:inline-flex;align-items:center;
 .dotraring,.dotrating{font-size:32px;color:#ffd23f}
 .dotcomm div,.dottimeline div{padding:5px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.45;overflow-wrap:anywhere}
 .dotfull{overflow:auto}
-.dotfull canvas{width:min(100%,calc((100dvh - 330px)*0.72));max-height:calc(100dvh - 330px)}
-.dotfull.dotland canvas{width:min(100%,calc((100dvh - 330px)*1.47));max-height:calc(100dvh - 330px)}
+.dotfull canvas{width:min(100%,max(260px,calc((100dvh - 330px)*0.72)));max-height:max(370px,calc(100dvh - 330px))}
+.dotfull.dotland canvas{width:min(100%,max(320px,calc((100dvh - 330px)*1.47)));max-height:max(240px,calc(100dvh - 330px))}
 .dotwrap:fullscreen{overflow:auto}
 .dotwrap:fullscreen canvas{max-height:calc(100dvh - 330px)}
 .keydecision-strip{margin:8px 0 2px;background:rgba(5,18,11,.92);border:1px solid rgba(255,210,63,.8);border-radius:14px;padding:10px 12px}
@@ -564,6 +583,13 @@ footer{letter-spacing:.02em;text-transform:none;font-size:12px}
     <button class="btn" id="rollBtn">Tentukan nasibku</button>
     <div id="dossier" class="hidden">
       <div class="dossier"><table id="dossierTable"></table></div>
+      <div class="dossier" id="gachaBox">
+        <b>Gacha kemampuan awal</b>
+        <p class="small">Satu kemampuan bawaan lahir. Bonus awal saja — posisi dan kariermu tetap dibentuk pilihan hidupmu, bukan gacha ini.</p>
+        <div id="gachaResult" class="gacharesult">Belum diputar</div>
+        <button class="btn" id="gachaBtn">Putar gacha kemampuan</button>
+        <p class="small" id="gachaNote"></p>
+      </div>
       <button class="btn red" id="startBtn">Mulai hidupku →</button>
       <button class="btn ghost" id="rerollBtn">Acak ulang nasib</button>
       <p class="small" id="rerollNote"></p>
@@ -7090,7 +7116,89 @@ function importSave(){try{
   else doImport();}catch(e){gameToast('Kode simpanan tidak valid.');}}
 
 /* ============ pembuatan karakter ============ */
-let rolled=null,rerollsLeft=3;
+let rolled=null,rerollsLeft=3,gachaLeft=3;
+/* Gacha kemampuan awal (Gun 24 Des): bonus stats + trait terasa di DOT,
+   TIDAK mengunci posisi/karier. Legendaris ±2,5%. Reroll maks 3x. */
+const GACHA_ABILITIES=[
+ {id:'kecepatan-alami',label:'Kecepatan alami',fx:{kecepatan:5},tend:{pace:6}},
+ {id:'kaki-kiri-ajaib',label:'Kaki kiri ajaib',fx:{teknik:4},tend:{dribbling:6,passing:3}},
+ {id:'visi-lapangan',label:'Visi lapangan',fx:{mental:4,teknik:2},tend:{passing:7}},
+ {id:'insting-finishing',label:'Insting finishing',fx:{teknik:3},tend:{finishing:8}},
+ {id:'stamina-kuda',label:'Stamina kuda',fx:{stamina:6},tend:{workrate:6}},
+ {id:'duel-udara',label:'Duel udara',fx:{stamina:3},tend:{aerial:8,defending:3}},
+ {id:'mental-baja',label:'Mental baja',fx:{mental:6},tend:{workrate:3}},
+ {id:'sentuhan-pertama',label:'Sentuhan pertama lembut',fx:{teknik:5},tend:{dribbling:4,passing:3}},
+ {id:'tekel-bersih',label:'Tekel bersih',fx:{mental:3},tend:{defending:8}},
+ {id:'refleks-kiper',label:'Refleks kilat',fx:{kecepatan:3},tend:{goalkeeping:9}}];
+const GACHA_RARITY=[['biasa',61.25,1],['langka',25,1.6],['epik',10.5,2.3],['legendaris',2.5,3.2],['mythic',0.75,4]];
+const GACHA_MYTHIC=[
+ {id:'sentuhan-dewa',label:'Sentuhan Dewa',fx:{teknik:6,mental:4},tend:{dribbling:10,passing:8,finishing:6}},
+ {id:'insting-predator-abadi',label:'Insting Predator Abadi',fx:{kecepatan:5,teknik:4},tend:{finishing:12,pace:8}},
+ {id:'mata-seribu',label:'Mata Seribu Lapangan',fx:{mental:7,teknik:4},tend:{passing:12,defending:6}}];
+/* Gacha berlapis (Gun 24 Des): kemampuan utama + rarity, bakat tersembunyi
+   (terbuka di akademi), fisik bawaan, latar keluarga. Sinergi antar trait
+   memberi bonus mekanik; legendaris punya efek kondisional di DOT
+   (menit akhir/derby/tertinggal) — bukan auto-menang, strategi tetap utama. */
+const GACHA_HIDDEN=[
+ {id:'pembaca-ruang',label:'Pembaca ruang',tend:{passing:10},fx:{mental:3}},
+ {id:'pemburu-bola-mati',label:'Pemburu bola mati',tend:{finishing:8,aerial:6},fx:{}},
+ {id:'mesin-pressing',label:'Mesin pressing',tend:{workrate:10,defending:5},fx:{stamina:3}},
+ {id:'pengatur-tempo',label:'Pengatur tempo',tend:{passing:9},fx:{mental:4}},
+ {id:'duelis-satu-lawan-satu',label:'Duelis satu lawan satu',tend:{dribbling:10},fx:{teknik:3}}];
+const GACHA_PHYSICAL=[
+ {id:'rangka-kuat',label:'Rangka kuat',fx:{stamina:4},tend:{aerial:4}},
+ {id:'langkah-panjang',label:'Langkah panjang',fx:{kecepatan:4},tend:{pace:4}},
+ {id:'pusat-rendah',label:'Pusat gravitasi rendah',fx:{teknik:3},tend:{dribbling:4}},
+ {id:'paru-besar',label:'Paru-paru besar',fx:{stamina:5},tend:{workrate:4}}];
+function gachaSynergy(g){
+  if(!g)return null;
+  const t=Object.assign({},g.tend);
+  if(g.hidden)for(const k in g.hidden.tend)t[k]=(t[k]||0)+g.hidden.tend[k];
+  if((t.pace||0)>=6&&(t.finishing||0)>=6)return {label:'Counter Threat',desc:'kecepatan + finishing: serangan balik lebih mematikan'};
+  if((t.passing||0)>=8&&(t.dribbling||0)>=5)return {label:'Playmaker Licin',desc:'umpan + dribel: sulit direbut di tengah'};
+  if((t.defending||0)>=7&&(t.workrate||0)>=6)return {label:'Tembok Bergerak',desc:'bertahan + kerja keras: pressing tanpa lelah'};
+  if((t.aerial||0)>=7&&(t.finishing||0)>=5)return {label:'Target Man',desc:'duel udara + finishing: bola silang jadi peluang'};
+  return null;
+}
+function rollGacha(){
+  const r=Math.random()*100;let acc=0,rarity=GACHA_RARITY[0];
+  for(const g of GACHA_RARITY){acc+=g[1];if(r<acc){rarity=g;break;}}
+  const ab=rarity[0]==='mythic'?pick(GACHA_MYTHIC):pick(GACHA_ABILITIES);
+  const hidden=pick(GACHA_HIDDEN),physical=pick(GACHA_PHYSICAL);
+  const g={id:ab.id,label:ab.label,rarity:rarity[0],mult:rarity[2],level:1,xp:0,
+    hidden:{id:hidden.id,label:hidden.label,tend:hidden.tend,fx:hidden.fx,revealed:false},
+    physical:{id:physical.id,label:physical.label,fx:physical.fx,tend:physical.tend},
+    fx:Object.fromEntries(Object.entries(ab.fx).map(([k,v])=>[k,Math.round(v*rarity[2])])),
+    tend:Object.fromEntries(Object.entries(ab.tend).map(([k,v])=>[k,Math.round(v*rarity[2])]))};
+  g.synergy=gachaSynergy(g);
+  return g;
+}
+function gachaCardHtml(g){
+  if(!g)return 'Belum diputar';
+  return '<div style="text-align:left"><b style="font-size:20px">'+esc(g.label)+'</b> '
+    +'<small>'+g.rarity.toUpperCase()+' · Lv.'+(g.level||1)+'</small><br>'
+    +'<small>'+(g.physical?'Fisik bawaan: '+esc(g.physical.label)+'<br>':'')
+    +(g.hidden?'Bakat tersembunyi: '+(g.hidden.revealed?esc(g.hidden.label):'??? (terbuka di akademi)')+'<br>':'')
+    +(g.synergy?'Sinergi: <b>'+esc(g.synergy.label)+'</b> — '+esc(g.synergy.desc)+'<br>':'')
+    +(g.rarity==='legendaris'?'Efek legendaris: bangkit di menit akhir / derby / saat tertinggal.<br>':'')
+    +(g.rarity==='mythic'?'MYTHIC — sekali segenerasi. Komentator dan media akan membicarakannya; efek bangkit lebih kuat di momen besar, tapi strategi tetap menentukan.<br>':'')
+    +'Bonus: '+Object.entries(g.fx).map(([k,v])=>k+' +'+v).join(', ')+'</small></div>';
+}
+function spinGacha(){
+  if(!rolled||gachaLeft<=0)return;
+  gachaLeft--;
+  const box=$('gachaResult');box.className='gacharesult spinning';
+  let ticks=0;
+  const iv=setInterval(()=>{box.textContent=pick(GACHA_ABILITIES).label+' …';
+    if(++ticks>=14){clearInterval(iv);
+      rolled.gacha=rollGacha();
+      box.className='gacharesult r-'+rolled.gacha.rarity;
+      box.innerHTML=gachaCardHtml(rolled.gacha);
+      $('gachaNote').textContent='Sisa putaran ulang: '+gachaLeft+'x. Posisi tetap bebas dibentuk pilihan hidupmu.';
+      $('gachaBtn').disabled=gachaLeft<=0;
+      $('gachaBtn').textContent=gachaLeft>0?'Putar ulang gacha ('+gachaLeft+'x lagi)':'Gacha terkunci';
+    }},90);
+}
 function rollCharacter(){
   const country=$('countrySel').value;
   const p=COUNTRIES[country];
@@ -7137,11 +7245,16 @@ function showDossier(){
    ['Ekonomi keluarga',c.economy],['Bahasa di rumah',c.lang],
    ['Perkiraan tinggi dewasa','±'+c.heightPotential+' cm'],
    ['Kulit / rambut',c.skin+' / '+c.hair],['Kaki dominan',c.foot],
-   ['Kecenderungan posisi',c.positionLabel+' ('+c.position+')'],
+   ['Posisi','Belum ditentukan — berkembang dari stats + pilihan hidupmu'],
+   ['Kemampuan gacha',c.gacha?c.gacha.label+' ('+c.gacha.rarity+')':'belum diputar'],
    ['Kepribadian',pers.label],
    ['Klub favorit keluarga',c.club[0]+' — '+c.league]];
   $('dossierTable').innerHTML=rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('');
   $('dossier').classList.remove('hidden');
+  gachaLeft=3;rolled.gacha=null;
+  const gr=$('gachaResult');if(gr){gr.className='gacharesult';gr.textContent='Belum diputar';}
+  const gb2=$('gachaBtn');if(gb2){gb2.disabled=false;gb2.textContent='Putar gacha kemampuan';}
+  const gn=$('gachaNote');if(gn)gn.textContent='Maksimal 3 putaran. Legendaris ±2,5%.';
   $('rerollBtn').disabled=rerollsLeft<=0;
   $('rerollNote').textContent=rerollsLeft>0?'Sisa acak ulang: '+rerollsLeft+' kali. Setelah itu nasib diterima.':'Acak ulang habis. Ini hidupmu.';
   $('headYear').textContent=c.birthYear;
@@ -7157,7 +7270,12 @@ function startCareer(){
   try{localStorage.removeItem('karier-bola-rerolls');}catch(_){}
   rerollsLeft=3;
   G={char:rolled,stats:newStats(rolled),flags:{},stage:0,event:0,screen:'life',
-     match:null,debutDone:false,log:[],lifeV:2,yearAge:0,yearStats:null};
+     match:null,debutDone:false,log:[],lifeV:2,yearAge:0,yearStats:null,
+     tend:{finishing:0,dribbling:0,passing:0,defending:0,pace:0,workrate:0,aerial:0,goalkeeping:0}};
+  if(rolled.gacha){for(const k in rolled.gacha.fx)G.stats[k]=clamp((G.stats[k]||0)+rolled.gacha.fx[k],0,99);
+    for(const k in rolled.gacha.tend)G.tend[k]=(G.tend[k]||0)+rolled.gacha.tend[k];
+    for(const k in rolled.gacha.physical.fx)G.stats[k]=clamp((G.stats[k]||0)+rolled.gacha.physical.fx[k],0,99);
+    for(const k in rolled.gacha.physical.tend)G.tend[k]=(G.tend[k]||0)+rolled.gacha.physical.tend[k];}
   save();enterGame();
 }
 
@@ -7238,7 +7356,7 @@ const STAGES=[
  E(8,()=>`Kamu jatuh saat latihan, lutut lecet dan pergelangan kaki terkilir ringan. Dokter bilang istirahat seminggu.`,[
   ['Nurut istirahat, nonton latihan dari pinggir',{mental:3,stamina:1},'pernahCedera','Ibu','“Sabar ya, badanmu lagi diperbaiki.”'],
   ['Diam-diam tetap main, menahan sakit',{stamina:-2,mental:2},null,'Ayah','“Jangan dipaksa. Cedera kecil bisa jadi besar.”']]),
- E(9,()=>`Pelatih ${F().masukSSB?LOC().youth:LOC().schoolTeam} mencoba kamu di beberapa posisi. Kamu paling nyaman sebagai ${C().positionLabel.toLowerCase()}.`,[
+ E(9,()=>`Pelatih ${F().masukSSB?LOC().youth:LOC().schoolTeam} mencoba kamu di beberapa posisi. Sejauh ini kamu paling cocok sebagai ${positionFit()[0].label.toLowerCase()} (${positionFit()[0].pct}%), tapi itu masih bisa berubah.`,[
   ['Fokus di posisi itu, pelajari tugasnya',{teknik:4,mental:2},null,'Pelatih','“Dia mulai ngerti perannya di tim.”'],
   ['Minta coba semua posisi, termasuk kiper',{teknik:3,stamina:2},null,'Pelatih','“Serba bisa itu modal bagus.”']]),
  E(9,()=>`Teman dekatmu, ${F().teman||(F().teman=npcName(C())+'')}, pindah kota mengikuti orang tuanya. Teman main sore berkurang satu.`,[
@@ -7333,14 +7451,102 @@ const STAGES=[
   ['Dengarkan, catat semua kekuranganmu',{mental:5,teknik:3},null,'Pelatih akademi','“Sikap seperti ini yang membuat pemain bertahan lama.”'],
   ['Tanya langsung: kapan saya debut?',{mental:3,populer:2},'siapDebut','Pelatih akademi','“Sebentar lagi. Siapkan dirimu.”']])]}
 ];
+/* ---- Posisi berkembang, tidak terkunci sejak kecil (Gun 24 Des) ----
+   Kecocokan posisi dihitung dari stats + kecenderungan (tend) yang
+   dikumpulkan pilihan hidup. Pelatih menawarkan 2-3 terbaik di akademi,
+   Gun memilih; bisa pindah kemudian dengan masa adaptasi. */
+function tend(){if(!G.tend)G.tend={finishing:0,dribbling:0,passing:0,defending:0,pace:0,workrate:0,aerial:0,goalkeeping:0};return G.tend;}
+function positionFit(){
+  const s=S(),t=tend(),h=C().heightPotential||175;
+  const raw={
+    GK:26+t.goalkeeping*0.8+s.mental*0.2+(h-175)*0.4,
+    RB:28+s.kecepatan*0.3+s.stamina*0.2+t.defending*0.32+t.workrate*0.25+(C().foot==='kanan'?3:0),
+    LB:28+s.kecepatan*0.3+s.stamina*0.2+t.defending*0.32+t.workrate*0.25+(C().foot==='kiri'?6:0),
+    CB:26+s.stamina*0.26+s.mental*0.24+t.defending*0.5+t.aerial*0.35+(h-175)*0.4,
+    DM:28+s.mental*0.3+s.stamina*0.2+t.defending*0.35+t.passing*0.32,
+    CM:28+s.teknik*0.27+s.mental*0.24+t.passing*0.45+t.workrate*0.2,
+    AM:26+s.teknik*0.34+s.mental*0.2+t.passing*0.35+t.dribbling*0.32,
+    LW:24+s.kecepatan*0.38+s.teknik*0.27+t.dribbling*0.48+t.finishing*0.22+(C().foot==='kiri'?4:0),
+    RW:24+s.kecepatan*0.38+s.teknik*0.27+t.dribbling*0.48+t.finishing*0.22+(C().foot==='kanan'?3:0),
+    ST:22+s.teknik*0.27+s.kecepatan*0.27+t.finishing*0.62+t.aerial*0.28};
+  return POSITIONS.map(p=>({code:p.code,label:p.label,
+    pct:Math.round(clamp(raw[p.code],18,97))})).sort((a,b)=>b.pct-a.pct);
+}
+function fitHtml(){
+  if(lifeAge()<5)return '';
+  const top=positionFit().slice(0,3);
+  return '<div class="small">Kecocokan posisi saat ini (berubah mengikuti caramu main):</div>'
+    +'<div class="fitrow">'+top.map(f=>'<span class="fitchip">'+f.code+' '+esc(f.label)+' <b>'+f.pct+'%</b></span>').join('')+'</div>';
+}
+function setPosition(code){
+  const p=POSITIONS.find(x=>x.code===code);if(!p)return;
+  C().position=p.code;C().positionLabel=p.label;C().slot=p.slot;
+  if(typeof PRO!=='undefined'&&PRO&&PRO.player)PRO.player.position=p.code;
+}
+/* ---- 5 momen per tahun (Gun 24 Des): momen tambahan age-appropriate
+   melengkapi event cerita sampai 5/tahun. Gain kecil + diminishing
+   return di applyFx supaya stats tidak meledak. ---- */
+const YEAR_MOMENTS=[
+ {min:0,max:2,text:()=>`Di ${LOC().play}, kamu mengejar bola plastik yang menggelinding.`,
+  choices:[['Kejar sampai dapat, tendang lagi',{kecepatan:1,teknik:1,pace:2}],['Duduk, putar-putar bola pakai tangan',{teknik:1,hubungan:1}]]},
+ {min:3,max:5,text:()=>`Anak-anak ${LOC().hood} main bola kecil-kecilan di ${LOC().play}. Kamu ikut.`,
+  choices:[['Lari paling depan, minta bola terus',{kecepatan:2,finishing:2}],['Jaga belakang, jangan sampai kebobolan',{defending:2,mental:1}],['Oper-operan sama teman sebelah',{passing:2,teknik:1}]]},
+ {min:6,max:9,text:()=>`Jam olahraga di sekolah: guru membagi tim. Kamu dapat bola di tengah lapangan.`,
+  choices:[['Dribel lewati dua teman',{dribbling:3,teknik:1}],['Oper ke teman yang kosong',{passing:3,mental:1}],['Tembak dari jauh, siapa tahu masuk',{finishing:3}]]},
+ {min:6,max:12,text:()=>`Latihan sore di ${LOC().play}. Teman-temanmu memilih permainan hari ini.`,
+  choices:[['Latihan tembakan ke gawang kecil',{finishing:3,teknik:1}],['Latihan rebut bola satu lawan satu',{defending:3,stamina:1}],['Latihan operan segitiga',{passing:3,teknik:1}]]},
+ {min:10,max:14,text:()=>`Pertandingan ${LOC().schoolTeam}: pelatih bertanya siapa berani ambil peran baru hari ini.`,
+  choices:[['Saya di depan, kejar gol',{finishing:3,kecepatan:1}],['Saya di sayap, adu lari',{pace:3,dribbling:2}],['Saya jaga pertahanan',{defending:3,mental:1}],['Saya atur tempo di tengah',{passing:3,mental:1}]]},
+ {min:13,max:17,text:()=>`Sesi latihan ${LOC().youth}: pelatih memberi menu tambahan 20 menit, pilih fokusmu.`,
+  choices:[['Finishing: tembakan satu sentuhan',{finishing:4,teknik:1}],['Dribel + kecepatan sayap',{dribbling:3,pace:3}],['Bertahan: duel + posisi badan',{defending:4,stamina:1}],['Visi: operan menembus lini',{passing:4,mental:1}]]},
+ {min:15,max:20,text:()=>`Analisis video latihan: staf pelatih menunjukkan area permainanmu yang paling menonjol. Kamu minta program khusus.`,
+  choices:[['Program penyerang: gerak tanpa bola + finishing',{finishing:4,kecepatan:1}],['Program gelandang: scanning + operan progresif',{passing:4,teknik:1}],['Program bek: duel udara + tekel',{defending:4,aerial:2}],['Program fisik: sprint berulang',{pace:3,stamina:2}]]},
+ {min:3,max:20,text:()=>`Hari libur di ${LOC().hood}. Badanmu minta gerak, tapi ada juga ajakan santai dari keluarga.`,
+  choices:[['Main bola sampai sore',{stamina:2,workrate:2}],['Istirahat, makan enak di rumah',{hubungan:2,stamina:1}],['Latihan sendiri diam-diam',{teknik:2,mental:1}]]}];
+(function expandYearMoments(){
+  const counts={};
+  STAGES.forEach(st=>st.events.forEach(ev=>counts[ev.age]=(counts[ev.age]||0)+1));
+  for(let age=0;age<=20;age++){
+    let need=5-(counts[age]||0);if(need<=0)continue;
+    const stage=STAGES.find(st=>st.events.some(ev=>ev.age===age))||STAGES[STAGES.length-1];
+    const pool=YEAR_MOMENTS.filter(m=>age>=m.min&&age<=m.max);
+    for(let i=0;i<need;i++){
+      const m=pool[(age*2+i)%pool.length];
+      stage.events.push(E(age,m.text,m.choices.map(c=>[c[0],Object.assign({},c[1])])));
+    }
+    stage.events.sort((a,b)=>a.age-b.age);
+  }
+  /* Tawaran posisi pelatih di akademi (umur 16): 2-3 kecocokan terbaik. */
+  const acad=STAGES.find(st=>st.events.some(ev=>ev.age===16));
+  if(acad)acad.events.push(E(16,
+    ()=>`Pelatih akademi memanggilmu. "Posisimu tidak ditentukan sejak kecil — lihat caramu berkembang: `
+      +positionFit().slice(0,3).map(f=>f.code+' '+f.pct+'%').join(', ')
+      +`. Pilih peran utamamu, nanti masih bisa pindah kalau stats-mu berubah."`,
+    [0,1,2].map(i=>[()=>{const f=positionFit()[i];return 'Pilih '+f.code+' — '+f.label+' ('+f.pct+'% cocok)';},
+      {},'posChoice'+i,'Pelatih akademi','“Bagus. Kita bangun permainanmu dari situ.”'])));
+})();
 function trialScore(){const s=S();return s.teknik+s.mental+s.stamina+(F().trialSiap?12:0)+(F().mainCepat?10:0)+(F().dilirikScout?8:0)+(F().masukSSB?6:0)+(F().disiplin?5:0)+(F().sekolahBagus?3:0)+(F().kerjaKeras?5:0)-(F().pernahCedera?2:0);}
 const STAGE_STAT_CAPS={teknik:[38,44,53,59,63,68,72],kecepatan:[44,52,62,68,72,76,80],stamina:[40,48,58,64,68,72,76],mental:[38,44,52,58,62,66,70]};
+const TEND_LABEL={finishing:'finishing',dribbling:'dribel',passing:'umpan',defending:'bertahan',pace:'sprint',workrate:'kerja keras',aerial:'duel udara',goalkeeping:'refleks kiper'};
 function applyFx(fx){const out=[];for(const k in fx){
-  let v=fx[k];const caps=STAGE_STAT_CAPS[k];
+  let v=fx[k];
+  if(TEND_LABEL[k]){ /* kecenderungan posisi: diminishing, tidak meledak */
+    const t=tend();const gain=v>0?Math.max(1,Math.round(v*clamp(1-(t[k]||0)/90,0.25,1))):v;
+    t[k]=clamp((t[k]||0)+gain,0,99);fx[k]=gain;
+    out.push('<span class="up">kecenderungan '+TEND_LABEL[k]+' +'+gain+'</span>');
+    /* Trait gacha naik level lewat latihan sejenis. */
+    const g=C().gacha;
+    if(g&&g.tend&&g.tend[k]){g.xp=(g.xp||0)+gain;
+      if(g.xp>=25*(g.level||1)&&g.level<5){g.level=(g.level||1)+1;g.xp=0;
+        for(const tk in g.tend)t[tk]=clamp((t[tk]||0)+2,0,99);
+        out.push('<span class="up">'+esc(g.label)+' naik ke Lv.'+g.level+'</span>');}}
+    continue;}
+  const caps=STAGE_STAT_CAPS[k];
   if(v>0&&caps){const cap=caps[Math.min(G.stage,6)];
-    /* diminishing returns menuju cap tahap: tidak ada 99 saat debut */
+    /* Balance 5 momen/tahun (Gun 24 Des): gain per pilihan diperkecil
+       (x0,55) + diminishing returns menuju cap tahap. */
     const room=Math.max(0,cap-S()[k]);
-    v=room<=0?0:Math.max(1,Math.round(v*growthWeight()*clamp(room/28,0.18,1)));
+    v=room<=0?0:Math.max(1,Math.round(v*0.55*growthWeight()*clamp(room/28,0.18,1)));
     v=Math.min(v,room);}
   const before=S()[k];
   S()[k]=clamp(S()[k]+v,0,caps?99:999);fx[k]=S()[k]-before;
@@ -7348,7 +7554,18 @@ function applyFx(fx){const out=[];for(const k in fx){
   return out.join(' · ');}
 function lifeAge(){const st=STAGES[G.stage];const ev=st&&st.events[G.event];
   return ev&&ev.age!=null?ev.age:[1,4,9,14,17,19][G.stage];}
+function revealHiddenTalent(){
+  const g=C().gacha;
+  if(g&&g.hidden&&!g.hidden.revealed&&lifeAge()>=16){
+    g.hidden.revealed=true;
+    for(const k in g.hidden.fx)S()[k]=clamp((S()[k]||0)+g.hidden.fx[k],0,99);
+    for(const k in g.hidden.tend)tend()[k]=clamp((tend()[k]||0)+g.hidden.tend[k],0,99);
+    g.synergy=gachaSynergy(g);
+    gameToast('Bakat tersembunyi terbuka: '+g.hidden.label+'!');
+  }
+}
 function renderLife(){
+  revealHiddenTalent();
   const st=STAGES[G.stage];
   $('stageTitle').textContent=st.title;
   $('stageAge').textContent='Umur '+lifeAge()+' tahun · '+(C().birthYear+lifeAge());
@@ -7358,7 +7575,7 @@ function renderLife(){
       +sm.toAge+' tahun ('+(C().birthYear+sm.toAge)+'). '
       +(sm.changes.length?'Perubahan tahun ini: '+sm.changes.join(' · ')+'.'
         :'Tahun yang tenang — tidak ada perubahan besar.')
-      +'</p><button class="btn" id="lifeNext">Masuk umur '+sm.toAge+' →</button>';
+      +'</p>'+fitHtml()+'<button class="btn" id="lifeNext">Masuk umur '+sm.toAge+' →</button>';
     $('lifeNext').onclick=()=>{G.lifeSummary=null;G.yearAge=sm.toAge;
       G.yearStats=Object.assign({},S());save();renderLife();};
     renderStats();save();return;
@@ -7369,7 +7586,7 @@ function renderLife(){
     const nb=$('lifeNext');if(nb)nb.onclick=nextLife;
     renderStats();return;
   }
-  $('lifeBody').innerHTML='<p class="lede">'+esc(ev.text())+'</p><div id="lifeChoices"></div><div id="lifeReply"></div>';
+  $('lifeBody').innerHTML='<p class="lede">'+esc(ev.text())+'</p>'+fitHtml()+'<div id="lifeChoices"></div><div id="lifeReply"></div>';
   const box=$('lifeChoices');
   ev.choices.forEach((ch,i)=>{
     const b=document.createElement('button');b.className='choice';
@@ -7377,6 +7594,9 @@ function renderLife(){
     b.onclick=()=>{
       box.innerHTML='';
       if(ch.flag)F()[ch.flag]=true;
+      if(ch.flag&&ch.flag.indexOf('posChoice')===0){
+        const f=positionFit()[+ch.flag.slice(9)];
+        if(f){setPosition(f.code);F().posisiDipilih=f.code;}}
       if(ch.flag==='trialDone'){F().trialLolos=trialScore()>=168;}
       const fxHtml=ch.fx?applyFx(ch.fx):'';
       const r=ch.reply?ch.reply():null;
@@ -8044,6 +8264,7 @@ function init(){
   $('rollBtn').onclick=()=>{rollCharacter();};
   $('rerollBtn').onclick=()=>{if(rerollsLeft>0){rerollsLeft--;try{localStorage.setItem('karier-bola-rerolls',String(rerollsLeft));}catch(_){}rollCharacter();}};
   $('startBtn').onclick=startCareer;
+  const gb=$('gachaBtn');if(gb)gb.onclick=spinGacha;
   const existing=loadSave();
   if(existing&&existing.char){
     $('resumeBox').classList.remove('hidden');
@@ -8086,6 +8307,9 @@ function init(){
     }
   };
   document.querySelectorAll('#bottomNav button').forEach(b=>b.onclick=()=>{
+    /* Nav tidak pernah terkunci overlay match: keluar layar-penuh CSS dulu,
+       match tetap jalan inline di hub. */
+    if(typeof exitDotFull==='function')exitDotFull();
     document.querySelectorAll('#bottomNav button').forEach(x=>{x.classList.remove('on');x.removeAttribute('aria-current');});
     b.classList.add('on');b.setAttribute('aria-current','page');
     const n=b.dataset.nav;
@@ -8202,11 +8426,23 @@ function renderHub(){
   const inSeason=!!(PRO.seasonRun&&PRO.seasonRun.phase==='playing');
   h+='<div class="v2card"><h3 style="margin:0 0 6px">Musim '+PRO.seasonYear+'</h3>'
     +'<p class="small">Semua match saat kamu <b>starter</b> ditampilkan DOT taktiknya. Aturan game (durasi laga, kecepatan, suara, tampilan) ada di tab <b>Setting</b> biar layar match bersih.</p>'
+    +'<div class="setgrid"><label>Cara main match berikutnya<select id="hubPlayMode">'
+    +'<option value="manual"'+(ms.playMode==='manual'?' selected':'')+'>Manual — aku putuskan momen penting</option>'
+    +'<option value="auto"'+(ms.playMode==='auto'?' selected':'')+'>Otomatis — cuma nonton DOT + komentator</option>'
+    +'</select></label></div>'
     +'<button class="btn" id="simSeasonBtn">'+(inSeason?'Lanjutkan musim '+PRO.seasonYear+' →':'Mainkan musim '+PRO.seasonYear+' match demi match →')+'</button>'
     +'<button class="btn ghost" id="keyMatchBtn">Latihan DOT (tidak masuk musim)</button>'
     +'<button class="btn ghost" id="lifeEventBtn">Kejadian hidup</button>'
     +'<button class="btn ghost" id="watchBtn">Mode nonton: laga tim lain (DOT + komentator)</button>'
     +timnasCardHtml()
+    +'<div class="v2card" style="margin-top:10px"><h3 style="margin:0 0 6px">Posisi: '+esc(C().positionLabel)+' ('+esc(C().position)+')</h3>'
+    +(C().gacha?'<div class="gacharesult r-'+C().gacha.rarity+'">'+gachaCardHtml(C().gacha)+'</div>':'')
+    +fitHtml()
+    +(G.posAdapt&&G.posAdapt.left>0?'<p class="small">Masa adaptasi posisi baru: '+G.posAdapt.left+' match lagi (rating live sedikit turun).</p>':'')
+    +'<div class="setgrid"><label>Pindah posisi (adaptasi 5 match)<select id="hubPosSwitch">'
+    +positionFit().slice(0,5).map(f=>'<option value="'+f.code+'"'+(f.code===C().position?' selected':'')+'>'+f.code+' '+esc(f.label)+' — '+f.pct+'% cocok</option>').join('')
+    +'</select></label></div>'
+    +'<button class="btn ghost" id="hubPosBtn">Pindah ke posisi terpilih</button></div>'
     +'<div id="hubExtra"></div></div>';
   if(last){
     h+='<div class="v2card"><h3 style="margin:0 0 6px">Musim '+last.seasonYear+' selesai</h3>'
@@ -8226,11 +8462,17 @@ function renderHub(){
   }
   $('hubBody').innerHTML=h;
   wireMatchSettings();
+  const hp=$('hubPlayMode');if(hp)hp.onchange=()=>{matchSettings().playMode=hp.value;save();
+    gameToast(hp.value==='auto'?'Mode otomatis: kamu cuma nonton, keputusan match diambil sendiri.':'Mode manual: momen penting kamu yang putuskan.');};
   $('simSeasonBtn').onclick=simSeason;
   $('keyMatchBtn').onclick=startKeyMatch;
   $('lifeEventBtn').onclick=hubLifeEvent;
   $('watchBtn').onclick=startWatchMatch;
   const tb=$('timnasBtn');if(tb)tb.onclick=startTimnasMatch;
+  const pb=$('hubPosBtn');if(pb)pb.onclick=()=>{const sel=$('hubPosSwitch');if(!sel)return;
+    if(sel.value===C().position){gameToast('Itu posisi kamu sekarang.');return;}
+    setPosition(sel.value);G.posAdapt={left:5};persistPro();save();renderHub();
+    gameToast('Pindah posisi ke '+C().positionLabel+'. Adaptasi 5 match.');};
   renderStats();
 }
 function renderSettings(){
@@ -8242,6 +8484,9 @@ function renderSettings(){
     +'<div class="setgrid">'
     +'<label>Durasi satu laga (waktu nyata)<select id="setDuration">'
     +[1,2,3,5,10].map(v=>opt(v,v+' menit',ms.matchMinutes)).join('')+'</select></label>'
+    +'<label>Cara main match<select id="setPlayMode">'
+    +opt('manual','Manual — aku yang putuskan momen penting',ms.playMode)
+    +opt('auto','Otomatis — aku cuma nonton DOT + komentator',ms.playMode)+'</select></label>'
     +'<label>Mode pertandingan<select id="setMode">'
     +opt('all-starter','Semua starter DOT',ms.mode)+opt('key','Match kunci saja',ms.mode)
     +opt('moments','Momen penting saja',ms.mode)+opt('full-sim','Simulasi penuh semusim',ms.mode)+'</select></label>'
@@ -8279,13 +8524,14 @@ function standingsHtml(rows){
 }
 /* ---- gameplay settings ---- */
 function matchSettings(){
-  const d={mode:'all-starter',speed:1,matchMinutes:2,display:'full',orientation:'portrait',
+  const d={mode:'all-starter',playMode:'manual',speed:1,matchMinutes:2,display:'full',orientation:'portrait',
     autoPauseDecisions:true,pauseOnGoal:false,showLabels:true,autoNextNonStarter:false,
     showZones:false,showOffside:true,showHeat:false,sound:true,voice:true,voiceModel:4,replayAuto:true,lineMode:'auto'};
   const hadVoiceModel=G.matchSettings&&G.matchSettings.voiceModel!=null;
   G.matchSettings=Object.assign({},d,G.matchSettings||{});
   if(!hadVoiceModel)G.matchSettings.voice=true; /* bank komentator baru: default nyala sekali */
   if(!['all-starter','key','moments','full-sim'].includes(G.matchSettings.mode))G.matchSettings.mode='all-starter';
+  if(!['manual','auto'].includes(G.matchSettings.playMode))G.matchSettings.playMode='manual';
   if(![1,2,4,8].includes(+G.matchSettings.speed))G.matchSettings.speed=1;
   if(![1,2,3,5,10].includes(+G.matchSettings.matchMinutes))G.matchSettings.matchMinutes=2;
   if(!['auto','always','off'].includes(G.matchSettings.lineMode))G.matchSettings.lineMode='auto';
@@ -8296,7 +8542,7 @@ function matchSettings(){
 function wireMatchSettings(){
   const ms=matchSettings();
   const bind=(id,key,parse)=>{const el=$(id);if(!el)return;el.onchange=()=>{ms[key]=parse?parse(el):el.value;save();};};
-  bind('setMode','mode');bind('setSpeed','speed',el=>+el.value);
+  bind('setMode','mode');bind('setPlayMode','playMode');bind('setSpeed','speed',el=>+el.value);
   bind('setDuration','matchMinutes',el=>+el.value);
   const tf=$('trainFocus');if(tf)tf.onchange=()=>{G.trainFocus=tf.value;save();};
   bind('setDisplay','display');bind('setOrient','orientation');bind('setLines','lineMode');
@@ -8473,7 +8719,15 @@ function startDotMatch(nxt,exhibition,opts){opts=opts||{};
     teams:{blue:{name:myName,formation:myFormation,coach:myCoach,quality:myQ},
            red:{name:oppName,formation:oppFormation,coach:oppCoach,quality:oppQ}},
     watchOnly:!!opts.watchOnly,userTeam:opts.watchOnly?null:'blue',userRole:C().position,userName:opts.watchOnly?null:C().name,
-    userAttrs:{shooting:S().teknik,passing:S().teknik,dribbling:S().teknik,defending:S().teknik,composure:S().mental,mental:S().mental,pace:S().kecepatan,physical:S().stamina,endurance:S().stamina},
+    /* Kecenderungan + trait gacha terasa di DOT, bukan cuma angka profil. */
+    userAttrs:{shooting:clamp(S().teknik+tend().finishing*0.35,1,99),
+      passing:clamp(S().teknik+tend().passing*0.35,1,99),
+      dribbling:clamp(S().teknik+tend().dribbling*0.35,1,99),
+      defending:clamp(S().teknik*0.7+tend().defending*0.45,1,99),
+      composure:S().mental,mental:S().mental,
+      pace:clamp(S().kecepatan+tend().pace*0.3,1,99),
+      physical:clamp(S().stamina+tend().aerial*0.25,1,99),
+      endurance:clamp(S().stamina+tend().workrate*0.3,1,99)},
     userPersonality:{selfish:40,teamwork:70,discipline:70},
     coachTrust:PRO.player.coachTrust,
     stadiumSize:homeInfo.capacity?clamp(homeInfo.capacity/80000,0.25,1):0.6,
@@ -8493,8 +8747,9 @@ function startDotMatch(nxt,exhibition,opts){opts=opts||{};
     halfStats:null,heat:{blue:new Float32Array(260),red:new Float32Array(260)},
     panelAt:0,raf:0,lastCueAt:0,walkoutUntil:Date.now()+2600};
   const land=ms.orientation==='landscape';
-  const title=opts.title||(exhibition?'Latihan DOT':'Pekan '+nxt.round+' / '+nxt.totalRounds+' · STARTER'
-    +(nxt&&nxt.keyMatch&&nxt.keyMatch.isKey?' · MATCH KUNCI':''));
+  const title=(opts.title||(exhibition?'Latihan DOT':'Pekan '+nxt.round+' / '+nxt.totalRounds+' · STARTER'
+    +(nxt&&nxt.keyMatch&&nxt.keyMatch.isKey?' · MATCH KUNCI':'')))
+    +(opts.watchOnly?'':' · '+(ms.playMode==='auto'?'OTOMATIS (nonton)':'MANUAL'));
   const shortClub=n=>{const t=String(n).replace(/^(FC|CF|SC|AC|AS|SS|US|RC|CD|CA|Club)\s+/i,'').trim();if(t.length<=13)return t;const w=t.split(/\s+/);return w[0].length>=4?w[0]:t.slice(0,13);};
   const crest=info=>'<span class="dotcrest" style="background:'+info.primary+';color:'+textOn(info.primary)+'">'+esc(info.initials)+'</span>';
   $('hubExtra').innerHTML='<div class="dotwrap'+(land?' dotland':'')+'" id="dotWrap">'
@@ -8518,7 +8773,23 @@ function startDotMatch(nxt,exhibition,opts){opts=opts||{};
     +'<button id="dotOrient">'+(land?'Vertikal':'Melebar')+'</button>'
     +'<button id="dotFull">Layar penuh</button>'
     +'<button id="dotReplayBtn">↺ Replay</button>'
+    +'<button id="dotSettingBtn">Setting</button>'
+    +(exhibition?'<button id="dotExitBtn">Keluar</button>':'')
     +'<button id="dotSkip">Lewati ⏩</button></div>'
+    +'<div class="dotsetsheet hidden" id="dotSetSheet"><h4>Setting pertandingan</h4>'
+    +'<div class="setgrid">'
+    +'<label>Durasi satu laga<select id="dotSetDuration">'
+    +[1,2,3,5,10].map(v=>'<option value="'+v+'"'+(ms.matchMinutes===v?' selected':'')+'>'+v+' menit</option>').join('')+'</select></label>'
+    +'<label>Cara main<select id="dotSetPlayMode">'
+    +'<option value="manual"'+(ms.playMode==='manual'?' selected':'')+'>Manual — aku putuskan</option>'
+    +'<option value="auto"'+(ms.playMode==='auto'?' selected':'')+'>Otomatis — cuma nonton</option></select></label>'
+    +'<label>Suara komentator<select id="dotSetVoiceModel">'
+    +'<option value="4"'+(ms.voiceModel===4?' selected':'')+'>Model 4 — tegas</option>'
+    +'<option value="1"'+(ms.voiceModel===1?' selected':'')+'>Model 1 — berat berwibawa</option></select></label>'
+    +'</div><div class="setchecks">'
+    +'<label><input type="checkbox" id="dotSetVoice"'+(ms.voice?' checked':'')+'> Suara komentator nyala</label>'
+    +'<label><input type="checkbox" id="dotSetSound"'+(ms.sound?' checked':'')+'> Suara penonton stadion</label>'
+    +'</div><p class="small">Perubahan langsung berlaku di laga ini dan tersimpan.</p></div>'
     +'<div class="dotpanels">'
     +'<section class="dotpanel"><h4>Taktik live — timmu vs lawan</h4><div id="dotTactic"></div></section>'
     +'<section class="dotpanel"><h4>Statistik live</h4><div id="dotStats"></div>'
@@ -8549,6 +8820,19 @@ function startDotMatch(nxt,exhibition,opts){opts=opts||{};
     stopDotLoops();startDotMatch(keep.nxt,keep.ex);};
   $('dotFull').onclick=()=>toggleDotFull(false);
   $('dotReplayBtn').onclick=()=>startReplay(false);
+  $('dotSettingBtn').onclick=()=>{const s=$('dotSetSheet');if(s){s.classList.toggle('hidden');
+    if(!s.classList.contains('hidden'))s.scrollIntoView({behavior:'smooth',block:'nearest'});}};
+  const exitBtn=$('dotExitBtn');if(exitBtn)exitBtn.onclick=exitExhibitionMatch;
+  const dDur=$('dotSetDuration');if(dDur)dDur.onchange=()=>{matchSettings().matchMinutes=+dDur.value;save();
+    gameToast('Durasi laga '+dDur.value+' menit, langsung berlaku.');};
+  const dPm=$('dotSetPlayMode');if(dPm)dPm.onchange=()=>{matchSettings().playMode=dPm.value;save();
+    if(dPm.value==='auto'&&KEYMATCH&&KEYMATCH.decision)autoResolveDecision();
+    gameToast(dPm.value==='auto'?'Mode otomatis: nonton saja, tanpa keputusan.':'Mode manual: momen penting kamu putuskan.');};
+  const dVm=$('dotSetVoiceModel');if(dVm)dVm.onchange=()=>{matchSettings().voiceModel=+dVm.value;save();stopVoice();
+    gameToast('Suara komentator: model '+dVm.value+'.');};
+  const dVoice=$('dotSetVoice');if(dVoice)dVoice.onchange=()=>{matchSettings().voice=dVoice.checked;save();
+    if(!dVoice.checked)stopVoice();};
+  const dSound=$('dotSetSound');if(dSound)dSound.onchange=()=>{matchSettings().sound=dSound.checked;save();applyDotSound();};
   $('dotSkip').onclick=()=>{let g=0;SEASON_UI.replay=null;
     while(KEYMATCH&&!KEYMATCH.finished&&g++<40000){
       if(KEYMATCH.decision)autoResolveDecision();
@@ -8574,16 +8858,29 @@ function applyDotSound(){muted=!matchSettings().sound;
   if(masterGain)masterGain.gain.value=muted?0:0.85;
   if(muted&&window.speechSynthesis)speechSynthesis.cancel();}
 function toggleDotFull(onlyEnter){
+  /* Layar penuh CSS saja, TANPA Fullscreen API: di WebView APK
+     requestFullscreen membuat layar blank + terkunci (bug Gun 24 Des,
+     DOT tidak tampil dan Setting tidak bisa dipencet). */
   const wrap=$('dotWrap');if(!wrap)return;
-  const isFull=document.fullscreenElement===wrap||wrap.classList.contains('dotfull');
+  const isFull=wrap.classList.contains('dotfull');
   if(isFull&&!onlyEnter){
-    if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
     wrap.classList.remove('dotfull');document.body.style.overflow='';return;
   }
   if(!isFull){
     wrap.classList.add('dotfull');document.body.style.overflow='hidden';window.scrollTo(0,0);
-    if(wrap.requestFullscreen)wrap.requestFullscreen().catch(()=>{});
   }
+}
+function exitDotFull(){
+  const wrap=$('dotWrap');
+  if(wrap)wrap.classList.remove('dotfull');
+  document.body.style.overflow='';
+}
+function exitExhibitionMatch(){
+  /* Keluar mode nonton/latihan: hentikan loop + suara, kembali ke hub. */
+  stopDotLoops();stopVoice();exitDotFull();
+  KEYMATCH=null;SEASON_UI=null;
+  renderHub();
+  gameToast('Keluar dari mode nonton.');
 }
 function autoResolveDecision(){
   if(!KEYMATCH||!KEYMATCH.decision)return;
@@ -8661,8 +8958,30 @@ function dotTick(){
   if(SEASON_UI.paused||SEASON_UI.replay)return;
   const ms=matchSettings();
   if(Date.now()<SEASON_UI.goalPauseUntil)return;
+  /* Legendaris kondisional: bangkit menit akhir/derby/tertinggal.
+     Bonus kecil +6 atribut kunci, sekali per match — bukan auto-menang. */
+  const gg=C().gacha;
+  if(gg&&(gg.rarity==='legendaris'||gg.rarity==='mythic')&&!SEASON_UI.legendaryOn){
+    const trailing=KEYMATCH.score.blue<KEYMATCH.score.red;
+    const derby=C().rival&&KEYMATCH.teams.red.name===C().rival[0];
+    if(KEYMATCH.minute>=75||trailing||derby){
+      SEASON_UI.legendaryOn=true;
+      const u=KEYMATCH.players.find(p=>p.isUser);
+      if(u&&u.attrs){const boost=gg.rarity==='mythic'?8:6;
+        ['shooting','pace','dribbling','passing'].forEach(k=>{
+        if(u.attrs[k]!=null)u.attrs[k]=clamp(u.attrs[k]+boost,1,99);});
+        KEYMATCH.commentary.push({minute:Math.floor(KEYMATCH.minute),tick:KEYMATCH.tick||0,
+          type:'legendary',text:gg.rarity==='mythic'
+            ?'INI DIA! '+shortName(C().name)+' — '+gg.label+'! Stadion berdiri, momen sekali segenerasi!'
+            :shortName(C().name)+' bangkit! '+gg.label+'-nya terasa di momen ini.'});}
+    }
+  }
   if(KEYMATCH.decision){
-    if(ms.autoPauseDecisions){window.FCMatch.tick(KEYMATCH,0.2);
+    /* Mode otomatis (Gun 24 Des): cuma nonton DOT + komentator, keputusan
+       match diambil sendiri sesuai kepribadian, tanpa strip mengganggu.
+       Keputusan karir di luar match tetap muncul seperti biasa. */
+    if(ms.playMode==='auto')autoResolveDecision();
+    else if(ms.autoPauseDecisions){window.FCMatch.tick(KEYMATCH,0.2);
       if(KEYMATCH.decision)showKeyDecision();else clearKeyDecisionBox();}
     else autoResolveDecision();
     handleDotEvents();
@@ -8714,7 +9033,7 @@ function dotTick(){
   });
   updateDotPanels(false);
   if(KEYMATCH.decision){
-    if(ms.autoPauseDecisions)showKeyDecision();else autoResolveDecision();
+    if(ms.playMode!=='auto'&&ms.autoPauseDecisions)showKeyDecision();else autoResolveDecision();
   }
   if(KEYMATCH.finished&&!SEASON_UI.replay)finishDotMatch();
 }
@@ -8723,6 +9042,7 @@ function liveUserRating(){
   let r=6.5+(u.goals||0)*0.9+(u.assists||0)*0.6+Math.min(0.5,(u.touches||0)*0.012)
     +(KEYMATCH.score.blue-KEYMATCH.score.red)*0.12-(u.yellow?0.4:0)
     +clamp((u.stamina-70)*0.004,-0.3,0.15);
+  if(G.posAdapt&&G.posAdapt.left>0)r-=0.3; /* masa adaptasi posisi baru */
   return clamp(r,4.8,10);
 }
 function statRow(label,b,r){
@@ -8802,9 +9122,9 @@ function finishDotMatch(){
   if(!KEYMATCH||!SEASON_UI||SEASON_UI.finished)return;
   SEASON_UI.finished=true;stopDotLoops();
   stopVoice();
+  if(G.posAdapt&&G.posAdapt.left>0){G.posAdapt.left--;save();}
   const wrap=$('dotWrap');
-  if(wrap){wrap.classList.remove('dotfull');document.body.style.overflow='';
-    if(document.fullscreenElement===wrap)document.exitFullscreen().catch(()=>{});}
+  if(wrap){wrap.classList.remove('dotfull');document.body.style.overflow='';}
   const user=KEYMATCH.players.find(p=>p.isUser)||{goals:0,assists:0};
   const minutes=SEASON_UI.userOffMinute||90;
   if(SEASON_UI.exhibition){
